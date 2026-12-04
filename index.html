@@ -801,429 +801,364 @@
 
   <script>
     // =========================================================================
-    // 0. ΡΥΘΜΙΣΕΙΣ SUPABASE (ΠΑΓΚΟΣΜΙΑ ΚΑΤΑΤΑΞΗ)
-    // Αντικατάστησε με το Project URL και το Anon Key από Supabase -> Settings -> API
+    // 1. SUPABASE CONFIGURATION & DEMO LEADERBOARD FALLBACK
     // =========================================================================
-    const SUPABASE_URL = 'https://gjselgbntxohfdonfwcc.supabase.co'.trim();
-    const SUPABASE_ANON_KEY = 'sb_publishable_xe5y_ib_99tSkxapeObrSg_4SXuNASq'.trim();
+    const SUPABASE_URL = 'https://gjselgbntxohfdonfwcc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_xe5y_ib_99tSkxapeObrSg_4SXuNASq';
 
     let supabaseClient = null;
     try {
-      const hasValidKeys =
+      if (
+        window.supabase &&
         SUPABASE_URL &&
         SUPABASE_ANON_KEY &&
-        SUPABASE_URL.startsWith('https://') &&
-        !SUPABASE_URL.includes('YOUR_SUPABASE') &&
-        !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
-
-      if (hasValidKeys && window.supabase && typeof window.supabase.createClient === 'function') {
+        !SUPABASE_URL.includes('YOUR_SUPABASE_') &&
+        !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_')
+      ) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
-    } catch (e) {
-      console.warn('Supabase init skipped (Demo mode active):', e);
-      supabaseClient = null;
+    } catch (err) {
+      console.warn('Supabase init fallback to demo mode:', err);
     }
 
-    const demoLeaderboard = [
-      { id: 'd1', manager_name: 'Θύρα13_Λεωφόρος', points: 86, goal_diff: 49, won_title: true, final_position: 1 },
-      { id: 'd2', manager_name: 'Κώστας_PAO', points: 82, goal_diff: 41, won_title: true, final_position: 1 },
-      { id: 'd3', manager_name: 'Νίκος_Τριφύλλι', points: 79, goal_diff: 37, won_title: true, final_position: 1 },
-      { id: 'd4', manager_name: 'Γιάννης_1908', points: 74, goal_diff: 28, won_title: false, final_position: 2 },
-      { id: 'd5', manager_name: 'Δημήτρης_ΟΑΚΑ', points: 69, goal_diff: 22, won_title: false, final_position: 3 }
-    ];
     let lastSubmittedEntryId = null;
-
-    // =========================================================================
-    // 1. ΟΜΑΔΕΣ SUPER LEAGUE 2026–27 & ΕΜΒΛΗΜΑΤΑ (ΤΟΠΙΚΑ SVG + FALLBACK SVG)
-    // Πραγματική βαθμολογία Stoiximan Super League 2026–27 μετά τη 12η αγωνιστική
-    // (ΑΕΚ & Ατρόμητος έχουν 11 αγώνες — εξ αναβολής 7ης αγ., Βόλος -3 β. ποινή)
-    // =========================================================================
-    const INITIAL_TEAMS = [
-      { id: 'pao',  name: 'Παναθηναϊκός',     short: 'ΠΑΟ', stadium: 'Λεωφόρος (Απ. Νικολαΐδης)', str: 81, p: 12, w: 11, d: 0, l: 1, gf: 28, ga: 5,  pts: 33, form: ['Ν','Ν','Ν','Ν','Ν'], derby: false, logoFile: 'panathinaikos-logo-footylogos.svg', primary: '#007A3D', secondary: '#FFFFFF' },
-      { id: 'oly',  name: 'Ολυμπιακός',       short: 'ΟΣΦΠ',stadium: 'Γ. Καραϊσκάκης',   str: 80, p: 12, w: 9,  d: 2, l: 1, gf: 24, ga: 7,  pts: 29, form: ['Ν','Ν','Ι','Ν','Ν'], derby: true,  logoFile: 'olympiacos-logo-footylogos.svg',    primary: '#D71920', secondary: '#FFFFFF' },
-      { id: 'aek',  name: 'ΑΕΚ',              short: 'ΑΕΚ', stadium: 'OPAP Arena',       str: 80, p: 11, w: 8,  d: 2, l: 1, gf: 27, ga: 8,  pts: 26, form: ['Ν','Η','Ν','Ν','Ν'], derby: true,  logoFile: 'aek-athens-logo-footylogos.svg',    primary: '#F5B800', secondary: '#111111' },
-      { id: 'paok', name: 'ΠΑΟΚ',             short: 'ΠΑΟΚ',stadium: 'Τούμπα',           str: 79, p: 12, w: 7,  d: 1, l: 4, gf: 25, ga: 16, pts: 22, form: ['Η','Ν','Ι','Ν','Η'], derby: true,  logoFile: 'paok-logo-footylogos.svg',          primary: '#111111', secondary: '#FFFFFF' },
-      { id: 'aris', name: 'Άρης',             short: 'ΑΡΗΣ',stadium: 'Κλ. Βικελίδης',    str: 75, p: 12, w: 7,  d: 1, l: 4, gf: 17, ga: 19, pts: 22, form: ['Ν','Η','Ν','Ν','Η'], derby: true,  logoFile: 'aris-thessaloniki-logo-footylogos.svg', primary: '#F5B800', secondary: '#111111' },
-      { id: 'ofi',  name: 'ΟΦΗ',              short: 'ΟΦΗ', stadium: 'Γεντί Κουλέ',      str: 73, p: 12, w: 6,  d: 2, l: 4, gf: 15, ga: 14, pts: 20, form: ['Ν','Ν','Ι','Η','Ν'], derby: false, logoFile: 'ofi-crete-logo-footylogos.svg',     primary: '#18181B', secondary: '#FFFFFF' },
-      { id: 'kif',  name: 'ΑΕ Κηφισιά',       short: 'ΚΗΦ', stadium: 'Καισαριανή',       str: 70, p: 12, w: 4,  d: 3, l: 5, gf: 17, ga: 21, pts: 15, form: ['Ν','Η','Ν','Η','Ι'], derby: false, logoFile: 'ae-kifisia-logo-footylogos.svg',    primary: '#1D4ED8', secondary: '#FFFFFF' },
-      { id: 'ira',  name: 'Ηρακλής',          short: 'ΗΡΑ', stadium: 'Καυτανζόγλειο',    str: 69, p: 12, w: 3,  d: 4, l: 5, gf: 16, ga: 20, pts: 13, form: ['Η','Ι','Η','Η','Ν'], derby: false, logoFile: 'iraklis-logo-footylogos.svg',       primary: '#2563EB', secondary: '#FFFFFF' },
-      { id: 'kal',  name: 'Καλαμάτα',         short: 'ΚΑΛ', stadium: 'Παραλία',          str: 69, p: 12, w: 3,  d: 4, l: 5, gf: 17, ga: 22, pts: 13, form: ['Η','Ι','Ι','Η','Ι'], derby: false, logoFile: 'kalamata-logo-footylogos.svg',      primary: '#111827', secondary: '#FFFFFF' },
-      { id: 'pan',  name: 'Παναιτωλικός',     short: 'ΠΑΝ', stadium: 'Αγρίνιο',          str: 68, p: 12, w: 4,  d: 0, l: 8, gf: 9,  ga: 23, pts: 12, form: ['Η','Η','Η','Ν','Η'], derby: false, logoFile: 'panetolikos-logo-footylogos.svg',   primary: '#EAB308', secondary: '#1D4ED8' },
-      { id: 'ast',  name: 'Αστέρας Τρίπολης', short: 'ΑΣΤ', stadium: 'Θ. Κολοκοτρώνης',  str: 68, p: 12, w: 1,  d: 5, l: 6, gf: 9,  ga: 19, pts: 8,  form: ['Ι','Η','Ι','Η','Ι'], derby: false, logoFile: 'asteras-tripolis-logo-footylogos.svg', primary: '#1E3A8A', secondary: '#FACC15' },
-      { id: 'atr',  name: 'Ατρόμητος',        short: 'ΑΤΡ', stadium: 'Περιστέρι',        str: 68, p: 11, w: 1,  d: 4, l: 6, gf: 10, ga: 17, pts: 7,  form: ['Η','Ν','Ι','Ι','Η'], derby: false, logoFile: 'atromitos-logo-footylogos.svg',     primary: '#1E40AF', secondary: '#FFFFFF' },
-      { id: 'lev',  name: 'Λεβαδειακός',      short: 'ΛΕΒ', stadium: 'Λιβαδειά',         str: 67, p: 12, w: 1,  d: 4, l: 7, gf: 5,  ga: 15, pts: 7,  form: ['Ι','Ν','Η','Ι','Η'], derby: false, logoFile: 'levadiakos-logo-footylogos.svg',    primary: '#15803D', secondary: '#1D4ED8' },
-      { id: 'vol',  name: 'Βόλος ΝΠΣ',        short: 'ΒΟΛ', stadium: 'Πανθεσσαλικό',     str: 65, p: 12, w: 0,  d: 4, l: 8, gf: 7,  ga: 20, pts: 1,  penalty: -3, form: ['Η','Η','Η','Η','Ι'], derby: false, logoFile: 'volos-nps-logo-footylogos.svg', primary: '#991B1B', secondary: '#2563EB' }
+    let demoLeaderboard = [
+      { id: 'demo_1', manager_name: 'Λεωφόρος13', points: 86, goal_diff: 49, won_title: true, final_position: 1 },
+      { id: 'demo_2', manager_name: 'ΔιπλόΣτονΠειραιά', points: 83, goal_diff: 45, won_title: true, final_position: 1 },
+      { id: 'demo_3', manager_name: 'ΚορωπίPro', points: 79, goal_diff: 39, won_title: true, final_position: 1 },
+      { id: 'demo_4', manager_name: 'ΑλαφούζοςFan', points: 74, goal_diff: 34, won_title: false, final_position: 2 },
+      { id: 'demo_5', manager_name: 'GreenCoach26', points: 68, goal_diff: 28, won_title: false, final_position: 3 }
     ];
 
-    function renderFallbackShield(team) {
-      const p = team?.primary || '#007A3D';
-      const s = team?.secondary || '#FFFFFF';
-      const label = (team?.short || 'SL').slice(0, 3);
-      return `<svg viewBox="0 0 40 44" class="w-full h-full"><path d="M20 2 L37 9 V23 C37 33 29 39 20 42 C11 39 3 33 3 23 V9 Z" fill="${p}" stroke="${s}" stroke-width="2.5"/><text x="20" y="25" text-anchor="middle" fill="${s}" font-size="11" font-weight="900" font-family="Inter,sans-serif">${label}</text></svg>`;
-    }
-
-    function renderTeamLogo(teamId, sizeClass = 'w-6 h-6') {
-      const team = INITIAL_TEAMS.find(t => t.id === teamId) || INITIAL_TEAMS[0];
-      const fallbackHtml = renderFallbackShield(team).replace(/"/g, '&quot;');
-      return `<span class="inline-flex items-center justify-center shrink-0 ${sizeClass}"><img src="${team.logoFile}" alt="${team.short}" class="w-full h-full object-contain" onerror="this.parentElement.innerHTML='${fallbackHtml}'" /></span>`;
-    }
-
     // =========================================================================
-    // 2. ΠΡΟΓΡΑΜΜΑ ΑΓΩΝΩΝ SUPER LEAGUE 2026–27 (ΑΓΩΝΙΣΤΙΚΕΣ 13–26)
+    // 2. ΟΜΑΔΕΣ SUPER LEAGUE 2026–27, ΛΟΓΟΤΥΠΑ & ΠΡΟΓΡΑΜΜΑ
     // =========================================================================
+    const TEAM_LOGO_FILES = {
+      pao: 'panathinaikos.svg',
+      oly: 'olympiacos.svg',
+      aek: 'aek.svg',
+      paok: 'paok.svg',
+      aris: 'aris.svg',
+      ofi: 'ofi.svg',
+      kif: 'kifisia.svg',
+      ira: 'iraklis.svg',
+      kal: 'kalamata.svg',
+      pan: 'panetolikos.svg',
+      ast: 'asteras.svg',
+      atr: 'atromitos.svg',
+      lev: 'levadiakos.svg',
+      vol: 'volos.svg'
+    };
+
+    const INITIAL_TEAMS = [
+      { id: 'pao', name: 'Παναθηναϊκός', short: 'ΠΑΟ', str: 81, pts: 33, p: 12, w: 10, d: 3, l: 0, gf: 28, ga: 5, stadium: 'Λεωφόρος', derby: true, form: ['Ν','Ν','Ι','Ν','Ν'] },
+      { id: 'oly', name: 'Ολυμπιακός', short: 'ΟΣΦΠ', str: 81, pts: 29, p: 12, w: 9, d: 2, l: 1, gf: 24, ga: 8, stadium: 'Καραϊσκάκη', derby: true, form: ['Ν','Ν','Ν','Ι','Ν'] },
+      { id: 'aek', name: 'ΑΕΚ', short: 'ΑΕΚ', str: 80, pts: 26, p: 11, w: 8, d: 2, l: 1, gf: 21, ga: 7, stadium: 'OPAP Arena', derby: true, form: ['Ν','Ν','Ι','Ν','Ν'] },
+      { id: 'paok', name: 'ΠΑΟΚ', short: 'ΠΑΟΚ', str: 80, pts: 22, p: 12, w: 7, d: 1, l: 4, gf: 19, ga: 12, stadium: 'Τούμπα', derby: true, form: ['Η','Ν','Ν','Η','Ν'] },
+      { id: 'aris', name: 'Άρης', short: 'ΑΡΗΣ', str: 77, pts: 22, p: 12, w: 6, d: 4, l: 2, gf: 16, ga: 10, stadium: 'Κ. Βικελίδης', derby: true, form: ['Ι','Ν','Ι','Ν','Ι'] },
+      { id: 'ofi', name: 'ΟΦΗ', short: 'ΟΦΗ', str: 75, pts: 20, p: 12, w: 6, d: 2, l: 4, gf: 15, ga: 13, stadium: 'Θ. Βαρδινογιάννης', derby: false, form: ['Ν','Η','Ν','Ι','Ν'] },
+      { id: 'kif', name: 'Κηφισιά', short: 'ΚΗΦ', str: 72, pts: 15, p: 12, w: 4, d: 3, l: 5, gf: 12, ga: 15, stadium: 'Μιχ. Κρητικόπουλος', derby: false, form: ['Η','Ι','Ν','Η','Ι'] },
+      { id: 'ira', name: 'Ηρακλής', short: 'ΗΡΑ', str: 72, pts: 13, p: 12, w: 3, d: 4, l: 5, gf: 10, ga: 14, stadium: 'Καυτανζόγλειο', derby: false, form: ['Ι','Η','Ι','Ν','Η'] },
+      { id: 'kal', name: 'Καλαμάτα', short: 'ΚΑΛ', str: 71, pts: 13, p: 12, w: 3, d: 4, l: 5, gf: 11, ga: 16, stadium: 'Παραλίας', derby: false, form: ['Η','Ν','Ι','Η','Ι'] },
+      { id: 'pan', name: 'Παναιτωλικός', short: 'ΠΑΝ', str: 71, pts: 12, p: 12, w: 3, d: 3, l: 6, gf: 10, ga: 17, stadium: 'Αγρινίου', derby: false, form: ['Η','Ι','Η','Ν','Η'] },
+      { id: 'ast', name: 'Αστέρας Τρίπολης', short: 'ΑΣΤ', str: 71, pts: 8, p: 12, w: 2, d: 2, l: 8, gf: 9, ga: 20, stadium: 'Θ. Κολοκοτρώνης', derby: false, form: ['Η','Η','Ι','Η','Ν'] },
+      { id: 'atr', name: 'Ατρόμητος', short: 'ΑΤΡ', str: 72, pts: 7, p: 11, w: 1, d: 4, l: 6, gf: 8, ga: 16, stadium: 'Περιστερίου', derby: false, form: ['Η','Ι','Η','Ι','Η'] },
+      { id: 'lev', name: 'Λεβαδειακός', short: 'ΛΕΒ', str: 70, pts: 7, p: 12, w: 1, d: 4, l: 7, gf: 8, ga: 19, stadium: 'Λιβαδειάς', derby: false, form: ['Ι','Η','Η','Ι','Η'] },
+      { id: 'vol', name: 'Βόλος ΝΠΣ', short: 'ΒΟΛ', str: 70, pts: 1, p: 12, w: 1, d: 1, l: 10, gf: 7, ga: 26, penalty: -3, stadium: 'Πανθεσσαλικό', derby: false, form: ['Η','Η','Η','Ι','Η'] }
+    ];
+
     const REGULAR_SCHEDULE = {
       13: [
-        { home: 'pao',  away: 'aris' },
-        { home: 'oly',  away: 'kal'  },
-        { home: 'aek',  away: 'kif'  },
-        { home: 'paok', away: 'ofi'  },
-        { home: 'ast',  away: 'atr'  },
-        { home: 'pan',  away: 'lev'  },
-        { home: 'vol',  away: 'ira'  }
+        { home: 'pao', away: 'aris' }, { home: 'oly', away: 'paok' }, { home: 'aek', away: 'ofi' },
+        { home: 'kif', away: 'ira' }, { home: 'kal', away: 'pan' }, { home: 'ast', away: 'atr' }, { home: 'lev', away: 'vol' }
       ],
       14: [
-        { home: 'paok', away: 'pao'  },
-        { home: 'atr',  away: 'oly'  },
-        { home: 'aek',  away: 'vol'  },
-        { home: 'ira',  away: 'aris' },
-        { home: 'kif',  away: 'ofi'  },
-        { home: 'lev',  away: 'ast'  },
-        { home: 'kal',  away: 'pan'  },
-        // Εξ αναβολής 7ης αγωνιστικής (16 Δεκ 2026) ώστε ΑΕΚ & Ατρόμητος να φτάσουν στους 26 αγώνες
-        { home: 'atr',  away: 'aek', postponed: true }
+        { home: 'vol', away: 'pao' }, { home: 'paok', away: 'aek' }, { home: 'aris', away: 'oly' },
+        { home: 'ofi', away: 'kif' }, { home: 'ira', away: 'kal' }, { home: 'pan', away: 'ast' }, { home: 'lev', away: 'atr' },
+        { home: 'atr', away: 'aek', postponed: true }
       ],
       15: [
-        { home: 'pao',  away: 'kal'  },
-        { home: 'oly',  away: 'lev'  },
-        { home: 'aris', away: 'aek'  },
-        { home: 'ofi',  away: 'ira'  },
-        { home: 'pan',  away: 'paok' },
-        { home: 'ast',  away: 'kif'  },
-        { home: 'vol',  away: 'atr'  }
+        { home: 'pao', away: 'ofi' }, { home: 'oly', away: 'kif' }, { home: 'aek', away: 'kal' },
+        { home: 'paok', away: 'ira' }, { home: 'aris', away: 'pan' }, { home: 'ast', away: 'lev' }, { home: 'vol', away: 'atr' }
       ],
       16: [
-        { home: 'aek',  away: 'pao'  },
-        { home: 'paok', away: 'oly'  },
-        { home: 'atr',  away: 'aris' },
-        { home: 'kal',  away: 'ofi'  },
-        { home: 'ira',  away: 'ast'  },
-        { home: 'kif',  away: 'pan'  },
-        { home: 'lev',  away: 'vol'  }
+        { home: 'kif', away: 'pao' }, { home: 'kal', away: 'oly' }, { home: 'ira', away: 'aek' },
+        { home: 'pan', away: 'paok' }, { home: 'lev', away: 'aris' }, { home: 'atr', away: 'ofi' }, { home: 'ast', away: 'vol' }
       ],
       17: [
-        { home: 'pao',  away: 'ofi'  },
-        { home: 'oly',  away: 'aek'  },
-        { home: 'aris', away: 'paok' },
-        { home: 'ast',  away: 'kal'  },
-        { home: 'pan',  away: 'ira'  },
-        { home: 'atr',  away: 'lev'  },
-        { home: 'vol',  away: 'kif'  }
+        { home: 'pao', away: 'kal' }, { home: 'oly', away: 'ira' }, { home: 'aek', away: 'pan' },
+        { home: 'paok', away: 'lev' }, { home: 'aris', away: 'atr' }, { home: 'ofi', away: 'ast' }, { home: 'vol', away: 'kif' }
       ],
       18: [
-        { home: 'lev',  away: 'pao'  },
-        { home: 'ofi',  away: 'oly'  },
-        { home: 'aek',  away: 'paok' },
-        { home: 'kif',  away: 'aris' },
-        { home: 'ira',  away: 'atr'  },
-        { home: 'kal',  away: 'vol'  },
-        { home: 'pan',  away: 'ast'  }
+        { home: 'ira', away: 'pao' }, { home: 'pan', away: 'oly' }, { home: 'lev', away: 'aek' },
+        { home: 'atr', away: 'paok' }, { home: 'ast', away: 'aris' }, { home: 'vol', away: 'ofi' }, { home: 'kal', away: 'kif' }
       ],
       19: [
-        { home: 'pao',  away: 'oly'  },
-        { home: 'paok', away: 'kif'  },
-        { home: 'ast',  away: 'aek'  },
-        { home: 'aris', away: 'ofi'  },
-        { home: 'atr',  away: 'kal'  },
-        { home: 'lev',  away: 'ira'  },
-        { home: 'vol',  away: 'pan'  }
+        { home: 'pao', away: 'pan' }, { home: 'oly', away: 'lev' }, { home: 'aek', away: 'atr' },
+        { home: 'paok', away: 'ast' }, { home: 'aris', away: 'vol' }, { home: 'ofi', away: 'kal' }, { home: 'kif', away: 'ira' }
       ],
       20: [
-        { home: 'kif',  away: 'pao'  },
-        { home: 'oly',  away: 'aris' },
-        { home: 'aek',  away: 'ofi'  },
-        { home: 'ira',  away: 'paok' },
-        { home: 'kal',  away: 'lev'  },
-        { home: 'pan',  away: 'atr'  },
-        { home: 'ast',  away: 'vol'  }
+        { home: 'lev', away: 'pao' }, { home: 'atr', away: 'oly' }, { home: 'ast', away: 'aek' },
+        { home: 'vol', away: 'paok' }, { home: 'kal', away: 'aris' }, { home: 'ira', away: 'ofi' }, { home: 'pan', away: 'kif' }
       ],
       21: [
-        { home: 'pao',  away: 'ira'  },
-        { home: 'paok', away: 'ast'  },
-        { home: 'vol',  away: 'oly'  },
-        { home: 'lev',  away: 'aek'  },
-        { home: 'aris', away: 'kal'  },
-        { home: 'ofi',  away: 'pan'  },
-        { home: 'atr',  away: 'kif'  }
+        { home: 'pao', away: 'atr' }, { home: 'oly', away: 'ast' }, { home: 'aek', away: 'vol' },
+        { home: 'paok', away: 'kal' }, { home: 'aris', away: 'ira' }, { home: 'ofi', away: 'pan' }, { home: 'kif', away: 'lev' }
       ],
       22: [
-        { home: 'ast',  away: 'pao'  },
-        { home: 'oly',  away: 'ira'  },
-        { home: 'aek',  away: 'kal'  },
-        { home: 'vol',  away: 'paok' },
-        { home: 'pan',  away: 'aris' },
-        { home: 'ofi',  away: 'atr'  },
-        { home: 'kif',  away: 'lev'  }
+        { home: 'ast', away: 'pao' }, { home: 'vol', away: 'oly' }, { home: 'kal', away: 'aek' },
+        { home: 'ira', away: 'paok' }, { home: 'pan', away: 'aris' }, { home: 'lev', away: 'ofi' }, { home: 'atr', away: 'kif' }
       ],
       23: [
-        { home: 'pao',  away: 'pan'  },
-        { home: 'kal',  away: 'oly'  },
-        { home: 'atr',  away: 'paok' },
-        { home: 'ira',  away: 'aek'  },
-        { home: 'aris', away: 'ast'  },
-        { home: 'lev',  away: 'ofi'  },
-        { home: 'kif',  away: 'vol'  }
+        { home: 'pao', away: 'vol' }, { home: 'oly', away: 'aek' }, { home: 'paok', away: 'aris' },
+        { home: 'ofi', away: 'atr' }, { home: 'kif', away: 'ast' }, { home: 'kal', away: 'lev' }, { home: 'ira', away: 'pan' }
       ],
       24: [
-        { home: 'atr',  away: 'pao'  },
-        { home: 'oly',  away: 'kif'  },
-        { home: 'aek',  away: 'pan'  },
-        { home: 'paok', away: 'lev'  },
-        { home: 'vol',  away: 'aris' },
-        { home: 'ofi',  away: 'ast'  },
-        { home: 'ira',  away: 'kal'  }
+        { home: 'aek', away: 'pao' }, { home: 'aris', away: 'ofi' }, { home: 'atr', away: 'paok' },
+        { home: 'ast', away: 'kal' }, { home: 'lev', away: 'ira' }, { home: 'pan', away: 'vol' }, { home: 'kif', away: 'oly' }
       ],
       25: [
-        { home: 'pao',  away: 'vol'  },
-        { home: 'ast',  away: 'oly'  },
-        { home: 'kif',  away: 'aek'  },
-        { home: 'kal',  away: 'paok' },
-        { home: 'aris', away: 'lev'  },
-        { home: 'ofi',  away: 'ira'  },
-        { home: 'pan',  away: 'atr'  }
+        { home: 'pao', away: 'paok' }, { home: 'oly', away: 'aris' }, { home: 'ofi', away: 'aek' },
+        { home: 'kal', away: 'atr' }, { home: 'ira', away: 'ast' }, { home: 'vol', away: 'lev' }, { home: 'pan', away: 'kif' }
       ],
       26: [
-        { home: 'aris', away: 'pao'  },
-        { home: 'oly',  away: 'pan'  },
-        { home: 'aek',  away: 'atr'  },
-        { home: 'paok', away: 'ofi'  },
-        { home: 'ira',  away: 'kif'  },
-        { home: 'lev',  away: 'kal'  },
-        { home: 'vol',  away: 'ast'  }
+        { home: 'oly', away: 'pao' }, { home: 'aek', away: 'paok' }, { home: 'aris', away: 'ofi' },
+        { home: 'atr', away: 'ira' }, { home: 'ast', away: 'pan' }, { home: 'lev', away: 'kif' }, { home: 'vol', away: 'kal' }
       ]
     };
 
+    function renderTeamLogo(teamId, sizeClass = 'w-6 h-6') {
+      const team = INITIAL_TEAMS.find(t => t.id === teamId);
+      const shortLabel = team ? team.short : String(teamId || '').toUpperCase().slice(0, 3);
+      const src = TEAM_LOGO_FILES[teamId] || `${teamId}.svg`;
+      const fallbackUrl = `https://placehold.co/64x64/062E1E/F5B800?text=${encodeURIComponent(shortLabel)}`;
+      return `<img src="${src}" alt="${shortLabel}" class="${sizeClass} object-contain shrink-0 rounded-sm" onerror="this.onerror=null;this.src='${fallbackUrl}';" />`;
+    }
+
     // =========================================================================
-    // 3. ΡΟΣΤΕΡ ΠΑΝΑΘΗΝΑΪΚΟΥ 2026–27 (33 ΠΑΙΚΤΕΣ ΜΕ 1η & 2η ΘΕΣΗ)
+    // 3. ΡΟΣΤΕΡ ΠΑΝΑΘΗΝΑΪΚΟΥ 2026–27 (35 ΠΑΙΚΤΕΣ ΜΕ 1η & 2η ΘΕΣΗ - ΕΠΙΣΗΜΟ ΡΟΣΤΕΡ)
     // =========================================================================
     const INITIAL_SQUAD = [
       // Τερματοφύλακες
-      { id: 1,  name: 'Λαφόν',        pos: 'GK',  secPos: [],             ovr: 81, stamina: 98 },
-      { id: 2,  name: 'Τσάβες',       pos: 'GK',  secPos: [],             ovr: 76, stamina: 100 },
-      { id: 3,  name: 'Κότσαρης',     pos: 'GK',  secPos: [],             ovr: 73, stamina: 100 },
+      { id: 1,  name: 'Ινιάκι Πένια',     pos: 'GK',  secPos: [],             ovr: 83, stamina: 98 },
+      { id: 2,  name: 'Τσάβες',           pos: 'GK',  secPos: [],             ovr: 77, stamina: 100 },
+      { id: 3,  name: 'Κότσαρης',         pos: 'GK',  secPos: [],             ovr: 74, stamina: 100 },
       // Κεντρικοί Αμυντικοί
-      { id: 4,  name: 'Ίνγκασον',     pos: 'CB',  secPos: [],             ovr: 81, stamina: 93 },
-      { id: 5,  name: 'Τουμπά',       pos: 'CB',  secPos: ['LB'],         ovr: 79, stamina: 95 },
-      { id: 6,  name: 'Πάλμερ-Μπράουν', pos: 'CB', secPos: [],            ovr: 78, stamina: 94 },
-      { id: 7,  name: 'Γεντβάι',      pos: 'CB',  secPos: ['RB','CDM'],   ovr: 78, stamina: 92 },
-      { id: 8,  name: 'Κάτρης',       pos: 'CB',  secPos: ['CDM'],        ovr: 73, stamina: 98 },
+      { id: 4,  name: 'Ντε Φράι',         pos: 'CB',  secPos: [],             ovr: 84, stamina: 92 },
+      { id: 5,  name: 'Φαν Ντρόνχελεν',   pos: 'CB',  secPos: ['LB'],         ovr: 81, stamina: 94 },
+      { id: 6,  name: 'Ίνγκασον',         pos: 'CB',  secPos: [],             ovr: 81, stamina: 93 },
+      { id: 7,  name: 'Τουμπά',           pos: 'CB',  secPos: ['LB'],         ovr: 79, stamina: 95 },
+      { id: 8,  name: 'Πάλμερ-Μπράουν',   pos: 'CB',  secPos: [],             ovr: 78, stamina: 94 },
+      { id: 9,  name: 'Κάτρης',           pos: 'CB',  secPos: ['CDM'],        ovr: 74, stamina: 98 },
       // Πλάγιοι Αμυντικοί
-      { id: 9,  name: 'Καλάμπρια',    pos: 'RB',  secPos: ['LB','RWB'],   ovr: 82, stamina: 93 },
-      { id: 10, name: 'Κώτσιρας',     pos: 'RB',  secPos: ['LB','CDM'],   ovr: 76, stamina: 95 },
-      { id: 11, name: 'Κυριακόπουλος',pos: 'LB',  secPos: ['LW','LWB'],   ovr: 79, stamina: 94 },
-      { id: 12, name: 'Χάβι Ερνάντεθ',pos: 'LB',  secPos: ['CB'],         ovr: 77, stamina: 96 },
-      // Αμυντικοί / Κεντρικοί Μέσοι
-      { id: 13, name: 'Τσιριβέγια',   pos: 'CDM', secPos: ['CM'],         ovr: 81, stamina: 93 },
-      { id: 14, name: 'Σιώπης',       pos: 'CDM', secPos: ['CM'],         ovr: 78, stamina: 96 },
-      { id: 15, name: 'Σισοκό',       pos: 'CM',  secPos: ['CDM','RM'],   ovr: 79, stamina: 94 },
-      { id: 16, name: 'Ρενάτο Σάντσες', pos: 'CM',secPos: ['CDM','CAM'],  ovr: 81, stamina: 88 },
-      { id: 17, name: 'Τσέριν',       pos: 'CM',  secPos: ['CDM','CAM'],  ovr: 79, stamina: 95 },
-      { id: 18, name: 'Κοντούρης',    pos: 'CM',  secPos: ['CDM'],        ovr: 74, stamina: 98 },
-      { id: 19, name: 'Βιλένα',       pos: 'CM',  secPos: ['CDM','LM'],   ovr: 75, stamina: 97 },
+      { id: 10, name: 'Καλάμπρια',        pos: 'RB',  secPos: ['LB','RWB'],   ovr: 82, stamina: 93 },
+      { id: 11, name: 'Τσάπρας',          pos: 'RB',  secPos: ['RWB','RM'],   ovr: 78, stamina: 96 },
+      { id: 12, name: 'Κρίστιανσεν',      pos: 'LB',  secPos: ['LWB'],        ovr: 81, stamina: 94 },
+      { id: 13, name: 'Κυριακόπουλος',    pos: 'LB',  secPos: ['LW','LWB'],   ovr: 79, stamina: 94 },
+      { id: 14, name: 'Σαλάχ-Εντίν',      pos: 'LB',  secPos: ['CM','LWB'],   ovr: 79, stamina: 95 },
+      // Αμυντικοί & Κεντρικοί Μέσοι
+      { id: 15, name: 'Ετιέν Καμαρά',     pos: 'CDM', secPos: ['CM','CB'],    ovr: 81, stamina: 95 },
+      { id: 16, name: 'Τσιριβέγια',       pos: 'CDM', secPos: ['CM'],         ovr: 81, stamina: 93 },
+      { id: 17, name: 'Σισοκό',           pos: 'CDM', secPos: ['CM'],         ovr: 78, stamina: 93 },
+      { id: 18, name: 'Λούζα',            pos: 'CM',  secPos: ['CDM','CAM'],  ovr: 82, stamina: 93 },
+      { id: 19, name: 'Ουναΐ',            pos: 'CM',  secPos: ['CAM','RW'],   ovr: 82, stamina: 92 },
+      { id: 20, name: 'Κανγκουά',         pos: 'CM',  secPos: ['CAM','CDM'],  ovr: 81, stamina: 95 },
+      { id: 21, name: 'Κοντούρης',        pos: 'CM',  secPos: ['CDM'],        ovr: 75, stamina: 98 },
       // Επιτελικοί Μέσοι
-      { id: 20, name: 'Μπακασέτας',   pos: 'CAM', secPos: ['CM','RW'],    ovr: 82, stamina: 91 },
-      { id: 21, name: 'Ταμπόρδα',     pos: 'CAM', secPos: ['CM','LW'],    ovr: 78, stamina: 96 },
-      { id: 22, name: 'Τζούριτσιτς',  pos: 'CAM', secPos: ['LW','CM'],    ovr: 79, stamina: 92 },
+      { id: 22, name: 'Ταμπόρδα',         pos: 'CAM', secPos: ['CM','LW'],    ovr: 79, stamina: 95 },
+      { id: 23, name: 'Γιάγκουσιτς',      pos: 'CAM', secPos: ['RW','CM'],    ovr: 78, stamina: 96 },
+      { id: 24, name: 'Σέχου',            pos: 'CAM', secPos: ['CM'],         ovr: 74, stamina: 98 },
       // Εξτρέμ
-      { id: 23, name: 'Πελίστρι',     pos: 'RW',  secPos: ['LW','RM'],    ovr: 81, stamina: 93 },
-      { id: 24, name: 'Αντίνο',       pos: 'LW',  secPos: ['RW','CAM'],   ovr: 80, stamina: 95 },
-      { id: 25, name: 'Ζαρουρί',      pos: 'LW',  secPos: ['RW','CAM'],   ovr: 79, stamina: 94 },
-      { id: 26, name: 'Γιάγκουσιτς',  pos: 'RW',  secPos: ['CAM','LW'],   ovr: 77, stamina: 97 },
-      { id: 27, name: 'Μπόκος',       pos: 'LW',  secPos: ['RW','ST'],    ovr: 73, stamina: 99 },
-      { id: 28, name: 'Λημνιός',      pos: 'RW',  secPos: ['LW','RB'],    ovr: 75, stamina: 97 },
+      { id: 25, name: 'Πελίστρι',         pos: 'RW',  secPos: ['LW','RM'],    ovr: 82, stamina: 94 },
+      { id: 26, name: 'Αντίνο',           pos: 'LW',  secPos: ['RW','CAM'],   ovr: 80, stamina: 95 },
+      { id: 27, name: 'Ζαρουρί',          pos: 'LW',  secPos: ['RW','CAM'],   ovr: 80, stamina: 94 },
+      { id: 28, name: 'Κυριόπουλος',      pos: 'RW',  secPos: ['LW','CAM'],   ovr: 75, stamina: 97 },
+      { id: 29, name: 'Παντελίδης',       pos: 'RW',  secPos: ['LW','ST'],    ovr: 74, stamina: 98 },
+      { id: 30, name: 'Μπόκος',           pos: 'LW',  secPos: ['RW','ST'],    ovr: 73, stamina: 99 },
       // Επιθετικοί
-      { id: 29, name: 'Ντέσερς',      pos: 'ST',  secPos: [],             ovr: 82, stamina: 92 },
-      { id: 30, name: 'Τεττέη',       pos: 'ST',  secPos: ['RW','LW'],    ovr: 79, stamina: 96 },
-      { id: 31, name: 'Σφιντέρσκι',   pos: 'ST',  secPos: ['CAM'],        ovr: 80, stamina: 94 },
-      { id: 32, name: 'Πάντοβιτς',    pos: 'ST',  secPos: ['LW','RW'],    ovr: 76, stamina: 97 },
-      { id: 33, name: 'Γερεμέγεφ',    pos: 'ST',  secPos: [],             ovr: 76, stamina: 98 }
+      { id: 31, name: 'Λιβάι Γκαρσία',    pos: 'ST',  secPos: ['RW'],         ovr: 83, stamina: 93 },
+      { id: 32, name: 'Ντέσερς',          pos: 'ST',  secPos: [],             ovr: 82, stamina: 92 },
+      { id: 33, name: 'Τεττέη',           pos: 'ST',  secPos: ['RW','LW'],    ovr: 80, stamina: 96 },
+      { id: 34, name: 'Ραστόντερ',        pos: 'ST',  secPos: ['LW'],         ovr: 79, stamina: 96 },
+      { id: 35, name: 'Πάντοβιτς',        pos: 'ST',  secPos: ['LW','RW'],    ovr: 77, stamina: 97 }
     ];
 
     // =========================================================================
-    // 4. ΣΚΑΟΥΤΙΝΓΚ, 11ΑΔΕΣ & ΠΡΑΓΜΑΤΙΚΟΙ ΠΑΓΚΟΙ ΟΛΩΝ ΤΩΝ 13 ΑΝΤΙΠΑΛΩΝ
+    // 4. ΣΚΑΟΥΤΙΝΓΚ, 11ΑΔΕΣ & ΠΡΑΓΜΑΤΙΚΟΙ ΠΑΓΚΟΙ ΟΛΩΝ ΤΩΝ 13 ΑΝΤΙΠΑΛΩΝ (2026–27)
     // =========================================================================
     const OPPONENT_TACTICS = {
       oly: {
-        formation: '4-2-3-1', mentality: 'Attacking', style: 'Υψηλό Πρέσινγκ & Αντεπιθέσεις',
-        tip: 'Ο Ολυμπιακός πιέζει ασφυκτικά με Έσε-Μουζακίτη και χτυπάει στην πλάτη με Ελ Κααμπί. Το 4-3-3 ή 5-3-2 κλείνει τους διαδρόμους.',
+        formation: '4-2-3-1', mentality: 'Attacking', style: 'Υψηλό Πρέσινγκ & Έκρηξη στα Άκρα',
+        tip: 'Ο Ολυμπιακός του Αλγκουαθίλ έχει ποιότητα με Φρόιλερ-Έσε στον άξονα, Φορτούνη, Μπέιλι και Ελ Κααμπί. Το 4-3-3 ή 5-3-2 κλείνει τους διαδρόμους.',
         xi: [
-          { name: 'Τζολάκης', pos: 'GK', ovr: 81 }, { name: 'Ροντινέι', pos: 'RB', ovr: 80 }, { name: 'Ρέτσος', pos: 'CB', ovr: 79 },
-          { name: 'Κάρμο', pos: 'CB', ovr: 81 }, { name: 'Ορτέγκα', pos: 'LB', ovr: 78 }, { name: 'Έσε', pos: 'CDM', ovr: 81 },
-          { name: 'Μουζακίτης', pos: 'CDM', ovr: 78 }, { name: 'Μάρτινς', pos: 'RW', ovr: 80 }, { name: 'Τσικίνιο', pos: 'CAM', ovr: 81 },
-          { name: 'Ποντένσε', pos: 'LW', ovr: 81 }, { name: 'Ελ Κααμπί', pos: 'ST', ovr: 83 }
+          { name: 'Στ. Ορτέγκα', pos: 'GK', ovr: 82 }, { name: 'Πέντερσεν', pos: 'RB', ovr: 79 }, { name: 'Ρέτσος', pos: 'CB', ovr: 79 },
+          { name: 'Κάρμο', pos: 'CB', ovr: 81 }, { name: 'Ονιεμαέτσι', pos: 'LB', ovr: 78 }, { name: 'Έσε', pos: 'CDM', ovr: 81 },
+          { name: 'Φρόιλερ', pos: 'CDM', ovr: 81 }, { name: 'Λέον Μπέιλι', pos: 'RW', ovr: 81 }, { name: 'Φορτούνης', pos: 'CAM', ovr: 81 },
+          { name: 'Ζότα Σίλβα', pos: 'LW', ovr: 80 }, { name: 'Ελ Κααμπί', pos: 'ST', ovr: 83 }
         ],
         bench: [
-          { name: 'Γιάρεμτσουκ', pos: 'ST', ovr: 78 }, { name: 'Κωστούλας', pos: 'ST', ovr: 77 }, { name: 'Ντάνι Γκαρθία', pos: 'CDM', ovr: 78 },
-          { name: 'Βέλντε', pos: 'LW', ovr: 77 }, { name: 'Κοστίνια', pos: 'RB', ovr: 77 }, { name: 'Πιρόλα', pos: 'CB', ovr: 78 }
+          { name: 'Γκουστάβο Πουέρτα', pos: 'CM', ovr: 80 }, { name: 'Τσικίνιο', pos: 'CAM', ovr: 80 }, { name: 'Ζέλσον Μάρτινς', pos: 'RW', ovr: 79 },
+          { name: 'Τζοέλ Ρόκα', pos: 'LW', ovr: 78 }, { name: 'Αρμάντο Γκονζάλες', pos: 'ST', ovr: 79 }, { name: 'Πιρόλα', pos: 'CB', ovr: 79 }, { name: 'Γιάρεμτσουκ', pos: 'ST', ovr: 78 }
         ]
       },
       aek: {
-        formation: '4-2-3-1', mentality: 'Attacking', style: 'Ένταση, Κατοχή & Κάθετο Παιχνίδι',
-        tip: 'Η ΑΕΚ ανεβάζει πολύ τα μπακ και πιέζει με Πινέδα–Γιόβιτς. Με 4-3-3 ή 3-5-2 μπορείς να ελέγξεις το κέντρο και να χτυπήσεις στα άκρα.',
+        formation: '4-2-3-1', mentality: 'Attacking', style: 'Ένταση, Κατοχή & Φονικός Γιόβιτς',
+        tip: 'Η ΑΕΚ του Νίκολιτς χτυπάει με Μάγερ, Ζούμπκοφ και το δίδυμο Γιόβιτς–Βάργκα. Με 4-3-3 ή 3-5-2 ελέγχεις τον άξονα απέναντι σε Καϊρινέν–Αριάγκα.',
         xi: [
           { name: 'Στρακόσα', pos: 'GK', ovr: 80 }, { name: 'Ρότα', pos: 'RB', ovr: 78 }, { name: 'Μουκουντί', pos: 'CB', ovr: 80 },
-          { name: 'Βίντα', pos: 'CB', ovr: 79 }, { name: 'Πήλιος', pos: 'LB', ovr: 76 }, { name: 'Πινέδα', pos: 'CDM', ovr: 82 },
-          { name: 'Γιόνσον', pos: 'CDM', ovr: 78 }, { name: 'Ελίασον', pos: 'RW', ovr: 80 }, { name: 'Λιούμπιτσιτς', pos: 'CAM', ovr: 79 },
-          { name: 'Κοϊτά', pos: 'LW', ovr: 79 }, { name: 'Πιερό', pos: 'ST', ovr: 80 }
+          { name: 'Ρέλβας', pos: 'CB', ovr: 79 }, { name: 'Λυκογιάννης', pos: 'LB', ovr: 78 }, { name: 'Καϊρινέν', pos: 'CDM', ovr: 80 },
+          { name: 'Αριάγκα', pos: 'CDM', ovr: 79 }, { name: 'Ζούμπκοφ', pos: 'RW', ovr: 81 }, { name: 'Λόβρο Μάγερ', pos: 'CAM', ovr: 82 },
+          { name: 'Κοϊτά', pos: 'LW', ovr: 79 }, { name: 'Λούκα Γιόβιτς', pos: 'ST', ovr: 82 }
         ],
         bench: [
-          { name: 'Μαρσιάλ', pos: 'LW', ovr: 80 }, { name: 'Μάνταλος', pos: 'CAM', ovr: 77 }, { name: 'Περέιρα', pos: 'CM', ovr: 78 },
-          { name: 'Φερνάντες', pos: 'RW', ovr: 77 }, { name: 'Μήτογλου', pos: 'CB', ovr: 76 }, { name: 'Οντουμπάτζο', pos: 'RB', ovr: 76 }
+          { name: 'Μπαρνάμπας Βάργκα', pos: 'ST', ovr: 81 }, { name: 'Ραζβάν Μάριν', pos: 'CM', ovr: 80 }, { name: 'Ελίασον', pos: 'RW', ovr: 79 },
+          { name: 'Κουτέσα', pos: 'LW', ovr: 78 }, { name: 'Μάνταλος', pos: 'CAM', ovr: 77 }, { name: 'Βίντα', pos: 'CB', ovr: 78 }, { name: 'Ζίνι', pos: 'ST', ovr: 77 }
         ]
       },
       paok: {
-        formation: '4-2-3-1', mentality: 'Balanced', style: 'Συνδυαστικό Παιχνίδι & Κωνσταντέλιας',
-        tip: 'Ο ΠΑΟΚ ψάχνει συνεχώς τον Κωνσταντέλια ανάμεσα στις γραμμές. Ένα 4-3-3 με σφιχτό 6άρι ή 4-2-3-1 ισορροπεί ιδανικά στην Τούμπα.',
+        formation: '4-2-3-1', mentality: 'Balanced', style: 'Δύναμη στον Άξονα & Γρήγορα Άκρα',
+        tip: 'Ο ΠΑΟΚ του Λίστσι έχει συμπαγές κέντρο με Σανταμαρία–Καμαρά και επικίνδυνο τον Σερίφ Εντιαγέ μπροστά. Το 4-3-3 δίνει ισορροπία στην Τούμπα.',
         xi: [
-          { name: 'Κοτάρσκι', pos: 'GK', ovr: 80 }, { name: 'Ότο', pos: 'RB', ovr: 78 }, { name: 'Κεντζιόρα', pos: 'CB', ovr: 78 },
-          { name: 'Μιχαηλίδης', pos: 'CB', ovr: 77 }, { name: 'Μπάμπα', pos: 'LB', ovr: 80 }, { name: 'Καμαρά', pos: 'CDM', ovr: 80 },
-          { name: 'Οζντόεφ', pos: 'CDM', ovr: 78 }, { name: 'Ζίβκοβιτς', pos: 'RW', ovr: 81 }, { name: 'Κωνσταντέλιας', pos: 'CAM', ovr: 81 },
-          { name: 'Τάισον', pos: 'LW', ovr: 79 }, { name: 'Τσάλοφ', pos: 'ST', ovr: 78 }
+          { name: 'Παβλένκα', pos: 'GK', ovr: 80 }, { name: 'Τζόντζο Κένι', pos: 'RB', ovr: 78 }, { name: 'Χατζηδιάκος', pos: 'CB', ovr: 79 },
+          { name: 'Μιχαηλίδης', pos: 'CB', ovr: 78 }, { name: 'Γιαννούλης', pos: 'LB', ovr: 80 }, { name: 'Μαντί Καμαρά', pos: 'CDM', ovr: 80 },
+          { name: 'Σανταμαρία', pos: 'CDM', ovr: 80 }, { name: 'Ζίβκοβιτς', pos: 'RW', ovr: 81 }, { name: 'Πέλκας', pos: 'CAM', ovr: 79 },
+          { name: 'Τάχα Άλι', pos: 'LW', ovr: 79 }, { name: 'Σερίφ Εντιαγέ', pos: 'ST', ovr: 80 }
         ],
         bench: [
-          { name: 'Ντεσπόντοφ', pos: 'RW', ovr: 79 }, { name: 'Μπράντον', pos: 'ST', ovr: 76 }, { name: 'Σβαμπ', pos: 'CM', ovr: 77 },
-          { name: 'Σορετίρε', pos: 'CAM', ovr: 75 }, { name: 'Λόβρεν', pos: 'CB', ovr: 77 }, { name: 'Σάστρε', pos: 'RB', ovr: 75 }
+          { name: 'Σιμόν Μπανζά', pos: 'ST', ovr: 80 }, { name: 'Κρίστιαν Γιάκιτς', pos: 'CDM', ovr: 79 }, { name: 'Τάισον', pos: 'LW', ovr: 78 },
+          { name: 'Μπάμπα', pos: 'LB', ovr: 79 }, { name: 'Ελουστόνδο', pos: 'CB', ovr: 78 }, { name: 'Μεϊτέ', pos: 'CM', ovr: 78 }
         ]
       },
       aris: {
-        formation: '4-2-3-1', mentality: 'Balanced', style: 'Συμπαγές Κέντρο & Φονικός Μορόν',
-        tip: 'Ο Άρης είναι επικίνδυνος στις μεταβάσεις με Μορόν και Μανού Γκαρθία. Μην αφήνεις κενά πίσω από τα μπακ σου.',
+        formation: '4-2-3-1', mentality: 'Balanced', style: 'Σκληρός Άξονας & Ποιότητα Μπροστά',
+        tip: 'Ο Άρης έχει δυναμώσει πολύ με Χόνγκλα, Ράτσιτς, Κουαμέ και Ράφα Μιρ στην κορυφή. Μην αφήνεις χώρους στις μεταβάσεις.',
         xi: [
-          { name: 'Κουέστα', pos: 'GK', ovr: 77 }, { name: 'Μάγιο', pos: 'RB', ovr: 75 }, { name: 'Φαμπιάνο', pos: 'CB', ovr: 76 },
-          { name: 'Μπράμπετς', pos: 'CB', ovr: 76 }, { name: 'Χουάνκαρ', pos: 'LB', ovr: 74 }, { name: 'Μόντσου', pos: 'CDM', ovr: 77 },
-          { name: 'Σιφουέντες', pos: 'CDM', ovr: 76 }, { name: 'Σουλεϊμάνοφ', pos: 'RW', ovr: 75 }, { name: 'Μανού Γκαρθία', pos: 'CAM', ovr: 78 },
-          { name: 'Ντιαντί', pos: 'LW', ovr: 74 }, { name: 'Μορόν', pos: 'ST', ovr: 80 }
+          { name: 'Διούδης', pos: 'GK', ovr: 76 }, { name: 'Πετρίς', pos: 'RB', ovr: 75 }, { name: 'Φαμπιάνο', pos: 'CB', ovr: 77 },
+          { name: 'Σούταλο', pos: 'CB', ovr: 77 }, { name: 'Όμαρ Ρίτσαρντς', pos: 'LB', ovr: 76 }, { name: 'Χόνγκλα', pos: 'CDM', ovr: 78 },
+          { name: 'Ράτσιτς', pos: 'CDM', ovr: 77 }, { name: 'Γκαρέ', pos: 'RW', ovr: 77 }, { name: 'Μανού Γκαρθία', pos: 'CAM', ovr: 78 },
+          { name: 'Κουαμέ', pos: 'LW', ovr: 78 }, { name: 'Ράφα Μιρ', pos: 'ST', ovr: 79 }
         ],
         bench: [
-          { name: 'Νταρίντα', pos: 'CM', ovr: 75 }, { name: 'Σίστο', pos: 'LW', ovr: 74 }, { name: 'Σαμόρα', pos: 'ST', ovr: 73 },
-          { name: 'Φρίντεκ', pos: 'LB', ovr: 73 }, { name: 'Βέλεθ', pos: 'CB', ovr: 74 }
+          { name: 'Καντεβέρε', pos: 'ST', ovr: 76 }, { name: 'Ντέλε-Μπασίρου', pos: 'CM', ovr: 76 }, { name: 'Γαλανόπουλος', pos: 'CM', ovr: 75 },
+          { name: 'Αλφαρέλα', pos: 'ST', ovr: 75 }, { name: 'Σεμπ. Παλάσιος', pos: 'RW', ovr: 75 }
         ]
       },
       ofi: {
-        formation: '4-2-3-1', mentality: 'Balanced', style: 'Δυναμικό Παιχνίδι & Στατικές Φάσεις',
-        tip: 'Ο ΟΦΗ παίζει με πάθος στο Γεντί Κουλέ και απειλεί με Νους και Σαλσέδο. Επιθετικό 4-3-3 ή 4-2-3-1 σπάει την άμυνά του.',
+        formation: '4-2-3-1', mentality: 'Balanced', style: 'Δυναμικό Παιχνίδι & Εμπειρία',
+        tip: 'Ο ΟΦΗ έχει εξαιρετική 11άδα με Νικολάου, Μπουχαλάκη, Αϊτόρ, Φούντα, Νους και Κόντρο. Επιθετικό 4-3-3 ή 4-2-3-1 σπάει την άμυνά του.',
         xi: [
-          { name: 'Χριστογεώργος', pos: 'GK', ovr: 73 }, { name: 'Γκονζάλες', pos: 'RB', ovr: 73 }, { name: 'Λαμπρόπουλος', pos: 'CB', ovr: 73 },
-          { name: 'Σίλβα', pos: 'CB', ovr: 73 }, { name: 'Χατζηθεοδωρίδης', pos: 'LB', ovr: 72 }, { name: 'Καραχάλιος', pos: 'CDM', ovr: 74 },
-          { name: 'Μπαΐνοβιτς', pos: 'CDM', ovr: 73 }, { name: 'Σενγκέλια', pos: 'RW', ovr: 74 }, { name: 'Φούντας', pos: 'CAM', ovr: 75 },
-          { name: 'Νους', pos: 'LW', ovr: 75 }, { name: 'Σαλσέδο', pos: 'ST', ovr: 74 }
+          { name: 'Χριστογεώργος', pos: 'GK', ovr: 74 }, { name: 'Ντίκμαν', pos: 'RB', ovr: 74 }, { name: 'Νικολάου', pos: 'CB', ovr: 75 },
+          { name: 'Κρίζμανιτς', pos: 'CB', ovr: 74 }, { name: 'Αθανασίου', pos: 'LB', ovr: 74 }, { name: 'Μπουχαλάκης', pos: 'CDM', ovr: 75 },
+          { name: 'Ανδρούτσος', pos: 'CDM', ovr: 74 }, { name: 'Αϊτόρ', pos: 'RW', ovr: 76 }, { name: 'Φούντας', pos: 'CAM', ovr: 76 },
+          { name: 'Τιάγκο Νους', pos: 'LW', ovr: 75 }, { name: 'Κενάν Κόντρο', pos: 'ST', ovr: 75 }
         ],
         bench: [
-          { name: 'Γιουνγκ', pos: 'ST', ovr: 72 }, { name: 'Μπάκιτς', pos: 'CM', ovr: 73 }, { name: 'Ριέρα', pos: 'LW', ovr: 72 },
-          { name: 'Μπρεσάν', pos: 'CB', ovr: 71 }, { name: 'Μαρινάκης', pos: 'RB', ovr: 71 }
+          { name: 'Χατζηγιοβάνης', pos: 'LW', ovr: 74 }, { name: 'Πούγγουρας', pos: 'CB', ovr: 73 }, { name: 'Καραχάλιος', pos: 'CDM', ovr: 73 },
+          { name: 'Μπόρχα Γκονζάλες', pos: 'RB', ovr: 73 }, { name: 'Λέγια Ισέκα', pos: 'ST', ovr: 73 }
         ]
       },
       kif: {
-        formation: '4-4-2', mentality: 'Defensive', style: 'Κλειστή Άμυνα & Γρήγορα Άκρα',
-        tip: 'Η Κηφισιά περιμένει χαμηλά σε 4-4-2. Με 4-3-3 ή 3-5-2 θα υπερισχύσεις αριθμητικά στον άξονα.',
+        formation: '4-4-2', mentality: 'Defensive', style: 'Κλειστή Άμυνα & Γρήγορες Αντεπιθέσεις',
+        tip: 'Η Κηφισιά του Σεμπαστιάν Λέτο χτυπάει στην κόντρα με Αντονίσε, Εμπουλά και Σαγκάλ. Με 4-3-3 ή 3-5-2 υπερισχύεις στον άξονα.',
         xi: [
-          { name: 'Ξενόπουλος', pos: 'GK', ovr: 70 }, { name: 'Σιμόν', pos: 'RB', ovr: 70 }, { name: 'Μποτία', pos: 'CB', ovr: 71 },
-          { name: 'Σόουζα', pos: 'CB', ovr: 70 }, { name: 'Ρότσα', pos: 'LB', ovr: 69 }, { name: 'Πόμπο', pos: 'RW', ovr: 72 },
-          { name: 'Ντίας', pos: 'CM', ovr: 71 }, { name: 'Έμπο', pos: 'CM', ovr: 70 }, { name: 'Κυριόπουλος', pos: 'LW', ovr: 71 },
-          { name: 'Μάναλης', pos: 'ST', ovr: 72 }, { name: 'Παντελίδης', pos: 'ST', ovr: 70 }
+          { name: 'Μ. Ραμίρες', pos: 'GK', ovr: 72 }, { name: 'Τιάγκο Μάνσο', pos: 'RB', ovr: 72 }, { name: 'Άλεξ Πέτκοφ', pos: 'CB', ovr: 71 },
+          { name: 'Φαν Έιμα', pos: 'CB', ovr: 70 }, { name: 'Αμπάντα', pos: 'LB', ovr: 71 }, { name: 'Αντονίσε', pos: 'RW', ovr: 72 },
+          { name: 'Κούσουλος', pos: 'CM', ovr: 71 }, { name: 'Μπ. Μάρτινς', pos: 'CM', ovr: 72 }, { name: 'Πόμπο', pos: 'LW', ovr: 71 },
+          { name: 'Εμπουλά', pos: 'ST', ovr: 72 }, { name: 'Σαγκάλ', pos: 'ST', ovr: 71 }
         ],
         bench: [
-          { name: 'Μούλερ', pos: 'ST', ovr: 69 }, { name: 'Σολόα', pos: 'CM', ovr: 69 }, { name: 'Σπινος', pos: 'CB', ovr: 68 }, { name: 'Τζίμας', pos: 'RW', ovr: 69 }
+          { name: 'Γκέρσον Σόουζα', pos: 'LW', ovr: 71 }, { name: 'Θεοδωρίδης', pos: 'ST', ovr: 70 }, { name: 'Ζολιμπουά', pos: 'CB', ovr: 70 }, { name: 'Δοϊρανλής', pos: 'CM', ovr: 69 }
         ]
       },
       ira: {
-        formation: '4-3-3', mentality: 'Balanced', style: 'Πάθος Έδρας & Γρήγορες Μεταβάσεις',
-        tip: 'Ο Ηρακλής έχει ενθουσιασμό και σκληρό κέντρο. Χρειάζεται κυκλοφορία μπάλας και ψυχραιμία στο Καυτανζόγλειο.',
+        formation: '3-5-2', mentality: 'Balanced', style: 'Τριάδα Πίσω & Πάθος Καυτανζογλείου',
+        tip: 'Ο Ηρακλής παίζει με 3 στόπερ (Βούρος, Πίνια, Λαούριτσεν) και ψάχνει τους Ίβι Λόπεθ και Πέδρο Μάρκες. Θέλει υπομονή και πλάτος.',
         xi: [
-          { name: 'Στουρνάρας', pos: 'GK', ovr: 70 }, { name: 'Καλουτσικίδης', pos: 'RB', ovr: 69 }, { name: 'Σιδεράς', pos: 'CB', ovr: 70 },
-          { name: 'Διαμαντής', pos: 'CB', ovr: 70 }, { name: 'Αναστασίου', pos: 'LB', ovr: 69 }, { name: 'Χάμοντ', pos: 'CDM', ovr: 71 },
-          { name: 'Τσιντώνης', pos: 'CM', ovr: 70 }, { name: 'Μιράντα', pos: 'CM', ovr: 71 }, { name: 'Κυνηγόπουλος', pos: 'RW', ovr: 71 },
-          { name: 'Τσιριγώτης', pos: 'ST', ovr: 72 }, { name: 'Μπερτόγλιο', pos: 'LW', ovr: 71 }
+          { name: 'Αθανασιάδης', pos: 'GK', ovr: 73 }, { name: 'Βούρος', pos: 'CB', ovr: 72 }, { name: 'Ίνιγκο Πίνια', pos: 'CB', ovr: 72 },
+          { name: 'Λαούριτσεν', pos: 'CB', ovr: 72 }, { name: 'Νανού', pos: 'LB', ovr: 71 }, { name: 'Ραντόγια', pos: 'CDM', ovr: 72 },
+          { name: 'Χρομάντα', pos: 'CM', ovr: 71 }, { name: 'Κάρλες Σόρια', pos: 'RB', ovr: 71 }, { name: 'Ίβι Λόπεθ', pos: 'CAM', ovr: 73 },
+          { name: 'Πέδρο Μάρκες', pos: 'ST', ovr: 72 }, { name: 'Κόλιτς', pos: 'ST', ovr: 72 }
         ],
         bench: [
-          { name: 'Κούστα', pos: 'ST', ovr: 70 }, { name: 'Πατράλης', pos: 'CM', ovr: 69 }, { name: 'Χριστοδουλόπουλος', pos: 'RW', ovr: 70 }, { name: 'Κιβρακίδης', pos: 'RB', ovr: 69 }
+          { name: 'Μπάρσενας', pos: 'RW', ovr: 72 }, { name: 'Σουρλής', pos: 'CM', ovr: 70 }, { name: 'Κράιντς', pos: 'CM', ovr: 70 }, { name: 'Τσακλά', pos: 'CB', ovr: 70 }
         ]
       },
       kal: {
-        formation: '4-4-2', mentality: 'Defensive', style: 'Σφιχτό Μπλοκ & Μακρινές Μπαλιές',
-        tip: 'Η Καλαμάτα κλείνει όλους τους χώρους. Παίξε με 2 φορ (3-5-2/4-4-2) ή επιθετικό 4-2-3-1 για να βρεις γρήγορο γκολ.',
+        formation: '4-4-2', mentality: 'Defensive', style: 'Συμπαγές Μπλοκ & Γρήγορα Φορ',
+        tip: 'Η Καλαμάτα παλεύει κάθε ματς και απειλεί με Κουρμινόφσκι, Κένεθ Βάργκας και Μπολίβαρ. Με επιθετική νοοτροπία θα βρεις γρήγορο γκολ.',
         xi: [
-          { name: 'Κότσαρης', pos: 'GK', ovr: 70 }, { name: 'Ουές', pos: 'RB', ovr: 70 }, { name: 'Στρούγγης', pos: 'CB', ovr: 70 },
-          { name: 'Πίρινεν', pos: 'CB', ovr: 70 }, { name: 'Βαλεριάνος', pos: 'LB', ovr: 69 }, { name: 'Μόρσεϊ', pos: 'RW', ovr: 71 },
-          { name: 'Άλβες', pos: 'CM', ovr: 70 }, { name: 'Κατάλντι', pos: 'CM', ovr: 70 }, { name: 'Μορέιρα', pos: 'LW', ovr: 71 },
-          { name: 'Παμλίδης', pos: 'ST', ovr: 72 }, { name: 'Μπαράλες', pos: 'ST', ovr: 71 }
+          { name: 'Βασίλιεβιτς', pos: 'GK', ovr: 71 }, { name: 'Καλουτσικίδης', pos: 'RB', ovr: 70 }, { name: 'Ροντρίγκες', pos: 'CB', ovr: 72 },
+          { name: 'Στρούγγης', pos: 'CB', ovr: 70 }, { name: 'Χούλιο Αλόνσο', pos: 'LB', ovr: 70 }, { name: 'Κένεθ Βάργκας', pos: 'RW', ovr: 73 },
+          { name: 'Καρεάσο', pos: 'CM', ovr: 72 }, { name: 'Πινιέιρο', pos: 'CM', ovr: 70 }, { name: 'Μορέιρα', pos: 'LW', ovr: 70 },
+          { name: 'Κουρμινόφσκι', pos: 'ST', ovr: 72 }, { name: 'Μπολίβαρ', pos: 'ST', ovr: 71 }
         ],
         bench: [
-          { name: 'Αλγκαρανάζ', pos: 'ST', ovr: 70 }, { name: 'Μουστακόπουλος', pos: 'CM', ovr: 69 }, { name: 'Τζανακάκης', pos: 'RB', ovr: 69 }, { name: 'Γρίβας', pos: 'LW', ovr: 68 }
+          { name: 'Χατζηθεοδωρίδης', pos: 'LB', ovr: 70 }, { name: 'Τζιμπρίλ Ντιαρά', pos: 'CM', ovr: 69 }, { name: 'Έρικ Χάμζα', pos: 'CM', ovr: 69 }, { name: 'Κατάλντι', pos: 'CM', ovr: 69 }
         ]
       },
       pan: {
         formation: '5-3-2', mentality: 'Defensive', style: 'Πεντάδα Πίσω & Αντεπιθέσεις',
-        tip: 'Ο Παναιτωλικός παρατάσσεται με 5-3-2 και ψάχνει το 0-0. Πίεσε ψηλά με πλάτος (4-3-3) και επιθετική νοοτροπία.',
+        tip: 'Ο Παναιτωλικός κλείνεται με 5άδα άμυνας και ψάχνει τον Αμίν Μπασί και τον Τζενεπό στην κόντρα. Πίεσε ψηλά με πλάτος (4-3-3).',
         xi: [
-          { name: 'Τσάβες', pos: 'GK', ovr: 71 }, { name: 'Μαυρίας', pos: 'RB', ovr: 70 }, { name: 'Παντελάκης', pos: 'CB', ovr: 70 },
-          { name: 'Μλάντεν', pos: 'CB', ovr: 69 }, { name: 'Στάγιτς', pos: 'CB', ovr: 69 }, { name: 'Τορεχόν', pos: 'LB', ovr: 71 },
-          { name: 'Πέρες', pos: 'CM', ovr: 71 }, { name: 'Λιάβας', pos: 'CM', ovr: 71 }, { name: 'Μπουζούκης', pos: 'CM', ovr: 70 },
-          { name: 'Λομόνακο', pos: 'ST', ovr: 71 }, { name: 'Ντίας', pos: 'ST', ovr: 70 }
+          { name: 'Κουτσερένκο', pos: 'GK', ovr: 71 }, { name: 'Μαυρίας', pos: 'RB', ovr: 70 }, { name: 'Γκράναθ', pos: 'CB', ovr: 71 },
+          { name: 'Στάγιτς', pos: 'CB', ovr: 70 }, { name: 'Όλσον', pos: 'CB', ovr: 70 }, { name: 'Μανρίκε', pos: 'LB', ovr: 70 },
+          { name: 'Κόιτς', pos: 'CM', ovr: 70 }, { name: 'Νακάμπα', pos: 'CDM', ovr: 71 }, { name: 'Εράκοβιτς', pos: 'CM', ovr: 70 },
+          { name: 'Αμίν Μπασί', pos: 'ST', ovr: 72 }, { name: 'Εστεμπάν', pos: 'ST', ovr: 70 }
         ],
         bench: [
-          { name: 'Μαϊντέβατς', pos: 'ST', ovr: 69 }, { name: 'Λουίς', pos: 'CM', ovr: 69 }, { name: 'Μπακάκης', pos: 'RB', ovr: 68 }, { name: 'Ρόα', pos: 'LW', ovr: 69 }
+          { name: 'Τζενεπό', pos: 'LW', ovr: 71 }, { name: 'Γ. Μπάτζι', pos: 'ST', ovr: 70 }, { name: 'Άλεξιτς', pos: 'RW', ovr: 70 }, { name: 'Θυμιάνης', pos: 'CDM', ovr: 69 }
         ]
       },
       ast: {
-        formation: '4-2-3-1', mentality: 'Defensive', style: 'Σκληρό Παιχνίδι & Στημένες Φάσεις',
-        tip: 'Ο Αστέρας στην Τρίπολη παίζει πολύ σκληρά στον άξονα. Φρέσκα πόδια στα χαφ και γρήγορα εξτρέμ κάνουν τη διαφορά.',
+        formation: '4-3-3', mentality: 'Defensive', style: 'Σκληρό Κέντρο & Στημένες Φάσεις',
+        tip: 'Ο Αστέρας έχει γνώριμα πρόσωπα (Κουρμπέλης, Κώτσιρας, Μακέντα, Μπουζούκης) και παίζει σκληρά στην Τρίπολη. Φρέσκα πόδια στα χαφ κάνουν τη διαφορά.',
         xi: [
-          { name: 'Παπαδόπουλος', pos: 'GK', ovr: 70 }, { name: 'Γκαρθία', pos: 'RB', ovr: 70 }, { name: 'Τριανταφυλλόπουλος', pos: 'CB', ovr: 70 },
-          { name: 'Ντελί', pos: 'CB', ovr: 70 }, { name: 'Άλβαρες', pos: 'LB', ovr: 69 }, { name: 'Μουνιόθ', pos: 'CDM', ovr: 71 },
-          { name: 'Γιαμπλόνσκι', pos: 'CDM', ovr: 70 }, { name: 'Καλτσάς', pos: 'RW', ovr: 71 }, { name: 'Μπαρτόλο', pos: 'CAM', ovr: 72 },
-          { name: 'Ρεγκίς', pos: 'LW', ovr: 71 }, { name: 'Μακέντα', pos: 'ST', ovr: 72 }
+          { name: 'Παπαδόπουλος', pos: 'GK', ovr: 71 }, { name: 'Κώτσιρας', pos: 'RB', ovr: 72 }, { name: 'Χρυσόπουλος', pos: 'CB', ovr: 70 },
+          { name: 'Τζ. Σίλβα', pos: 'CB', ovr: 70 }, { name: 'Μέντες', pos: 'LB', ovr: 70 }, { name: 'Κουρμπέλης', pos: 'CDM', ovr: 73 },
+          { name: 'Μπουζούκης', pos: 'CM', ovr: 71 }, { name: 'Μπρ. Πέρες', pos: 'CM', ovr: 70 }, { name: 'Μπαρτόλο', pos: 'LW', ovr: 72 },
+          { name: 'Μακέντα', pos: 'ST', ovr: 73 }, { name: 'Ορόσκο', pos: 'RW', ovr: 71 }
         ],
         bench: [
-          { name: 'Άνταμ', pos: 'ST', ovr: 70 }, { name: 'Αλάγκμπε', pos: 'CDM', ovr: 69 }, { name: 'Παλάσιος', pos: 'RW', ovr: 69 }, { name: 'Καστάνιο', pos: 'CB', ovr: 69 }
+          { name: 'Κιμπιόκα', pos: 'ST', ovr: 71 }, { name: 'Παπακανέλλος', pos: 'CAM', ovr: 70 }, { name: 'Ριέρα', pos: 'LW', ovr: 70 }, { name: 'Καλτσάς', pos: 'RW', ovr: 70 }
         ]
       },
       atr: {
-        formation: '4-2-3-1', mentality: 'Balanced', style: 'Οργανωμένη Άμυνα & Ταχύτητα Μπροστά',
-        tip: 'Ο Ατρόμητος απειλεί με Ουάρντα και Καρλίτος. Κράτα σωστές αποστάσεις στις γραμμές σου.',
+        formation: '4-2-3-1', mentality: 'Balanced', style: 'Έμπειρος Άξονας & Ταχύτητα Μπροστά',
+        tip: 'Ο Ατρόμητος διαθέτει έμπειρους παίκτες (Τσούμπερ, Μάγκνουσον, Ντάνι Γκαρθία, Περέα) και τον ταλαντούχο Πνευμονίδη. Κράτα σωστές αποστάσεις.',
         xi: [
-          { name: 'Χουτεσιώτης', pos: 'GK', ovr: 71 }, { name: 'Κίνι', pos: 'RB', ovr: 70 }, { name: 'Μπρόρσον', pos: 'CB', ovr: 70 },
-          { name: 'Μανσούρ', pos: 'CB', ovr: 70 }, { name: 'Αθανασίου', pos: 'LB', ovr: 70 }, { name: 'Ουεντραόγκο', pos: 'CDM', ovr: 71 },
-          { name: 'Τσιγγάρας', pos: 'CDM', ovr: 70 }, { name: 'Μπάκου', pos: 'RW', ovr: 71 }, { name: 'Ουάρντα', pos: 'CAM', ovr: 73 },
-          { name: 'Γιουμπιτάνα', pos: 'LW', ovr: 71 }, { name: 'Καρλίτος', pos: 'ST', ovr: 72 }
+          { name: 'Χουτεσιώτης', pos: 'GK', ovr: 72 }, { name: 'Λύρατζης', pos: 'RB', ovr: 72 }, { name: 'Σταυρόπουλος', pos: 'CB', ovr: 71 },
+          { name: 'Μάγκνουσον', pos: 'CB', ovr: 72 }, { name: 'Ουρόνεν', pos: 'LB', ovr: 72 }, { name: 'Ντάνι Γκαρθία', pos: 'CDM', ovr: 73 },
+          { name: 'Μουτουσαμί', pos: 'CDM', ovr: 72 }, { name: 'Πνευμονίδης', pos: 'RW', ovr: 72 }, { name: 'Κρ. Νούνιες', pos: 'CAM', ovr: 71 },
+          { name: 'Τσούμπερ', pos: 'LW', ovr: 73 }, { name: 'Περέα', pos: 'ST', ovr: 72 }
         ],
         bench: [
-          { name: 'Φαν Βέερτ', pos: 'ST', ovr: 71 }, { name: 'Μίχορλ', pos: 'CM', ovr: 70 }, { name: 'Καλοσκάμης', pos: 'CAM', ovr: 69 }, { name: 'Σταυρόπουλος', pos: 'CB', ovr: 69 }
+          { name: 'Μήτογλου', pos: 'CB', ovr: 71 }, { name: 'Τσιγγάρας', pos: 'CDM', ovr: 71 }, { name: 'Σερζίνιο', pos: 'RW', ovr: 71 }, { name: 'Τσιλούλης', pos: 'LW', ovr: 70 }
         ]
       },
       lev: {
-        formation: '5-3-2', mentality: 'Defensive', style: 'Πολυπρόσωπη Άμυνα & Κόντρα',
-        tip: 'Ο Λεβαδειακός κλείνεται σε 5-3-2. Επιθετική νοοτροπία και σέντρες από τα πλάγια ανοίγουν την άμυνά του.',
+        formation: '5-3-2', mentality: 'Defensive', style: 'Πολυπρόσωπη Άμυνα & Ελνενί στον Άξονα',
+        tip: 'Ο Λεβαδειακός κλείνεται σε 5-3-2 με Γκιόμπερ, Πάνζο και Ελνενί στον άξονα. Επιθετική νοοτροπία και πλάτος ανοίγουν την άμυνά του.',
         xi: [
-          { name: 'Γκαραβέλης', pos: 'GK', ovr: 69 }, { name: 'Τσάπρας', pos: 'RB', ovr: 69 }, { name: 'Λιάγκας', pos: 'CB', ovr: 69 },
-          { name: 'Κυριάκος', pos: 'CB', ovr: 68 }, { name: 'Κατρής', pos: 'CB', ovr: 68 }, { name: 'Βήχος', pos: 'LB', ovr: 70 },
-          { name: 'Τσοκάι', pos: 'CM', ovr: 70 }, { name: 'Κωστή', pos: 'CM', ovr: 70 }, { name: 'Μπάλτσι', pos: 'CM', ovr: 70 },
-          { name: 'Ζίνι', pos: 'ST', ovr: 72 }, { name: 'Όζμπολτ', pos: 'ST', ovr: 70 }
+          { name: 'Μακάνιο', pos: 'GK', ovr: 70 }, { name: 'Παντέα', pos: 'RB', ovr: 70 }, { name: 'Γκιόμπερ', pos: 'CB', ovr: 71 },
+          { name: 'Πάνζο', pos: 'CB', ovr: 71 }, { name: 'Λιάγκας', pos: 'CB', ovr: 69 }, { name: 'Βήχος', pos: 'LB', ovr: 70 },
+          { name: 'Σουτ', pos: 'CM', ovr: 71 }, { name: 'Ελνενί', pos: 'CDM', ovr: 73 }, { name: 'Νίκας', pos: 'CM', ovr: 70 },
+          { name: 'Ούρζι', pos: 'ST', ovr: 71 }, { name: 'Οζέγκοβιτς', pos: 'ST', ovr: 71 }
         ],
         bench: [
-          { name: 'Ρόμο', pos: 'ST', ovr: 69 }, { name: 'Πεντρόζο', pos: 'LW', ovr: 69 }, { name: 'Συμελίδης', pos: 'RW', ovr: 68 }, { name: 'Μεχία', pos: 'CDM', ovr: 68 }
+          { name: 'Οκτ. Ποπέσκου', pos: 'LW', ovr: 71 }, { name: 'Εμμανουηλίδης', pos: 'LW', ovr: 70 }, { name: 'Αλιού Μπάτζι', pos: 'ST', ovr: 70 }, { name: 'Κωστή', pos: 'CM', ovr: 70 }
         ]
       },
       vol: {
         formation: '4-4-2', mentality: 'Defensive', style: 'Χαμηλό Μπλοκ & Πάλη για Σωτηρία',
-        tip: 'Ο Βόλος είναι ουραγός αλλά παλεύει κάθε μπάλα. Ευκαιρία για rotation χωρίς όμως υποτίμηση!',
+        tip: 'Ο Βόλος είναι ουραγός αλλά έχει ποιότητα με Καμπελά, Κέιντι Μπάρε και Λάμπρου. Ευκαιρία για rotation χωρίς υποτίμηση!',
         xi: [
-          { name: 'Κόβατς', pos: 'GK', ovr: 68 }, { name: 'Μύγας', pos: 'RB', ovr: 67 }, { name: 'Καλογερόπουλος', pos: 'CB', ovr: 68 },
-          { name: 'Κορέα', pos: 'CB', ovr: 67 }, { name: 'Φεράρι', pos: 'LB', ovr: 68 }, { name: 'Κόμπα', pos: 'RW', ovr: 69 },
-          { name: 'Γκλάβτσιτς', pos: 'CM', ovr: 69 }, { name: 'Μπερναντού', pos: 'CM', ovr: 67 }, { name: 'Άλτμαν', pos: 'LW', ovr: 68 },
-          { name: 'Κόζστα', pos: 'ST', ovr: 69 }, { name: 'Κόντε', pos: 'ST', ovr: 68 }
+          { name: 'Σιαμπάνης', pos: 'GK', ovr: 69 }, { name: 'Πιερ-Γκαμπριέλ', pos: 'RB', ovr: 70 }, { name: 'Κάργας', pos: 'CB', ovr: 70 },
+          { name: 'Εσαουαμπί', pos: 'CB', ovr: 69 }, { name: 'Μεντίλ', pos: 'LB', ovr: 70 }, { name: 'Λάμπρου', pos: 'RW', ovr: 71 },
+          { name: 'Κέιντι Μπάρε', pos: 'CM', ovr: 71 }, { name: 'Νεγιού', pos: 'CM', ovr: 71 }, { name: 'Καμπελά', pos: 'LW', ovr: 72 },
+          { name: 'Ουρτάδο', pos: 'ST', ovr: 70 }, { name: 'Κόμπα', pos: 'ST', ovr: 69 }
         ],
         bench: [
-          { name: 'Ασεχνούν', pos: 'RW', ovr: 68 }, { name: 'Μεντιέτα', pos: 'CAM', ovr: 68 }, { name: 'Ντε Καμπς', pos: 'CDM', ovr: 67 }, { name: 'Ασλανίδης', pos: 'CB', ovr: 66 }
+          { name: 'Μπούρνιτς', pos: 'CDM', ovr: 70 }, { name: 'Ζόκα', pos: 'CAM', ovr: 69 }, { name: 'Φουρτάδο', pos: 'ST', ovr: 69 }, { name: 'Μύγας', pos: 'RB', ovr: 68 }
         ]
       }
     };
@@ -1310,7 +1245,7 @@
       {
         id: 'island_dayoff', icon: '☀️', category: 'Αποδυτήρια & Κόπωση',
         title: 'Αίτημα των αρχηγών για διήμερο ρεπό',
-        desc: 'Μπακασέτας και Ίνγκασον σου ζητούν ένα έξτρα ρεπό αποφόρτισης για να καθαρίσει το μυαλό της ομάδας.',
+        desc: 'Ντε Φράι και Ίνγκασον σου ζητούν ένα έξτρα ρεπό αποφόρτισης για να καθαρίσει το μυαλό της ομάδας.',
         choices: [
           { label: 'Δώσε το ρεπό — φρέσκα πόδια & καθαρό μυαλό', outcome: 'Οι παίκτες επέστρεψαν γεμάτοι ενέργεια (+7% αντοχή σε όλους) και με εξαιρετικό κλίμα!', effects: { staminaAll: +7, morale: +6, board: -3 } },
           { label: 'Αρνήσου και κάνε έξτρα τακτική προπόνηση', outcome: 'Η ομάδα δούλεψε σκληρά στις στημένες φάσεις, αλλά υπήρξε λίγη μουρμούρα για την κούραση.', effects: { board: +5, morale: -5, staminaAll: -3 } }
