@@ -661,10 +661,20 @@
     // 2. LOGOS & EXACT 2026–27 SUPER LEAGUE STANDINGS (AFTER MATCHDAY 12)
     // =========================================================================
     const TEAM_LOGO_FILES = {
-      pao: 'pao.svg', oly: 'oly.svg', aek: 'aek.svg', paok: 'paok.svg',
-      aris: 'aris.svg', ofi: 'ofi.svg', kif: 'kif.svg', ira: 'ira.svg',
-      kal: 'kal.svg', pan: 'pan.svg', ast: 'ast.svg', atr: 'atr.svg',
-      lev: 'lev.svg', vol: 'vol.svg'
+      pao:  'panathinaikos-logo-footylogos.svg',
+      oly:  'olympiacos-logo-footylogos.svg',
+      aek:  'aek-athens-logo-footylogos.svg',
+      paok: 'paok-logo-footylogos.svg',
+      aris: 'aris-thessaloniki-logo-footylogos.svg',
+      ofi:  'ofi-crete-logo-footylogos.svg',
+      kif:  'ae-kifisia-logo-footylogos.svg',
+      ira:  'iraklis-logo-footylogos.svg',
+      kal:  'kalamata-logo-footylogos.svg',
+      pan:  'panetolikos-logo-footylogos.svg',
+      ast:  'asteras-tripolis-logo-footylogos.svg',
+      atr:  'atromitos-logo-footylogos.svg',
+      lev:  'levadiakos-logo-footylogos.svg',
+      vol:  'volos-nps-logo-footylogos.svg'
     };
 
     const TEAM_BADGE_COLORS = {
@@ -719,7 +729,7 @@
 
       return '<span class="relative inline-flex items-center justify-center ' + sizeClass + ' shrink-0">' +
         svgShield +
-        '<img src="' + src + '" alt="' + shortLabel + '" class="hidden w-full h-full object-contain rounded-sm" onload="this.classList.remove(\'hidden\');if(this.previousElementSibling)this.previousElementSibling.style.display=\'none\';" onerror="this.remove();" />' +
+        '<img src="' + src + '" alt="' + shortLabel + '" class="opacity-0 absolute inset-0 w-full h-full object-contain rounded-sm" onload="this.classList.remove(\'opacity-0\');if(this.previousElementSibling)this.previousElementSibling.style.display=\'none\';" onerror="this.remove();" />' +
         '</span>';
     }
 
