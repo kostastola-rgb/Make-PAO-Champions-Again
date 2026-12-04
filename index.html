@@ -93,7 +93,7 @@
       </div>
       <h1 class="text-2xl font-black text-white tracking-tight">Παναθηναϊκός Title Simulator</h1>
       <p class="text-xs text-emerald-200/80 mt-1.5 leading-relaxed">
-        Ανάλαβε από την <strong>1η αγωνιστική (0 β.)</strong> σε ολόκληρη τη σεζόν 26 αγωνιστικών + Play-offs, κάνε ζωντανές αλλαγές &amp; τακτικές και σήκωσε το 21ο!
+        Ανάλαβε από την <strong>1η αγωνιστική (0 β.)</strong> σε ολόκληρη τη σεζόν 26 αγωνιστικών + <strong>Χειμερινές Μεταγραφές</strong> + Play-offs και σήκωσε το 21ο!
       </p>
 
       <!-- Auto-Save Resume Card (shown automatically if a save exists) -->
@@ -343,7 +343,7 @@
             <div id="pitch-rows" class="relative z-10 flex flex-col justify-between h-full gap-2"></div>
           </div>
 
-          <!-- Bench List (Desktop & Tablet, plus available below pitch) -->
+          <!-- Bench List -->
           <div class="mt-3">
             <div class="flex items-center justify-between mb-1.5">
               <h4 class="text-xs font-black uppercase tracking-wider text-emerald-300">🪑 Πάγκος &amp; Ρόστερ</h4>
@@ -396,7 +396,7 @@
         </div>
         <div class="mt-2.5 pt-2 border-t border-emerald-900/60 flex flex-wrap items-center justify-between gap-1 text-[10px] text-emerald-300/70">
           <span>🟢 Θέσεις 1–4: Play-offs</span>
-          <span>26 Αγωνιστικές + 6 Play-offs</span>
+          <span>💼 Μεταγραφές: Μετά Αγ. 13</span>
         </div>
       </div>
     </section>
@@ -442,6 +442,72 @@
         </button>
       </div>
       <div id="drawer-sub-list" class="mt-3 space-y-1.5 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- JANUARY TRANSFER WINDOW MODAL (AFTER MATCHDAY 13)                   -->
+  <!-- =================================================================== -->
+  <div id="transfer-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-2xl bg-pao-card border border-pao-gold/60 rounded-2xl shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden">
+
+      <!-- Modal Header & Budget -->
+      <div class="p-4 bg-gradient-to-b from-emerald-950 to-pao-card border-b border-emerald-800/80">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full bg-pao-gold/15 border border-pao-gold/40 text-pao-gold text-[10px] font-black uppercase tracking-wider">
+              💼 Ιανουάριος • Τέλος Α' Γύρου
+            </span>
+            <h3 class="text-lg sm:text-xl font-black text-white mt-1">Χειμερινές Μεταγραφές</h3>
+            <div id="tr-budget-breakdown" class="text-[11px] text-emerald-300/85 mt-0.5"></div>
+          </div>
+          <div class="text-right px-3 py-2 rounded-xl bg-pao-deep border border-pao-gold/50 shrink-0">
+            <span class="text-[10px] font-bold text-emerald-300/75 block leading-none">ΔΙΑΘΕΣΙΜΟ ΜΠΑΤΖΕΤ</span>
+            <span id="tr-budget-val" class="text-xl sm:text-2xl font-black text-pao-gold">€15.0M</span>
+          </div>
+        </div>
+
+        <!-- Mode Tabs: Buy vs Sell -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-xl bg-pao-deep p-1 border border-emerald-900">
+            <button id="tr-tab-buy" type="button" onclick="switchTransferTab('buy')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-black bg-pao-green text-white transition cursor-pointer">
+              🛒 Αγορά Παικτών
+            </button>
+            <button id="tr-tab-sell" type="button" onclick="switchTransferTab('sell')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-emerald-300 hover:text-white transition cursor-pointer">
+              💰 Πωλήσεις (0/3)
+            </button>
+          </div>
+
+          <div class="text-[11px] font-bold text-emerald-200/90">
+            Νέες Προσθήκες: <span id="tr-bought-count" class="text-pao-gold font-black">0</span>
+          </div>
+        </div>
+
+        <!-- Position Filter Pills (Buy Tab) -->
+        <div id="tr-pos-filters" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" onclick="setTransferPosFilter('ALL')" id="trf-ALL" class="px-3 py-1 rounded-lg bg-pao-gold text-pao-deep text-xs font-black shrink-0 cursor-pointer">Όλες</button>
+          <button type="button" onclick="setTransferPosFilter('GK')"  id="trf-GK"  class="px-3 py-1 rounded-lg bg-pao-deep border border-emerald-800 text-emerald-200 text-xs font-bold shrink-0 cursor-pointer">GK</button>
+          <button type="button" onclick="setTransferPosFilter('DEF')" id="trf-DEF" class="px-3 py-1 rounded-lg bg-pao-deep border border-emerald-800 text-emerald-200 text-xs font-bold shrink-0 cursor-pointer">Άμυνα (DEF)</button>
+          <button type="button" onclick="setTransferPosFilter('MID')" id="trf-MID" class="px-3 py-1 rounded-lg bg-pao-deep border border-emerald-800 text-emerald-200 text-xs font-bold shrink-0 cursor-pointer">Κέντρο (MID)</button>
+          <button type="button" onclick="setTransferPosFilter('ATT')" id="trf-ATT" class="px-3 py-1 rounded-lg bg-pao-deep border border-emerald-800 text-emerald-200 text-xs font-bold shrink-0 cursor-pointer">Επίθεση (ATT)</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Market / Sell List -->
+      <div id="tr-list-container" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 bg-pao-deep/40"></div>
+
+      <!-- Footer -->
+      <div class="p-3 sm:p-4 bg-pao-card border-t border-emerald-800 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div class="text-[11px] text-amber-300/90 text-center sm:text-left">
+          ⚠️ Με το κλείσιμο των μεταγραφών, οι βασικοί ανταγωνιστές (ΟΣΦΠ, ΑΕΚ, ΠΑΟΚ) ενισχύονται επίσης!
+        </div>
+        <button type="button" onclick="closeJanuaryTransferWindow()"
+          class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-pao-green to-pao-bright hover:from-emerald-600 hover:to-emerald-500 text-white font-black text-sm shadow-lg transition cursor-pointer shrink-0">
+          ✅ Κλείσιμο Μεταγραφών
+        </button>
+      </div>
     </div>
   </div>
 
@@ -648,6 +714,7 @@
     }
 
     const SAVE_KEY = 'pao_sim_2026_v2_fullseason_save';
+    const SPEED_PREF_KEY = 'pao_sim_2026_match_speed';
 
     const DEMO_LEADERBOARD = [
       { manager_name: 'Θύρα13_Κόουτς', points: 84, goal_diff: 46, won_title: true, final_position: 1 },
@@ -984,7 +1051,44 @@
     };
 
     // =========================================================================
-    // 5. FULL 26-MATCHDAY DOUBLE ROUND-ROBIN SCHEDULE (MD 1 -> MD 26)
+    // 5. JANUARY TRANSFER MARKET CATALOG (4 TIERS, POSITION & RATING BASED)
+    // =========================================================================
+    const JANUARY_MARKET_POOL = [
+      // 🌟 Superstar (Βόμβα) — 84–85 OVR (€10M–€12M)
+      { id: 'jan_st_85',  name: '🇦🇷 Κίλερ Φορ',          pos: 'ST',  secPos: 'RW',  ovr: 85, price: 12.0, tier: 'superstar', tierLabel: '🌟 Βόμβα' },
+      { id: 'jan_cam_84', name: '🇧🇷 Μάγος Δεκάρι',       pos: 'CAM', secPos: 'CM',  ovr: 84, price: 11.0, tier: 'superstar', tierLabel: '🌟 Βόμβα' },
+      { id: 'jan_lw_84',  name: '🇵🇹 Εκρηκτικός Εξτρέμ',  pos: 'LW',  secPos: 'RW',  ovr: 84, price: 11.0, tier: 'superstar', tierLabel: '🌟 Βόμβα' },
+      { id: 'jan_cb_84',  name: '🇳🇱 Κέρβερος Στόπερ',    pos: 'CB',  secPos: 'CDM', ovr: 84, price: 10.0, tier: 'superstar', tierLabel: '🌟 Βόμβα' },
+
+      // 🔥 Starter Upgrade — 82–83 OVR (€7M–€8M)
+      { id: 'jan_st_83',  name: '🇫🇷 Γκολτζής Περιοχής',  pos: 'ST',  secPos: 'LW',  ovr: 83, price: 8.0,  tier: 'starter',   tierLabel: '🔥 Βασικός' },
+      { id: 'jan_rw_83',  name: '🇪🇸 Τεχνίτης Εξτρέμ',    pos: 'RW',  secPos: 'CAM', ovr: 83, price: 8.0,  tier: 'starter',   tierLabel: '🔥 Βασικός' },
+      { id: 'jan_cm_83',  name: '🇭🇷 Box-to-Box Χαφ',     pos: 'CM',  secPos: 'CDM', ovr: 83, price: 8.0,  tier: 'starter',   tierLabel: '🔥 Βασικός' },
+      { id: 'jan_cam_82', name: '🇺🇾 Δημιουργικός Χαφ',   pos: 'CAM', secPos: 'CM',  ovr: 82, price: 7.0,  tier: 'starter',   tierLabel: '🔥 Βασικός' },
+      { id: 'jan_cdm_82', name: '🇨🇲 Κόφτης «Τανκ»',      pos: 'CDM', secPos: 'CB',  ovr: 82, price: 7.0,  tier: 'starter',   tierLabel: '🔥 Βασικός' },
+      { id: 'jan_cb_82',  name: '🇮🇹 Ηγέτης Άμυνας',      pos: 'CB',  secPos: null,  ovr: 82, price: 7.0,  tier: 'starter',   tierLabel: '🔥 Βασικός' },
+      { id: 'jan_gk_83',  name: '🇩🇪 Κέρβερος Τερμ/κας',  pos: 'GK',  secPos: null,  ovr: 83, price: 7.0,  tier: 'starter',   tierLabel: '🔥 Βασικός' },
+
+      // ⚽ Solid Rotation — 80–81 OVR (€4M–€5M)
+      { id: 'jan_st_81',  name: '🇷🇸 Δυναμικός Φορ',      pos: 'ST',  secPos: null,  ovr: 81, price: 5.0,  tier: 'rotation',  tierLabel: '⚽ Rotation' },
+      { id: 'jan_rw_81',  name: '🇲🇦 Ντριμπλέρ Εξτρέμ',   pos: 'RW',  secPos: 'LW',  ovr: 81, price: 5.0,  tier: 'rotation',  tierLabel: '⚽ Rotation' },
+      { id: 'jan_cm_81',  name: '🇩🇰 Μηχανάκι Κέντρου',   pos: 'CM',  secPos: 'CAM', ovr: 81, price: 5.0,  tier: 'rotation',  tierLabel: '⚽ Rotation' },
+      { id: 'jan_cb_80',  name: '🇧🇪 Αξιόπιστος Στόπερ',  pos: 'CB',  secPos: 'LB',  ovr: 80, price: 5.0,  tier: 'rotation',  tierLabel: '⚽ Rotation' },
+      { id: 'jan_rb_81',  name: '🇪🇸 Επιθετικό Μπακ',     pos: 'RB',  secPos: 'RW',  ovr: 81, price: 5.0,  tier: 'rotation',  tierLabel: '⚽ Rotation' },
+      { id: 'jan_lw_80',  name: '🇨🇴 Γρήγορος Εξτρέμ',    pos: 'LW',  secPos: 'ST',  ovr: 80, price: 4.0,  tier: 'rotation',  tierLabel: '⚽ Rotation' },
+      { id: 'jan_cdm_80', name: '🇬🇷 Σκληρός Κόφτης',     pos: 'CDM', secPos: 'CM',  ovr: 80, price: 4.0,  tier: 'rotation',  tierLabel: '⚽ Rotation' },
+      { id: 'jan_lb_80',  name: '🇦🇷 Αριστερό Μπακ',      pos: 'LB',  secPos: 'LW',  ovr: 80, price: 4.0,  tier: 'rotation',  tierLabel: '⚽ Rotation' },
+
+      // 💎 Bargain / Backup — 78–79 OVR (€2M–€3M)
+      { id: 'jan_lw_79',  name: '🇬🇷 Ταλέντο Εξτρέμ',     pos: 'LW',  secPos: 'RW',  ovr: 79, price: 3.0,  tier: 'bargain',   tierLabel: '💎 Ευκαιρία' },
+      { id: 'jan_cam_79', name: '🇵🇱 Εφεδρικό Δεκάρι',    pos: 'CAM', secPos: 'CM',  ovr: 79, price: 3.0,  tier: 'bargain',   tierLabel: '💎 Ευκαιρία' },
+      { id: 'jan_cb_79',  name: '🇸🇪 Ψηλός Στόπερ',       pos: 'CB',  secPos: null,  ovr: 79, price: 3.0,  tier: 'bargain',   tierLabel: '💎 Ευκαιρία' },
+      { id: 'jan_rb_78',  name: '🇵🇹 Φουλ Μπακ',          pos: 'RB',  secPos: 'LB',  ovr: 78, price: 2.0,  tier: 'bargain',   tierLabel: '💎 Ευκαιρία' },
+      { id: 'jan_gk_79',  name: '🇬🇷 Αξιόπιστος Τερμ/κας',pos: 'GK',  secPos: null,  ovr: 79, price: 2.0,  tier: 'bargain',   tierLabel: '💎 Ευκαιρία' }
+    ];
+
+    // =========================================================================
+    // 6. FULL 26-MATCHDAY DOUBLE ROUND-ROBIN SCHEDULE (MD 1 -> MD 26)
     // =========================================================================
     function buildFullSeasonSchedule() {
       const fixed = 'pao';
@@ -994,11 +1098,9 @@
       for (let r = 0; r < 13; r++) {
         const md = r + 1;
         const fixtures = [];
-        // Pair 0: PAO alternates Home / Away cleanly
         if (r % 2 === 0) fixtures.push({ home: fixed, away: rot[0] });
         else fixtures.push({ home: rot[0], away: fixed });
 
-        // Remaining 6 pairs via Circle Method
         for (let i = 1; i <= 6; i++) {
           const t1 = rot[i];
           const t2 = rot[13 - i];
@@ -1060,7 +1162,7 @@
     ];
 
     // =========================================================================
-    // 6. GAME STATE & SAFE AUTO-SAVE
+    // 7. GAME STATE & SAFE AUTO-SAVE
     // =========================================================================
     let state = null;
     let selectedPitchSlot = null;
@@ -1068,6 +1170,9 @@
     let matchTimerId = null;
     let selectedLiveOutIdx = null;
     let activeMobileTab = 'match';
+    let transferTab = 'buy';
+    let transferPosFilter = 'ALL';
+    let preferredMatchSpeed = 1;
 
     function safeStorageGet(key) {
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -1077,6 +1182,11 @@
     }
     function safeStorageRemove(key) {
       try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function loadPreferredMatchSpeed() {
+      const saved = parseInt(safeStorageGet(SPEED_PREF_KEY), 10);
+      return [1, 2, 4].includes(saved) ? saved : 1;
     }
 
     function saveCareer() {
@@ -1122,8 +1232,16 @@
       const saved = loadSavedCareerRaw();
       if (!saved) return;
       state = saved;
+      if (typeof state.januaryDone === 'undefined') state.januaryDone = state.round > 14 || state.phase === 'PLAYOFFS';
+      if (typeof state.januaryOpen === 'undefined') state.januaryOpen = false;
+      if (typeof state.januarySoldCount === 'undefined') state.januarySoldCount = 0;
+      if (typeof state.januaryBoughtCount === 'undefined') state.januaryBoughtCount = 0;
       document.getElementById('welcome-modal').classList.add('hidden');
       renderAll();
+      if (state.januaryOpen && !state.januaryDone) {
+        renderTransferModal();
+        document.getElementById('transfer-modal').classList.remove('hidden');
+      }
       showToast(`Καλώς ήρθες πίσω, κόουτς ${state.managerName}! ☘️`);
     }
 
@@ -1169,10 +1287,17 @@
         fans: 86,
         morale: 84,
         recoveryUsedThisRound: false,
+        januaryDone: false,
+        januaryOpen: false,
+        januaryBudget: 0,
+        januaryBudgetBreakdown: '',
+        januarySoldCount: 0,
+        januaryBoughtCount: 0,
+        januaryBoughtIds: [],
         seasonOver: false,
         scoreSubmitted: false,
         news: [
-          { tag: 'ΕΝΑΡΞΗ', text: 'Πρεμιέρα της Stoiximan Super League 2026–27! 26 αγωνιστικές + Play-offs για το 21ο πρωτάθλημα!' }
+          { tag: 'ΕΝΑΡΞΗ', text: 'Πρεμιέρα της Stoiximan Super League 2026–27! 26 αγωνιστικές + Χειμερινές Μεταγραφές + Play-offs για το 21ο!' }
         ]
       };
 
@@ -1181,7 +1306,262 @@
     }
 
     // =========================================================================
-    // 7. POSITION FIT, BEST XI & TACTICAL MATCHUP ENGINE
+    // 8. JANUARY TRANSFER WINDOW ENGINE (BUDGET BONUS, BUY, SELL, AI RIVAL BOOST)
+    // =========================================================================
+    function getPlayerSalePrice(ovr) {
+      if (ovr >= 81) return 4.0;
+      if (ovr >= 78) return 3.0;
+      if (ovr >= 75) return 2.0;
+      if (ovr >= 71) return 1.5;
+      return 1.0;
+    }
+
+    function openJanuaryTransferWindow() {
+      const sorted = getSortedTable();
+      const pos = sorted.findIndex(t => t.id === 'pao') + 1;
+
+      let budget = 12.0;
+      const parts = ['Βάση €12M'];
+      if (pos <= 2) {
+        budget += 3.0;
+        parts.push('Top 2 (+€3M)');
+      }
+      if (state.board >= 80) {
+        budget += 2.0;
+        parts.push('Διοίκηση ≥80% (+€2M)');
+      }
+
+      state.januaryBudget = budget;
+      state.januaryBudgetBreakdown = parts.join(' • ');
+      state.januaryOpen = true;
+      state.januarySoldCount = 0;
+      state.januaryBoughtCount = 0;
+      state.januaryBoughtIds = [];
+      transferTab = 'buy';
+      transferPosFilter = 'ALL';
+
+      saveCareer();
+      renderTransferModal();
+      document.getElementById('transfer-modal').classList.remove('hidden');
+    }
+
+    function switchTransferTab(tab) {
+      transferTab = tab;
+      renderTransferModal();
+    }
+
+    function setTransferPosFilter(pos) {
+      transferPosFilter = pos;
+      renderTransferModal();
+    }
+
+    function matchesTransferPosGroup(pos, group) {
+      if (group === 'ALL') return true;
+      if (group === 'GK') return pos === 'GK';
+      if (group === 'DEF') return ['CB', 'LB', 'RB'].includes(pos);
+      if (group === 'MID') return ['CDM', 'CM', 'CAM'].includes(pos);
+      if (group === 'ATT') return ['LW', 'RW', 'ST'].includes(pos);
+      return true;
+    }
+
+    function renderTransferModal() {
+      if (!state) return;
+      document.getElementById('tr-budget-val').textContent = `€${state.januaryBudget.toFixed(1)}M`;
+      document.getElementById('tr-budget-breakdown').textContent = state.januaryBudgetBreakdown || 'Προεδρικό Μπάτζετ Ιανουαρίου';
+      document.getElementById('tr-bought-count').textContent = state.januaryBoughtCount || 0;
+
+      const buyBtn = document.getElementById('tr-tab-buy');
+      const sellBtn = document.getElementById('tr-tab-sell');
+      sellBtn.textContent = `💰 Πωλήσεις (${state.januarySoldCount || 0}/3)`;
+
+      if (transferTab === 'buy') {
+        buyBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-pao-green text-white transition cursor-pointer';
+        sellBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-emerald-300 hover:text-white transition cursor-pointer';
+        document.getElementById('tr-pos-filters').classList.remove('hidden');
+      } else {
+        sellBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-pao-green text-white transition cursor-pointer';
+        buyBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-emerald-300 hover:text-white transition cursor-pointer';
+        document.getElementById('tr-pos-filters').classList.add('hidden');
+      }
+
+      ['ALL', 'GK', 'DEF', 'MID', 'ATT'].forEach(g => {
+        const el = document.getElementById(`trf-${g}`);
+        if (!el) return;
+        el.className = g === transferPosFilter
+          ? 'px-3 py-1 rounded-lg bg-pao-gold text-pao-deep text-xs font-black shrink-0 cursor-pointer'
+          : 'px-3 py-1 rounded-lg bg-pao-deep border border-emerald-800 text-emerald-200 text-xs font-bold shrink-0 cursor-pointer';
+      });
+
+      const listEl = document.getElementById('tr-list-container');
+
+      if (transferTab === 'buy') {
+        const boughtSet = new Set(state.januaryBoughtIds || []);
+        const targets = JANUARY_MARKET_POOL.filter(t => matchesTransferPosGroup(t.pos, transferPosFilter));
+        const tierBadgeCls = {
+          superstar: 'bg-pao-gold/20 text-pao-gold border-pao-gold/50',
+          starter:   'bg-emerald-500/20 text-emerald-300 border-emerald-500/50',
+          rotation:  'bg-sky-500/20 text-sky-300 border-sky-500/50',
+          bargain:   'bg-zinc-500/20 text-zinc-200 border-zinc-500/40'
+        };
+
+        listEl.innerHTML = targets.map(t => {
+          const isBought = boughtSet.has(t.id);
+          const canAfford = state.januaryBudget >= t.price;
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${isBought ? 'bg-emerald-950/60 border-emerald-500/60' : 'bg-pao-card border-emerald-900/90'}">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-pao-deep text-[10px] font-black text-pao-gold">${t.pos}</span>
+                  <span class="text-xs sm:text-sm font-black text-white truncate">${t.name}</span>
+                  <span class="px-1.5 py-0.5 rounded border text-[9px] font-black ${tierBadgeCls[t.tier]}">${t.tierLabel}</span>
+                </div>
+                <div class="text-[11px] text-emerald-300/80 mt-0.5 flex items-center gap-2">
+                  <span>OVR <strong class="text-white">${t.ovr}</strong></span>
+                  ${t.secPos ? `<span>• 2η Θέση: <strong class="text-sky-300">${t.secPos}</strong></span>` : ''}
+                  <span>• 100% Αντοχή</span>
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${isBought
+                  ? '<span class="inline-block px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-black">✅ Αποκτήθηκε</span>'
+                  : `<button type="button" onclick="buyJanuaryPlayer('${t.id}')" ${canAfford ? '' : 'disabled'}
+                      class="px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+                        canAfford
+                          ? 'bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-pao-deep shadow'
+                          : 'bg-pao-deep border border-emerald-900 text-emerald-500/50 cursor-not-allowed'
+                      }">
+                      €${t.price.toFixed(1)}M
+                    </button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const soldCount = state.januarySoldCount || 0;
+        const canSellMore = soldCount < 3;
+        const benchPlayers = state.squad
+          .filter(p => !state.xi.includes(p.id) && !String(p.id).startsWith('jan_'))
+          .sort((a, b) => b.ovr - a.ovr);
+
+        listEl.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-800 text-[11px] text-emerald-200 mb-2">
+            💡 Μπορείς να πουλήσεις έως <strong>3 παίκτες από τον πάγκο</strong> για να αυξήσεις το μπάτζετ σου! (Οι βασικοί της 11άδας προστατεύονται.)
+          </div>
+        ` + benchPlayers.map(p => {
+          const val = getPlayerSalePrice(p.ovr);
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-pao-card border border-emerald-900/90">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-pao-deep text-[10px] font-black text-emerald-300">${p.pos}</span>
+                  <span class="text-xs font-black text-white truncate">${p.name}</span>
+                </div>
+                <div class="text-[10px] text-emerald-300/75 mt-0.5">OVR ${p.ovr} ${p.secPos ? `• 2η: ${p.secPos}` : ''}</div>
+              </div>
+              <button type="button" onclick="sellReservePlayer('${p.id}')" ${canSellMore ? '' : 'disabled'}
+                class="px-3 py-1.5 rounded-xl text-xs font-black shrink-0 transition cursor-pointer ${
+                  canSellMore
+                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                    : 'bg-pao-deep border border-emerald-900 text-emerald-500/50 cursor-not-allowed'
+                }">
+                Πώληση +€${val.toFixed(1)}M
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function buyJanuaryPlayer(targetId) {
+      const target = JANUARY_MARKET_POOL.find(t => t.id === targetId);
+      if (!target) return;
+      if ((state.januaryBoughtIds || []).includes(target.id)) return;
+      if (state.januaryBudget < target.price) {
+        showToast('Δεν επαρκεί το μπάτζετ! Πούλησε παίκτες από τον πάγκο για έξτρα χρήματα.');
+        return;
+      }
+
+      state.januaryBudget = Math.round((state.januaryBudget - target.price) * 10) / 10;
+      state.januaryBoughtIds.push(target.id);
+      state.januaryBoughtCount = (state.januaryBoughtCount || 0) + 1;
+
+      state.squad.push({
+        id: target.id,
+        name: target.name,
+        pos: target.pos,
+        secPos: target.secPos,
+        ovr: target.ovr,
+        stamina: 100,
+        goals: 0,
+        motm: 0,
+        suspended: 0,
+        injured: 0
+      });
+
+      state.news.unshift({
+        tag: 'ΜΕΤΑΓΡΑΦΗ 💼',
+        text: `Αποκτήθηκε ο ${target.name} (${target.pos}, OVR ${target.ovr}) με €${target.price.toFixed(1)}M!`
+      });
+
+      saveCareer();
+      renderTransferModal();
+      renderAll();
+      showToast(`Καλώς ήρθε ο ${target.name} (OVR ${target.ovr})! ☘️`);
+    }
+
+    function sellReservePlayer(playerId) {
+      if ((state.januarySoldCount || 0) >= 3) return;
+      if (state.xi.includes(playerId)) return;
+      const idx = state.squad.findIndex(p => p.id === playerId);
+      if (idx === -1) return;
+
+      const player = state.squad[idx];
+      const val = getPlayerSalePrice(player.ovr);
+      state.squad.splice(idx, 1);
+      state.januaryBudget = Math.round((state.januaryBudget + val) * 10) / 10;
+      state.januarySoldCount = (state.januarySoldCount || 0) + 1;
+
+      state.news.unshift({
+        tag: 'ΠΩΛΗΣΗ 💰',
+        text: `Παραχωρήθηκε ο ${player.name} (+€${val.toFixed(1)}M στο μπάτζετ μεταγραφών).`
+      });
+
+      saveCareer();
+      renderTransferModal();
+      renderAll();
+      showToast(`Πωλήθηκε ο ${player.name} (+€${val.toFixed(1)}M)! 💰`);
+    }
+
+    function closeJanuaryTransferWindow() {
+      state.januaryDone = true;
+      state.januaryOpen = false;
+
+      // Step 3C: Rival AI Reinforcements (+1 OVR to Olympiacos, AEK, PAOK)
+      ['oly', 'aek', 'paok'].forEach(rid => {
+        const team = state.teams.find(t => t.id === rid);
+        if (team) team.ovr += 1;
+      });
+
+      state.news.unshift({
+        tag: 'ΑΝΤΑΓΩΝΙΣΤΕΣ 🔥',
+        text: 'Χειμερινές κινήσεις και από τους ανταγωνιστές: Ολυμπιακός, ΑΕΚ και ΠΑΟΚ ενισχύθηκαν (+1 OVR) για τον β\' γύρο!'
+      });
+
+      document.getElementById('transfer-modal').classList.add('hidden');
+      if (state.januaryBoughtCount > 0) {
+        autoPickBestXI(true);
+        showToast(`Κλείσιμο μεταγραφών (${state.januaryBoughtCount} προσθήκες)! Η 11άδα ανανεώθηκε αυτόματα ⚡`);
+      } else {
+        showToast('Οι χειμερινές μεταγραφές ολοκληρώθηκαν! Ώρα για β\' γύρο ☘️');
+      }
+
+      saveCareer();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 9. POSITION FIT, BEST XI & TACTICAL MATCHUP ENGINE
     // =========================================================================
     function getPositionFit(player, slotPos) {
       if (!player) return 'none';
@@ -1284,7 +1664,7 @@
     }
 
     // =========================================================================
-    // 8. RENDERING FUNCTIONS (DASHBOARD, PITCH, BENCH, TABLE, SCOUT)
+    // 10. RENDERING FUNCTIONS (DASHBOARD, PITCH, BENCH, TABLE, SCOUT)
     // =========================================================================
     function renderAll() {
       if (!state) return;
@@ -1406,9 +1786,9 @@
       const pitchRows = document.getElementById('pitch-rows');
 
       let idx = 0;
-      const revRows = [...form.rows].reverse(); // GK -> DEF -> MID -> ATT
+      const revRows = [...form.rows].reverse();
       const slotIndicesByRow = revRows.map(row => row.map(() => idx++));
-      slotIndicesByRow.reverse(); // Back to ATT -> MID -> DEF -> GK
+      slotIndicesByRow.reverse();
 
       pitchRows.innerHTML = form.rows.map((row, rIdx) => {
         const dense = row.length >= 5;
@@ -1455,7 +1835,6 @@
         hintEl.textContent = '';
       }
 
-      // Render Bench sorted by fit if a starter is selected
       const targetPos = selectedPitchSlot !== null ? form.slots[selectedPitchSlot] : null;
       const benchPlayers = state.squad
         .filter(p => !state.xi.includes(p.id))
@@ -1562,7 +1941,7 @@
     }
 
     // =========================================================================
-    // 9. PRE-MATCH TACTICS, SWAPS & MOBILE NAVIGATION
+    // 11. PRE-MATCH TACTICS, SWAPS & MOBILE NAVIGATION
     // =========================================================================
     function switchMobileTab(tab) {
       activeMobileTab = tab;
@@ -1617,7 +1996,6 @@
         return;
       }
       if (selectedPitchSlot !== null && window.innerWidth >= 1024) {
-        // Swap two starters directly on desktop
         const tmp = state.xi[selectedPitchSlot];
         state.xi[selectedPitchSlot] = state.xi[slotIndex];
         state.xi[slotIndex] = tmp;
@@ -1695,13 +2073,12 @@
     }
 
     // =========================================================================
-    // 10. V2 PRO LIVE MATCH ENGINE (PAUSE, 5 SUBS, RATINGS, AI COACH, CARDS)
+    // 12. V2 PRO LIVE MATCH ENGINE (PAUSE, 5 SUBS, RATINGS, AI COACH, CARDS)
     // =========================================================================
     function startLiveMatch() {
       const fx = getNextPaoFixture();
       if (!fx) return;
 
-      // Check for suspended/injured players in XI
       const badPlayer = state.xi.map(id => state.squad.find(p => p.id === id)).find(p => p && (p.suspended > 0 || p.injured > 0));
       if (badPlayer) {
         showToast(`Ο ${badPlayer.name} δεν είναι διαθέσιμος! Κάνε αλλαγή ή πάτα "Βέλτιστη 11άδα".`);
@@ -1736,8 +2113,8 @@
         paused: false,
         halftimeDone: false,
         finished: false,
-        speed: 1,
-        momentum: 50, // 0..100 (>50 = PAO)
+        speed: preferredMatchSpeed,
+        momentum: 50,
         subsUsed: 0,
         maxSubs: 5,
         subbedOutIds: new Set(),
@@ -1761,7 +2138,6 @@
 
       selectedLiveOutIdx = null;
 
-      // Setup Modal UI
       const homeTeam = state.teams.find(t => t.id === fx.home);
       const awayTeam = state.teams.find(t => t.id === fx.away);
       document.getElementById('mm-round-label').textContent = state.phase === 'PLAYOFFS'
@@ -1785,7 +2161,7 @@
       }
 
       updateLiveControlsUI();
-      setMatchSpeed(1);
+      setMatchSpeed(preferredMatchSpeed);
       startMatchLoop();
     }
 
@@ -1806,6 +2182,9 @@
     }
 
     function setMatchSpeed(spd) {
+      if (![1, 2, 4].includes(spd)) spd = 1;
+      preferredMatchSpeed = spd;
+      safeStorageSet(SPEED_PREF_KEY, String(spd));
       if (!liveMatch) return;
       liveMatch.speed = spd;
       [1, 2, 4].forEach(s => {
@@ -1980,7 +2359,6 @@
       liveMatch.minute++;
       const m = liveMatch.minute;
 
-      // 1. Live Fatigue Drain
       const mentDrain = { ultra_def: 0.17, def: 0.20, bal: 0.24, att: 0.30, all_out: 0.37 }[liveMatch.mentality] || 0.24;
       liveMatch.xi.forEach(pid => {
         if (liveMatch.reds[pid]) return;
@@ -1990,7 +2368,6 @@
         }
       });
 
-      // 2. Halftime Pause
       if (m === 45 && !liveMatch.halftimeDone) {
         liveMatch.halftimeDone = true;
         addCommentary(45, `⏱️ Ημίχρονο! Σκορ: ${liveMatch.isHome ? liveMatch.paoGoals + ' - ' + liveMatch.oppGoals : liveMatch.oppGoals + ' - ' + liveMatch.paoGoals}.`, 'info');
@@ -2001,7 +2378,6 @@
         }
       }
 
-      // 3. Reactive AI Opponent Coach (Subs & Mentality)
       if ((m === 60 || m === 68 || m === 76 || m === 83) && liveMatch.oppSubsUsed < 5 && liveMatch.oppBench.length > 0) {
         const oppTrailing = liveMatch.oppGoals < liveMatch.paoGoals;
         const oppLeading = liveMatch.oppGoals > liveMatch.paoGoals;
@@ -2020,7 +2396,6 @@
         }
       }
 
-      // 4. Calculate Live Team Strengths & Momentum
       const redCount = liveMatch.xi.filter(pid => liveMatch.reds[pid]).length;
       const paoBase = calculateXIPower(liveMatch.xi, liveMatch.formation, liveMatch.liveStamina);
       const matchup = getTacticalMatchup(liveMatch.formation, liveMatch.oppFormation);
@@ -2037,7 +2412,6 @@
       const targetMom = Math.max(18, Math.min(82, 50 + diff * 3.1 + (Math.random() * 14 - 7)));
       liveMatch.momentum = liveMatch.momentum * 0.75 + targetMom * 0.25;
 
-      // 5. Fatigue Injury Risk (<53% stamina)
       if (m > 55 && Math.random() < 0.012) {
         const tiredIdx = liveMatch.xi.findIndex(pid => !liveMatch.reds[pid] && (liveMatch.liveStamina[pid] ?? 90) < 53);
         if (tiredIdx !== -1) {
@@ -2054,7 +2428,6 @@
         }
       }
 
-      // 6. Yellow & Red Card Events
       const cardChance = liveMatch.oppTeam.derby ? 0.017 : 0.010;
       if (Math.random() < cardChance) {
         const activeIds = liveMatch.xi.filter(pid => !liveMatch.reds[pid]);
@@ -2073,7 +2446,6 @@
         }
       }
 
-      // 7. Goal Chances
       const paoAttackProb = Math.max(0.008, Math.min(0.055, 0.022 + (diff + mentAtt) * 0.0022));
       const oppAttackProb = Math.max(0.006, Math.min(0.050, 0.017 + (-diff - mentDef + oppMentAtt) * 0.0021));
 
@@ -2102,7 +2474,6 @@
         }
       }
 
-      // 8. Update Scoreboard & Momentum UI
       const homeG = liveMatch.isHome ? liveMatch.paoGoals : liveMatch.oppGoals;
       const awayG = liveMatch.isHome ? liveMatch.oppGoals : liveMatch.paoGoals;
       document.getElementById('mm-score').textContent = `${homeG} - ${awayG}`;
@@ -2115,14 +2486,12 @@
           : 'Ισορροπημένο';
       updateLiveControlsUI();
 
-      // 9. Full-Time at 90'
       if (m >= 90) {
         liveMatch.finished = true;
         stopMatchLoop();
         document.getElementById('mm-status-text').textContent = 'ΛΗΞΗ ΑΓΩΝΑ';
         document.getElementById('live-tactics-panel').classList.add('hidden');
 
-        // Determine Man of the Match
         let bestId = liveMatch.xi[0];
         let bestRat = 0;
         Object.entries(liveMatch.liveRatings).forEach(([pid, r]) => {
@@ -2173,7 +2542,7 @@
     }
 
     // =========================================================================
-    // 11. POST-MATCH PROCESSING, OTHER FIXTURES, PLAY-OFFS & FINALE
+    // 13. POST-MATCH PROCESSING, JANUARY WINDOW TRIGGER, PLAY-OFFS & FINALE
     // =========================================================================
     function finishMatchAndClose() {
       if (!liveMatch) return;
@@ -2183,10 +2552,8 @@
       const homeG = isHome ? paoGoals : oppGoals;
       const awayG = isHome ? oppGoals : paoGoals;
 
-      // Apply PAO match result
       applyMatchResult(fx.home, fx.away, homeG, awayG);
 
-      // Simulate all other fixtures in this round
       const fixtures = getCurrentRoundFixtures();
       fixtures.forEach(f => {
         if (f.home === 'pao' || f.away === 'pao') return;
@@ -2194,7 +2561,6 @@
         applyMatchResult(f.home, f.away, sim.hg, sim.ag);
       });
 
-      // Apply Squad Stamina, Goals, MOTM, Suspensions & Injuries
       state.squad.forEach(p => {
         if (p.suspended > 0) p.suspended--;
         if (p.injured > 0) p.injured--;
@@ -2219,7 +2585,6 @@
         }
       });
 
-      // Update Board / Fans / Morale
       const opp = liveMatch.oppTeam;
       if (paoGoals > oppGoals) {
         state.board = Math.min(100, state.board + (opp.derby ? 7 : 3));
@@ -2241,7 +2606,6 @@
       liveMatch = null;
       state.recoveryUsedThisRound = false;
 
-      // Check Sacking
       if (state.board <= 0) {
         state.seasonOver = true;
         clearSavedCareer();
@@ -2250,9 +2614,13 @@
         return;
       }
 
-      // Advance Round or Phase
       if (state.phase === 'REGULAR') {
-        if (state.round >= 26) {
+        if (state.round === 13 && !state.januaryDone) {
+          state.round = 14;
+          renderAll();
+          openJanuaryTransferWindow();
+          return;
+        } else if (state.round >= 26) {
           const sorted = getSortedTable();
           const paoRank = sorted.findIndex(t => t.id === 'pao') + 1;
           if (paoRank <= 4) {
@@ -2285,7 +2653,6 @@
         }
       }
 
-      // Trigger Random Management Event (~25% chance)
       saveCareer();
       renderAll();
       if (Math.random() < 0.25) {
@@ -2370,7 +2737,7 @@
     }
 
     // =========================================================================
-    // 12. FINALE MODAL, SEASON AWARDS & SUPABASE LEADERBOARD
+    // 14. FINALE MODAL, SEASON AWARDS & SUPABASE LEADERBOARD
     // =========================================================================
     function showFinaleModal(mode) {
       const sorted = getSortedTable();
@@ -2428,7 +2795,6 @@
           descEl.textContent = `Ολοκλήρωσες τη σεζόν με ${pao.pts} βαθμούς. Ο τίτλος κατέληξε στον ${sorted[0].name}.`;
         }
 
-        // Season Top Scorer & MVP
         const topScorer = [...state.squad].sort((a, b) => b.goals - a.goals)[0];
         const seasonMvp = [...state.squad].sort((a, b) => b.motm - a.motm || b.goals - a.goals)[0];
         awardsEl.innerHTML = `
@@ -2564,6 +2930,7 @@
       document.getElementById('reset-modal').classList.add('hidden');
       document.getElementById('finale-modal').classList.add('hidden');
       document.getElementById('match-modal').classList.add('hidden');
+      document.getElementById('transfer-modal').classList.add('hidden');
       document.getElementById('welcome-name-input').value = '';
       checkAndShowResumeCard();
       document.getElementById('welcome-modal').classList.remove('hidden');
@@ -2576,13 +2943,14 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     // =========================================================================
-    // 13. RELIABLE STARTUP (WORKS IN PREVIEW SANDBOXES & LIVE BROWSERS)
+    // 15. RELIABLE STARTUP (WORKS IN PREVIEW SANDBOXES & LIVE BROWSERS)
     // =========================================================================
     function bootApp() {
+      preferredMatchSpeed = loadPreferredMatchSpeed();
       const welcomeLogo = document.getElementById('welcome-pao-logo');
       const headerLogo = document.getElementById('header-pao-logo');
       if (welcomeLogo) welcomeLogo.innerHTML = renderTeamLogo('pao', 'w-14 h-14');
