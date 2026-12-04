@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYaPE html>
 <html lang="el" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -128,6 +128,23 @@
         Μπαίνεις στον πάγκο την <strong>13η αγωνιστική</strong> με <strong>33 βαθμούς</strong>. Μελέτησε την 11άδα κάθε αντιπάλου, προσάρμοσε την τακτική σου και οδήγησε το Τριφύλλι στο <strong>21ο πρωτάθλημα</strong>!
       </p>
 
+      <!-- ΕΠΙΛΟΓΗ ΣΥΝΕΧΕΙΑΣ ΑΠΟΘΗΚΕΥΜΕΝΗΣ ΚΑΡΙΕΡΑΣ (ΕΜΦΑΝΙΖΕΤΑΙ ΑΝ ΥΠΑΡΧΕΙ SAVE) -->
+      <div id="welcome-resume-box" class="hidden mb-5 p-4 rounded-2xl bg-emerald-950/80 border-2 border-pao-gold/70 text-left shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-pao-gold">💾 Αποθηκευμένη Καριέρα</span>
+          <span id="resume-meta-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pao-gold/20 text-pao-gold border border-pao-gold/40">Αγ. 13/26</span>
+        </div>
+        <div id="resume-summary-text" class="text-xs text-emerald-100/90 font-semibold mb-3">
+          Προπονητής: — • 1ος (33 β.)
+        </div>
+        <button type="button" onclick="resumeSavedCareer()" class="w-full py-3 rounded-xl bg-gradient-to-r from-pao-gold to-amber-500 hover:from-amber-400 hover:to-pao-gold active:scale-[0.98] text-pao-darker font-black text-sm shadow-md transition cursor-pointer">
+          ▶ Συνέχεια Καριέρας
+        </button>
+        <div class="mt-3 pt-2.5 border-t border-emerald-800/70 text-center text-[10px] uppercase tracking-wider font-bold text-emerald-300/60">
+          ή ξεκίνα νέα καριέρα παρακάτω
+        </div>
+      </div>
+
       <form onsubmit="submitWelcomeName(event)" class="space-y-3 text-left">
         <div>
           <label for="welcome-name-input" class="block text-xs font-extrabold text-emerald-200 uppercase tracking-wider mb-1.5">
@@ -138,13 +155,13 @@
           <div id="welcome-name-error" class="hidden mt-1.5 text-xs text-amber-300 font-semibold"></div>
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pao-green to-pao-bright hover:from-emerald-600 hover:to-emerald-500 active:scale-[0.98] text-white font-black text-base shadow-lg transition cursor-pointer">
+        <button id="welcome-start-btn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pao-green to-pao-bright hover:from-emerald-600 hover:to-emerald-500 active:scale-[0.98] text-white font-black text-base shadow-lg transition cursor-pointer">
           ☘️ Έναρξη Καριέρας
         </button>
       </form>
 
       <div class="mt-4 pt-3 border-t border-emerald-900/70 flex items-center justify-between text-[11px] text-emerald-300/70">
-        <span>Το σκορ σου θα καταχωρηθεί αυτόματα στο τέλος.</span>
+        <span>💾 Η πρόοδός σου αποθηκεύεται αυτόματα.</span>
         <button onclick="openLeaderboardModal()" class="text-pao-gold font-bold hover:underline cursor-pointer">🏆 Κατάταξη</button>
       </div>
     </div>
@@ -712,25 +729,27 @@
 
   <script>
     // =========================================================================
-    // 0. ΡΥΘΜΙΣΗ SUPABASE ΓΙΑ ΠΑΓΚΟΣΜΙΑ ΚΑΤΑΤΑΞΗ (LEADERBOARD)
+    // 0. ΡΥΘΜΙΣΕΙΣ SUPABASE (ΠΑΓΚΟΣΜΙΑ ΚΑΤΑΤΑΞΗ)
+    // Αντικατάστησε με το Project URL και το Anon Key από Supabase -> Settings -> API
     // =========================================================================
-    // Αντικατάστησε τις δύο παρακάτω τιμές με τα στοιχεία του δικού σου project στο supabase.com
     const SUPABASE_URL = 'https://gjselgbntxohfdonfwcc.supabase.co'.trim();
     const SUPABASE_ANON_KEY = 'sb_publishable_xe5y_ib_99tSkxapeObrSg_4SXuNASq'.trim();
 
-    const isSupabaseConfigured =
-      SUPABASE_URL.startsWith('https://') &&
-      SUPABASE_ANON_KEY.length > 20 &&
-      !SUPABASE_URL.includes('YOUR_SUPABASE');
-
     let supabaseClient = null;
-    if (isSupabaseConfigured && window.supabase) {
-      try {
+    try {
+      const hasValidKeys =
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        SUPABASE_URL.startsWith('https://') &&
+        !SUPABASE_URL.includes('YOUR_SUPABASE') &&
+        !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
+
+      if (hasValidKeys && window.supabase && typeof window.supabase.createClient === 'function') {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      } catch (err) {
-        console.error('Supabase init error:', err);
-        supabaseClient = null;
       }
+    } catch (e) {
+      console.warn('Supabase init skipped (Demo mode active):', e);
+      supabaseClient = null;
     }
 
     const demoLeaderboard = [
@@ -1214,8 +1233,10 @@
     ];
 
     // =========================================================================
-    // 5. ΚΑΤΑΣΤΑΣΗ ΠΑΙΧΝΙΔΙΟΥ (STATE)
+    // 5. ΚΑΤΑΣΤΑΣΗ ΠΑΙΧΝΙΔΙΟΥ (STATE) & AUTO-SAVE (LOCALSTORAGE)
     // =========================================================================
+    const SAVE_STORAGE_KEY = 'pao_sim_career_save_v1';
+
     let state = {
       managerName: '',
       phase: 'REGULAR',
@@ -1238,12 +1259,123 @@
       playoffSchedule: {},
       playoffTeamIds: [],
       usedEvents: [],
+      clubNews: [],
       finaleMode: null,
       scoreSubmitted: false
     };
 
     let matchTimerId = null;
     let liveMatch = null;
+
+    function saveGameState() {
+      if (!state.managerName || state.phase === 'ENDED') return;
+      try {
+        const snapshot = {
+          version: 1,
+          savedAt: Date.now(),
+          managerName: state.managerName,
+          phase: state.phase,
+          matchday: state.matchday,
+          teams: state.teams,
+          squad: state.squad,
+          formation: state.formation,
+          mentality: state.mentality,
+          startingXI: state.startingXI,
+          board: state.board,
+          fans: state.fans,
+          morale: state.morale,
+          nextMatchBoost: state.nextMatchBoost,
+          recoveryCooldown: state.recoveryCooldown,
+          playoffTeamIds: state.playoffTeamIds,
+          usedEvents: state.usedEvents,
+          clubNews: (state.clubNews || []).slice(0, 15)
+        };
+        localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (_) {}
+    }
+
+    function getSavedCareer() {
+      try {
+        const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (
+          !data ||
+          !data.managerName ||
+          data.phase === 'ENDED' ||
+          !Array.isArray(data.teams) || data.teams.length !== 14 ||
+          !Array.isArray(data.squad) || data.squad.length < 11 ||
+          !Array.isArray(data.startingXI) || data.startingXI.length !== 11
+        ) {
+          return null;
+        }
+        return data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function clearSavedCareer() {
+      try { localStorage.removeItem(SAVE_STORAGE_KEY); } catch (_) {}
+    }
+
+    function resumeSavedCareer() {
+      const saved = getSavedCareer();
+      if (!saved) {
+        showToast('Δεν βρέθηκε έγκυρη αποθηκευμένη καριέρα.');
+        return;
+      }
+
+      stopMatchTimer();
+      state.managerName = saved.managerName;
+      state.phase = saved.phase;
+      state.matchday = saved.matchday;
+      state.teams = saved.teams;
+      state.squad = saved.squad;
+      state.formation = FORMATIONS[saved.formation] ? saved.formation : '4-3-3';
+      state.mentality = saved.mentality || 'Balanced';
+      state.startingXI = saved.startingXI;
+      state.selectedSwap = null;
+      state.board = typeof saved.board === 'number' ? saved.board : 82;
+      state.fans = typeof saved.fans === 'number' ? saved.fans : 85;
+      state.morale = typeof saved.morale === 'number' ? saved.morale : 88;
+      state.nextMatchBoost = saved.nextMatchBoost || 0;
+      state.recoveryCooldown = saved.recoveryCooldown || 0;
+      state.playoffTeamIds = Array.isArray(saved.playoffTeamIds) ? saved.playoffTeamIds : [];
+      state.usedEvents = Array.isArray(saved.usedEvents) ? saved.usedEvents : [];
+      state.clubNews = Array.isArray(saved.clubNews) ? saved.clubNews : [];
+      state.finaleMode = null;
+      state.scoreSubmitted = false;
+
+      state.regularSchedule = buildRegularSchedule();
+      state.playoffSchedule = (state.phase === 'PLAYOFFS' && state.playoffTeamIds.length === 4)
+        ? buildPlayoffSchedule(state.playoffTeamIds)
+        : {};
+
+      document.getElementById('select-formation').value = state.formation;
+      document.getElementById('select-mentality').value = state.mentality;
+      document.getElementById('header-manager-name').textContent = state.managerName;
+
+      const feed = document.getElementById('club-feed');
+      if (feed) {
+        if (state.clubNews.length > 0) {
+          feed.innerHTML = state.clubNews
+            .map(txt => `<div class="flex items-start gap-2"><span class="text-pao-gold font-bold">•</span><span>${txt}</span></div>`)
+            .join('');
+        } else {
+          feed.innerHTML = `<div class="flex items-start gap-2"><span class="text-pao-gold font-bold">•</span><span>Καλώς επέστρεψες στο Κορωπί, ${escapeHtml(state.managerName)}!</span></div>`;
+        }
+      }
+
+      document.getElementById('welcome-modal').classList.add('hidden');
+      prepareOpponentSetup();
+      switchPitchView('pao');
+      switchMobileTab('match');
+      renderAll();
+
+      const mdLabel = state.phase === 'PLAYOFFS' ? `Play-offs ${state.matchday - 26}/6` : `Αγ. ${state.matchday}/26`;
+      showToast(`💾 Συνέχεια καριέρας (${mdLabel}) — Καλή επιτυχία, ${state.managerName}!`);
+    }
 
     // =========================================================================
     // 6. ΕΚΚΙΝΗΣΗ & ΕΙΣΑΓΩΓΗ ΟΝΟΜΑΤΟΣ ΠΡΟΠΟΝΗΤΗ
@@ -1260,11 +1392,13 @@
         return;
       }
 
+      clearSavedCareer();
       state.managerName = rawName;
       try { localStorage.setItem('pao_sim_manager_name', rawName); } catch (_) {}
       errEl.classList.add('hidden');
       document.getElementById('header-manager-name').textContent = rawName;
       document.getElementById('welcome-modal').classList.add('hidden');
+      saveGameState();
       showToast(`Καλώς ήρθες στον πάγκο, ${rawName}!`);
     }
 
@@ -1285,6 +1419,7 @@
       state.nextMatchBoost = 0;
       state.recoveryCooldown = 0;
       state.usedEvents = [];
+      state.clubNews = ['Καλώς ήρθες στο Κορωπί! Μελέτησε την 11άδα κάθε αντιπάλου πριν τη σέντρα και φέρε το 21ο πρωτάθλημα πίσω στην Αθήνα!'];
       state.playoffTeamIds = [];
       state.finaleMode = null;
       state.scoreSubmitted = false;
@@ -1297,12 +1432,37 @@
       document.getElementById('header-pao-logo').innerHTML = renderTeamLogo('pao', 'w-7 h-7 sm:w-9 sm:h-9');
       document.getElementById('welcome-pao-logo').innerHTML = renderTeamLogo('pao', 'w-12 h-12');
       document.getElementById('club-feed').innerHTML =
-        `<div class="flex items-start gap-2"><span class="text-pao-gold font-bold">•</span><span>Καλώς ήρθες στο Κορωπί! Μελέτησε την 11άδα κάθε αντιπάλου πριν τη σέντρα και φέρε το 21ο πρωτάθλημα πίσω στην Αθήνα!</span></div>`;
+        `<div class="flex items-start gap-2"><span class="text-pao-gold font-bold">•</span><span>${state.clubNews[0]}</span></div>`;
 
       if (showWelcome) {
         let savedName = '';
         try { savedName = localStorage.getItem('pao_sim_manager_name') || ''; } catch (_) {}
         document.getElementById('welcome-name-input').value = savedName;
+
+        const savedCareer = getSavedCareer();
+        const resumeBox = document.getElementById('welcome-resume-box');
+        const startBtn = document.getElementById('welcome-start-btn');
+        if (savedCareer && resumeBox) {
+          const savedPao = savedCareer.teams.find(t => t.id === 'pao');
+          const subset = savedCareer.phase === 'PLAYOFFS' && savedCareer.playoffTeamIds?.length === 4
+            ? savedCareer.teams.filter(t => savedCareer.playoffTeamIds.includes(t.id))
+            : [...savedCareer.teams];
+          subset.sort((a, b) => (b.pts - a.pts) || ((b.gf - b.ga) - (a.gf - a.ga)) || (b.gf - a.gf));
+          const savedPos = subset.findIndex(t => t.id === 'pao') + 1;
+          const mdBadge = savedCareer.phase === 'PLAYOFFS'
+            ? `Play-offs ${savedCareer.matchday - 26}/6`
+            : `Αγ. ${savedCareer.matchday}/26`;
+
+          document.getElementById('resume-meta-badge').textContent = mdBadge;
+          document.getElementById('resume-summary-text').textContent =
+            `Προπονητής: ${savedCareer.managerName} • ${savedPos}ος (${savedPao ? savedPao.pts : 33} β.)`;
+          resumeBox.classList.remove('hidden');
+          if (startBtn) startBtn.textContent = '☘️ Νέα Καριέρα';
+        } else {
+          if (resumeBox) resumeBox.classList.add('hidden');
+          if (startBtn) startBtn.textContent = '☘️ Έναρξη Καριέρας';
+        }
+
         document.getElementById('welcome-modal').classList.remove('hidden');
       } else if (state.managerName) {
         document.getElementById('header-manager-name').textContent = state.managerName;
@@ -1313,6 +1473,9 @@
       switchPitchView('pao');
       switchMobileTab('match');
       renderAll();
+      if (!showWelcome && state.managerName) {
+        saveGameState();
+      }
     }
 
     // Επίσημες ημερομηνίες αγωνιστικών Stoiximan Super League 2026–27
@@ -1649,6 +1812,9 @@
     function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
     function addClubNews(text) {
+      if (!Array.isArray(state.clubNews)) state.clubNews = [];
+      state.clubNews.unshift(text);
+      if (state.clubNews.length > 15) state.clubNews.pop();
       const feed = document.getElementById('club-feed');
       if (!feed) return;
       const div = document.createElement('div');
@@ -1702,6 +1868,7 @@
       state.startingXI = picked;
       state.selectedSwap = null;
       if (!silent) {
+        saveGameState();
         renderAll();
         showToast('Επιλέχθηκε αυτόματα η καλύτερη διαθέσιμη 11άδα!');
       }
@@ -1744,11 +1911,13 @@
     function changeFormation(newFormation) {
       state.formation = newFormation;
       autoPickBestXI(true);
+      saveGameState();
       renderAll();
     }
 
     function changeMentality(newMentality) {
       state.mentality = newMentality;
+      saveGameState();
       renderTacticalMatchup();
     }
 
@@ -1783,6 +1952,7 @@
       }
 
       state.selectedSwap = null;
+      saveGameState();
       renderAll();
     }
 
@@ -1857,6 +2027,7 @@
       state.startingXI[xiIndex] = benchPlayerId;
       state.selectedSwap = null;
       closeMobileSubDrawer();
+      saveGameState();
       renderAll();
       if (inPlayer) showToast(`Μπήκε ο ${inPlayer.short} στην 11άδα!`);
     }
@@ -1873,6 +2044,7 @@
       state.squad.forEach(p => { p.stamina = clamp(p.stamina + 8, 25, 100); });
       state.recoveryCooldown = 3;
       addClubNews('⚡ Ελαφρά προπόνηση αποθεραπείας στο Κορωπί (+8% Αντοχή σε όλο το ρόστερ).');
+      saveGameState();
       showToast('⚡ +8% Αντοχή σε όλους τους παίκτες!');
       renderAll();
     }
@@ -2694,6 +2866,7 @@
 
       if (state.board <= 0) {
         state.phase = 'ENDED';
+        clearSavedCareer();
         renderAll();
         showFinaleModal('SACKED');
         return;
@@ -2708,6 +2881,7 @@
           showFinaleModal('TO_PLAYOFFS');
         } else {
           state.phase = 'ENDED';
+          clearSavedCareer();
           showFinaleModal('FINISHED');
         }
         return;
@@ -2715,6 +2889,7 @@
 
       if (state.phase === 'PLAYOFFS' && state.matchday === 32) {
         state.phase = 'ENDED';
+        clearSavedCareer();
         renderAll();
         const pos = getPaoPosition();
         showFinaleModal(pos === 1 ? 'CHAMPION' : 'FINISHED');
@@ -2723,6 +2898,7 @@
 
       state.matchday += 1;
       prepareOpponentSetup();
+      saveGameState();
       renderAll();
 
       if (Math.random() < 0.42) {
@@ -2795,6 +2971,7 @@
       `).join('');
 
       addClubNews(`${ev.icon} ${ev.title}: ${choice.outcome}`);
+      saveGameState();
       renderAll();
     }
 
@@ -2802,6 +2979,7 @@
       document.getElementById('event-modal').classList.add('hidden');
       if (state.board <= 0) {
         state.phase = 'ENDED';
+        clearSavedCareer();
         showFinaleModal('SACKED');
       }
     }
@@ -2882,8 +3060,10 @@
         state.matchday = 27;
         prepareOpponentSetup();
         addClubNews('🔥 Έναρξη Play-offs Πρωταθλητή! 6 τελικοί για το 21ο πρωτάθλημα!');
+        saveGameState();
         renderAll();
       } else {
+        clearSavedCareer();
         initGame(false);
       }
     }
