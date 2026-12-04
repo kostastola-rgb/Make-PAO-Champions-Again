@@ -74,9 +74,18 @@
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
     }
 
-    /* Safe Area for Mobile Bottom Bar */
-    .pb-safe {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    /* Opponent Scout Radar Pitch Pattern */
+    .scout-pitch-bg {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(239, 68, 68, 0.08) 0px,
+          rgba(239, 68, 68, 0.08) 32px,
+          rgba(24, 24, 27, 0.35) 32px,
+          rgba(24, 24, 27, 0.35) 64px
+        ),
+        radial-gradient(circle at 50% 45%, #2b1419 0%, #0d1216 100%);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
     }
 
     /* Custom Scrollbar */
@@ -437,11 +446,31 @@
 
         <!-- OPPONENT SCOUT VIEW -->
         <div id="view-scout" class="hidden space-y-3">
-          <div id="scout-header" class="p-3 rounded-xl bg-pao-deep border border-emerald-800/80 flex items-center justify-between"></div>
+          <div id="scout-header" class="p-3 rounded-xl bg-pao-deep border border-emerald-800/80 flex items-center justify-between gap-2"></div>
+
+          <!-- Opponent Tactical Radar Pitch -->
           <div>
-            <h4 class="text-[11px] font-black uppercase tracking-wider text-emerald-300 mb-1.5">Πιθανή 11άδα Αντιπάλου</h4>
-            <div id="scout-xi" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h4 class="text-[11px] font-black uppercase tracking-wider text-red-300">🎯 Πιθανή 11άδα Αντιπάλου</h4>
+              <span id="scout-star-label" class="text-[10px] font-extrabold text-amber-300"></span>
+            </div>
+            <div id="scout-pitch-container" class="scout-pitch-bg relative rounded-2xl border-2 border-red-500/35 p-2 sm:p-3 min-h-[375px] sm:min-h-[410px] flex flex-col justify-between overflow-hidden select-none">
+              <svg viewBox="0 0 320 440" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full opacity-20">
+                <rect x="8" y="8" width="304" height="424" fill="none" stroke="#FCA5A5" stroke-width="1.6"/>
+                <line x1="8" y1="220" x2="312" y2="220" stroke="#FCA5A5" stroke-width="1.6"/>
+                <circle cx="160" cy="220" r="38" fill="none" stroke="#FCA5A5" stroke-width="1.6"/>
+                <circle cx="160" cy="220" r="2.5" fill="#FCA5A5"/>
+                <rect x="76" y="8" width="168" height="66" fill="none" stroke="#FCA5A5" stroke-width="1.6"/>
+                <rect x="116" y="8" width="88" height="24" fill="none" stroke="#FCA5A5" stroke-width="1.4"/>
+                <path d="M 128 74 A 36 36 0 0 0 192 74" fill="none" stroke="#FCA5A5" stroke-width="1.4"/>
+                <rect x="76" y="366" width="168" height="66" fill="none" stroke="#FCA5A5" stroke-width="1.6"/>
+                <rect x="116" y="408" width="88" height="24" fill="none" stroke="#FCA5A5" stroke-width="1.4"/>
+                <path d="M 128 366 A 36 36 0 0 1 192 366" fill="none" stroke="#FCA5A5" stroke-width="1.4"/>
+              </svg>
+              <div id="scout-pitch-rows" class="relative z-10 flex flex-col justify-between h-full gap-2"></div>
+            </div>
           </div>
+
           <div>
             <h4 class="text-[11px] font-black uppercase tracking-wider text-amber-300 mb-1.5">🪑 Πάγκος Αντιπάλου (AI Αλλαγές)</h4>
             <div id="scout-bench" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
@@ -450,35 +479,67 @@
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: SUPER LEAGUE TABLE (Mobile Tab: 'table') -->
+    <!-- RIGHT COLUMN: SUPER LEAGUE TABLE & LIVE CLUB STATS (Mobile Tab: 'table') -->
     <section id="panel-table" class="hidden lg:block lg:col-span-3">
       <div class="glass-card border border-emerald-800/70 rounded-2xl p-3 sm:p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <div>
-            <h3 class="text-xs font-black uppercase tracking-wider text-white">📊 Stoiximan Super League</h3>
-            <p id="table-subtitle" class="text-[10px] text-emerald-300/75">Top 4 ➔ Play-offs Τίτλου</p>
+        <!-- Sub-Tab Switcher: League Table vs Club Stats -->
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="inline-flex rounded-xl bg-pao-deep p-1 border border-emerald-900/80 w-full">
+            <button id="rtab-table" type="button" onclick="switchRightTab('table')"
+              class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-pao-green text-white transition cursor-pointer">
+              📊 Βαθμολογία
+            </button>
+            <button id="rtab-stats" type="button" onclick="switchRightTab('stats')"
+              class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-emerald-300 hover:text-white transition cursor-pointer">
+              ⚽ Στατιστικά ΠΑΟ
+            </button>
           </div>
-          <span class="px-2 py-0.5 rounded-md bg-emerald-950 border border-emerald-800 text-[10px] font-bold text-pao-gold">2026–27</span>
         </div>
 
-        <div class="overflow-x-hidden">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-emerald-800/80 text-[10px] font-extrabold uppercase text-emerald-300/70">
-                <th class="py-1.5 pr-1 w-5">#</th>
-                <th class="py-1.5">Ομάδα</th>
-                <th class="py-1.5 text-center w-6">Αγ</th>
-                <th class="py-1.5 text-center w-8">ΔΤ</th>
-                <th class="py-1.5 text-center w-8 text-pao-gold">Βαθ</th>
-                <th class="py-1.5 text-right w-11">Φόρμα</th>
-              </tr>
-            </thead>
-            <tbody id="league-table-body" class="divide-y divide-emerald-900/50 text-xs"></tbody>
-          </table>
+        <!-- VIEW 1: SUPER LEAGUE TABLE -->
+        <div id="view-table">
+          <!-- Title Race Tracker Mini-Banner -->
+          <div id="title-race-banner" class="mb-2.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-pao-gold/35 flex items-center justify-between text-[11px]">
+            <span class="font-bold text-emerald-200">🏁 Μάχη Τίτλου</span>
+            <span id="title-race-gap" class="font-black text-pao-gold tabular-nums">Εκκίνηση 0 β.</span>
+          </div>
+
+          <div class="overflow-x-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-emerald-800/80 text-[10px] font-extrabold uppercase text-emerald-300/70">
+                  <th class="py-1.5 pr-1 w-5">#</th>
+                  <th class="py-1.5">Ομάδα</th>
+                  <th class="py-1.5 text-center w-6">Αγ</th>
+                  <th class="py-1.5 text-center w-8">ΔΤ</th>
+                  <th class="py-1.5 text-center w-8 text-pao-gold">Βαθ</th>
+                  <th class="py-1.5 text-right w-11">Φόρμα</th>
+                </tr>
+              </thead>
+              <tbody id="league-table-body" class="divide-y divide-emerald-900/50 text-xs"></tbody>
+            </table>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-emerald-900/60 flex flex-wrap items-center justify-between gap-1 text-[10px] text-emerald-300/70">
+            <span>🟡 1ος • 🟢 2–4 Play-offs • 🔴 13–14</span>
+            <span>💼 Μεταγραφές: Αγ. 13</span>
+          </div>
         </div>
-        <div class="mt-2.5 pt-2 border-t border-emerald-900/60 flex flex-wrap items-center justify-between gap-1 text-[10px] text-emerald-300/70">
-          <span>🟡 1ος • 🟢 2–4 Play-offs • 🔴 13–14</span>
-          <span>💼 Μεταγραφές: Αγ. 13</span>
+
+        <!-- VIEW 2: LIVE PAO CLUB STATS -->
+        <div id="view-clubstats" class="hidden space-y-3">
+          <div id="clubstats-summary" class="grid grid-cols-3 gap-1.5 text-center"></div>
+          <div>
+            <h4 class="text-[11px] font-black uppercase tracking-wider text-pao-gold mb-1.5">⚽ Πρώτοι Σκόρερ ΠΑΟ</h4>
+            <div id="clubstats-scorers" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div>
+            <h4 class="text-[11px] font-black uppercase tracking-wider text-emerald-300 mb-1.5">⭐ Βραβεία MVP Αγώνα</h4>
+            <div id="clubstats-mvps" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div>
+            <h4 class="text-[11px] font-black uppercase tracking-wider text-red-300 mb-1.5">🏥 Απουσίες (Τραυμ. / Κάρτες)</h4>
+            <div id="clubstats-unavailable" class="space-y-1.5 text-xs"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -565,12 +626,12 @@
             <button id="trf-ATT" type="button" onclick="setTransferPosFilter('ATT')" class="px-3 py-1 rounded-lg bg-pao-deep border border-emerald-800 text-emerald-200 text-xs font-bold shrink-0 cursor-pointer">ATT</button>
           </div>
         </div>
+
+        <!-- Weakest-Position Scout Advisor Banner -->
+        <div id="tr-weakest-advisor" class="hidden mt-2.5 p-2.5 rounded-xl bg-amber-950/50 border border-pao-gold/45 text-[11px] text-amber-100 flex items-center justify-between gap-2"></div>
       </div>
 
-      <div id="tr-list-container" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 bg-pao-deep/50"></div>
-
-      <div class="p-3 sm:p-4 bg-pao-card border-t border-emerald-800 flex items-center justify-between gap-3">
-        <div class="text-xs text-emerald-200 font-bold">
+      <div id="tr-list-container" class="flex-1 overflow-y-auto p-3 sm:p-4 bg-pao-deep/50"></div>
           Προσθήκες: <strong id="tr-bought-count" class="text-pao-gold">0</strong>
         </div>
         <button type="button" onclick="closeJanuaryTransferWindow()"
@@ -1471,6 +1532,7 @@
     let matchTimerId = null;
     let selectedLiveOutIdx = null;
     let activeMobileTab = 'match';
+    let activeRightTab = 'table';
     let transferTab = 'buy';
     let transferPosFilter = 'ALL';
     let preferredMatchSpeed = 1;
@@ -1709,51 +1771,105 @@
           : 'px-3 py-1 rounded-lg bg-pao-deep border border-emerald-800 text-emerald-200 text-xs font-bold shrink-0 cursor-pointer';
       });
 
+      // Weakest-Position Advisor Banner (detects lowest OVR starter in current XI)
+      const advisorEl = document.getElementById('tr-weakest-advisor');
+      if (advisorEl) {
+        const formSlots = FORMATIONS[state.formation].slots;
+        let weakest = null;
+        state.xi.forEach((pid, idx) => {
+          const p = state.squad.find(x => x.id === pid);
+          if (!p) return;
+          if (!weakest || p.ovr < weakest.ovr) {
+            weakest = { player: p, slotPos: formSlots[idx], ovr: p.ovr };
+          }
+        });
+        if (weakest && transferTab === 'buy') {
+          const grp = weakest.slotPos === 'GK' ? 'GK'
+            : ['CB', 'LB', 'RB'].includes(weakest.slotPos) ? 'DEF'
+            : ['CDM', 'CM', 'CAM'].includes(weakest.slotPos) ? 'MID' : 'ATT';
+          advisorEl.innerHTML = `
+            <div class="min-w-0">
+              <span class="font-black text-pao-gold">🎯 Πρόταση Σκάουτερ:</span>
+              <span>Πιο αδύναμος κρίκος στην 11άδα: <strong class="text-white">${weakest.slotPos}</strong> (${weakest.player.name}, OVR ${weakest.ovr}).</span>
+            </div>
+            <button type="button" onclick="setTransferPosFilter('${grp}')"
+              class="px-2.5 py-1 rounded-lg bg-pao-gold/20 hover:bg-pao-gold/30 border border-pao-gold/50 text-pao-gold text-[10px] font-black shrink-0 cursor-pointer">
+              Δες ${grp} ➔
+            </button>
+          `;
+          advisorEl.classList.remove('hidden');
+        } else {
+          advisorEl.classList.add('hidden');
+        }
+      }
+
       const listEl = document.getElementById('tr-list-container');
 
       if (transferTab === 'buy') {
         const boughtSet = new Set(state.januaryBoughtIds || []);
         const targets = JANUARY_MARKET_POOL.filter(t => matchesTransferPosGroup(t.pos, transferPosFilter));
-        const tierBadgeCls = {
-          superstar: 'bg-pao-gold/20 text-pao-gold border-pao-gold/50',
-          starter:   'bg-emerald-500/20 text-emerald-300 border-emerald-500/50',
-          rotation:  'bg-sky-500/20 text-sky-300 border-sky-500/50',
-          bargain:   'bg-zinc-500/20 text-zinc-200 border-zinc-500/40'
+        const tierStyles = {
+          superstar: {
+            card: 'bg-gradient-to-br from-amber-950/60 via-pao-card to-pao-deep border-pao-gold/70 shadow-[0_0_20px_rgba(245,184,0,0.14)]',
+            shield: 'from-amber-400 to-yellow-600 text-pao-deep border-amber-200',
+            badge: 'bg-pao-gold/20 text-pao-gold border-pao-gold/50'
+          },
+          starter: {
+            card: 'bg-gradient-to-br from-emerald-950/75 via-pao-card to-pao-deep border-emerald-500/60',
+            shield: 'from-pao-bright to-pao-green text-white border-emerald-300',
+            badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+          },
+          rotation: {
+            card: 'bg-gradient-to-br from-sky-950/55 via-pao-card to-pao-deep border-sky-500/50',
+            shield: 'from-sky-500 to-blue-700 text-white border-sky-300',
+            badge: 'bg-sky-500/20 text-sky-300 border-sky-500/50'
+          },
+          bargain: {
+            card: 'bg-pao-card border-emerald-900/90',
+            shield: 'from-zinc-600 to-zinc-800 text-white border-zinc-400',
+            badge: 'bg-zinc-500/20 text-zinc-200 border-zinc-500/40'
+          }
         };
 
-        listEl.innerHTML = targets.map(t => {
+        listEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">` + targets.map(t => {
           const isBought = boughtSet.has(t.id);
           const canAfford = state.januaryBudget >= t.price;
+          const st = tierStyles[t.tier] || tierStyles.bargain;
           return `
-            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${isBought ? 'bg-emerald-950/60 border-emerald-500/60' : 'bg-pao-card border-emerald-900/90'}">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded bg-pao-deep text-[10px] font-black text-pao-gold">${t.pos}</span>
-                  <span class="text-xs sm:text-sm font-black text-white truncate">${t.name}</span>
-                  <span class="px-1.5 py-0.5 rounded border text-[9px] font-black ${tierBadgeCls[t.tier]}">${t.tierLabel}</span>
+            <div class="relative flex flex-col justify-between p-3 rounded-2xl border transition ${isBought ? 'bg-emerald-950/70 border-emerald-400/70' : st.card}">
+              <div class="flex items-start gap-2.5">
+                <!-- Scout Card OVR Shield -->
+                <div class="w-12 h-14 rounded-xl bg-gradient-to-b ${st.shield} border-2 flex flex-col items-center justify-center shrink-0 shadow-lg">
+                  <span class="font-display text-2xl leading-none font-extrabold tabular-nums">${t.ovr}</span>
+                  <span class="text-[9px] font-black uppercase tracking-wider leading-none mt-0.5">${t.pos}</span>
                 </div>
-                <div class="text-[11px] text-emerald-300/80 mt-0.5 flex items-center gap-2">
-                  <span>OVR <strong class="text-white">${t.ovr}</strong></span>
-                  ${t.secPos ? `<span>• 2η Θέση: <strong class="text-sky-300">${t.secPos}</strong></span>` : ''}
-                  <span>• 100% Αντοχή</span>
+                <div class="min-w-0 flex-1">
+                  <span class="inline-block px-1.5 py-0.5 rounded border text-[9px] font-black mb-1 ${st.badge}">${t.tierLabel}</span>
+                  <div class="text-xs sm:text-sm font-black text-white leading-tight truncate">${t.name}</div>
+                  <div class="text-[10px] text-emerald-300/80 mt-1 flex flex-wrap items-center gap-1.5">
+                    ${t.secPos ? `<span class="px-1.5 py-0.5 rounded bg-pao-deep border border-sky-500/40 text-sky-300 font-bold">2η: ${t.secPos}</span>` : ''}
+                    <span class="px-1.5 py-0.5 rounded bg-pao-deep border border-emerald-800 text-emerald-300 font-bold">⚡ 100%</span>
+                  </div>
                 </div>
               </div>
-              <div class="shrink-0">
+
+              <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                <span class="font-display text-lg font-extrabold text-pao-gold tabular-nums">€${t.price.toFixed(1)}M</span>
                 ${isBought
-                  ? '<span class="inline-block px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-black">✅ Αποκτήθηκε</span>'
+                  ? '<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-xs font-black">✅ Αποκτήθηκε</span>'
                   : `<button type="button" onclick="buyJanuaryPlayer('${t.id}')" ${canAfford ? '' : 'disabled'}
-                      class="px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+                      class="px-3.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer ${
                         canAfford
-                          ? 'bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-pao-deep shadow'
+                          ? 'bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-pao-deep shadow-md active:scale-95'
                           : 'bg-pao-deep border border-emerald-900 text-emerald-500/50 cursor-not-allowed'
                       }">
-                      €${t.price.toFixed(1)}M
+                      Αγορά ☘️
                     </button>`
                 }
               </div>
             </div>
           `;
-        }).join('');
+        }).join('') + `</div>`;
       } else {
         const soldCount = state.januarySoldCount || 0;
         const canSellMore = soldCount < 3;
@@ -1762,9 +1878,10 @@
           .sort((a, b) => b.ovr - a.ovr);
 
         listEl.innerHTML = `
-          <div class="p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-800 text-[11px] text-emerald-200 mb-2">
+          <div class="p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-800 text-[11px] text-emerald-200 mb-2.5">
             💡 Μπορείς να πουλήσεις έως <strong>3 παίκτες από τον πάγκο</strong> για να αυξήσεις το μπάτζετ σου! (Οι βασικοί της 11άδας προστατεύονται.)
           </div>
+          <div class="space-y-2">
         ` + benchPlayers.map(p => {
           const val = getPlayerSalePrice(p.ovr);
           return `
@@ -1786,7 +1903,7 @@
               </button>
             </div>
           `;
-        }).join('');
+        }).join('') + `</div>`;
       }
     }
 
@@ -2092,6 +2209,30 @@
     function renderLeagueTable() {
       const sorted = getSortedTable();
       const tbody = document.getElementById('league-table-body');
+
+      // Update Title Race Tracker Mini-Banner
+      const gapEl = document.getElementById('title-race-gap');
+      if (gapEl && sorted.length >= 2) {
+        const paoIdx = sorted.findIndex(t => t.id === 'pao');
+        const pao = sorted[paoIdx];
+        if (pao.p === 0) {
+          gapEl.textContent = 'Πρεμιέρα • 0 β.';
+          gapEl.className = 'font-black text-pao-gold tabular-nums';
+        } else if (paoIdx === 0) {
+          const lead = pao.pts - sorted[1].pts;
+          gapEl.textContent = lead === 0
+            ? `👑 1ος (Ισοβαθμία με ${sorted[1].short})`
+            : `👑 Κορυφή (+${lead} από ${sorted[1].short})`;
+          gapEl.className = 'font-black text-pao-gold tabular-nums';
+        } else {
+          const behind = sorted[0].pts - pao.pts;
+          gapEl.textContent = behind === 0
+            ? `🎯 Ισοβαθμία με 1ο (${sorted[0].short})`
+            : `🎯 −${behind} β. από ${sorted[0].short}`;
+          gapEl.className = 'font-black text-amber-300 tabular-nums';
+        }
+      }
+
       tbody.innerHTML = sorted.map((t, i) => {
         const rank = i + 1;
         const isPao = t.id === 'pao';
@@ -2135,6 +2276,90 @@
           </tr>
         `;
       }).join('');
+
+      renderClubStats();
+    }
+
+    function renderClubStats() {
+      const sumEl = document.getElementById('clubstats-summary');
+      const scEl = document.getElementById('clubstats-scorers');
+      const mvpEl = document.getElementById('clubstats-mvps');
+      const unavEl = document.getElementById('clubstats-unavailable');
+      if (!sumEl || !scEl || !mvpEl || !unavEl) return;
+
+      const pao = state.teams.find(t => t.id === 'pao');
+      const xiPlayers = state.xi.map(id => state.squad.find(p => p.id === id)).filter(Boolean);
+      const avgStam = xiPlayers.length
+        ? Math.round(xiPlayers.reduce((a, p) => a + p.stamina, 0) / xiPlayers.length)
+        : 100;
+
+      sumEl.innerHTML = `
+        <div class="p-2 rounded-xl bg-pao-deep border border-emerald-900">
+          <div class="text-[9px] font-bold text-emerald-300/70">ΓΚΟΛ ΥΠΕΡ</div>
+          <div class="font-display text-xl font-extrabold text-emerald-400 tabular-nums">${pao.gf}</div>
+        </div>
+        <div class="p-2 rounded-xl bg-pao-deep border border-emerald-900">
+          <div class="text-[9px] font-bold text-emerald-300/70">ΓΚΟΛ ΚΑΤΑ</div>
+          <div class="font-display text-xl font-extrabold text-red-300 tabular-nums">${pao.ga}</div>
+        </div>
+        <div class="p-2 rounded-xl bg-pao-deep border border-emerald-900">
+          <div class="text-[9px] font-bold text-emerald-300/70">ΑΝΤΟΧΗ XI</div>
+          <div class="font-display text-xl font-extrabold ${avgStam >= 75 ? 'text-pao-gold' : 'text-amber-400'} tabular-nums">${avgStam}%</div>
+        </div>
+      `;
+
+      const topScorers = [...state.squad].filter(p => p.goals > 0).sort((a, b) => b.goals - a.goals || b.ovr - a.ovr).slice(0, 5);
+      scEl.innerHTML = topScorers.length
+        ? topScorers.map((p, i) => `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-pao-deep/80 border border-emerald-900/80">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-4 text-[10px] font-black text-pao-gold">${i + 1}.</span>
+                <span class="px-1.5 py-0.5 rounded bg-pao-card text-[9px] font-black text-emerald-300">${p.pos}</span>
+                <span class="font-bold text-white truncate">${p.name}</span>
+              </div>
+              <span class="font-display text-base font-extrabold text-pao-gold tabular-nums ml-2">${p.goals} ⚽</span>
+            </div>
+          `).join('')
+        : '<div class="p-2.5 rounded-xl bg-pao-deep/60 border border-emerald-900/60 text-emerald-300/70 text-center">Δεν έχουν σημειωθεί γκολ ακόμα.</div>';
+
+      const topMvps = [...state.squad].filter(p => p.motm > 0).sort((a, b) => b.motm - a.motm || b.ovr - a.ovr).slice(0, 5);
+      mvpEl.innerHTML = topMvps.length
+        ? topMvps.map((p, i) => `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-pao-deep/80 border border-emerald-900/80">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-4 text-[10px] font-black text-emerald-400">${i + 1}.</span>
+                <span class="px-1.5 py-0.5 rounded bg-pao-card text-[9px] font-black text-pao-gold">${p.pos}</span>
+                <span class="font-bold text-white truncate">${p.name}</span>
+              </div>
+              <span class="font-display text-base font-extrabold text-emerald-300 tabular-nums ml-2">${p.motm}x ⭐</span>
+            </div>
+          `).join('')
+        : '<div class="p-2.5 rounded-xl bg-pao-deep/60 border border-emerald-900/60 text-emerald-300/70 text-center">Κανένα βραβείο MVP ακόμα.</div>';
+
+      const unavail = state.squad.filter(p => p.suspended > 0 || p.injured > 0);
+      unavEl.innerHTML = unavail.length
+        ? unavail.map(p => `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-red-950/40 border border-red-800/60">
+              <span class="font-bold text-white truncate">${p.name} <span class="text-[10px] text-emerald-300">(${p.pos})</span></span>
+              <span class="text-[10px] font-black ${p.suspended > 0 ? 'text-red-300' : 'text-amber-300'} shrink-0 ml-2">
+                ${p.suspended > 0 ? `🟥 Τιμωρ. (${p.suspended} αγ.)` : `🚑 Τραυμ. (${p.injured} αγ.)`}
+              </span>
+            </div>
+          `).join('')
+        : '<div class="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-800/60 text-emerald-300 text-center font-semibold">✅ Όλοι οι παίκτες είναι διαθέσιμοι!</div>';
+    }
+
+    function switchRightTab(tab) {
+      activeRightTab = tab;
+      const isTable = tab === 'table';
+      document.getElementById('view-table').classList.toggle('hidden', !isTable);
+      document.getElementById('view-clubstats').classList.toggle('hidden', isTable);
+      document.getElementById('rtab-table').className = isTable
+        ? 'flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-pao-green text-white transition cursor-pointer'
+        : 'flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-emerald-300 hover:text-white transition cursor-pointer';
+      document.getElementById('rtab-stats').className = !isTable
+        ? 'flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-pao-green text-white transition cursor-pointer'
+        : 'flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-emerald-300 hover:text-white transition cursor-pointer';
     }
 
     function renderPitchAndBench() {
@@ -2256,28 +2481,77 @@
       const sq = OPPONENT_SQUADS[oppId];
       if (!opp || !sq) return;
 
+      const oppColors = TEAM_BADGE_COLORS[opp.id] || { bg: '#991B1B', border: '#FCA5A5', text: '#FFFFFF' };
+      const starPlayer = [...sq.xi].sort((a, b) => b.ovr - a.ovr)[0];
+
       document.getElementById('scout-header').innerHTML = `
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
           ${renderTeamLogo(opp.id, 'w-10 h-10')}
-          <div>
-            <div class="text-sm font-black text-white">${opp.name}</div>
-            <div class="text-[11px] text-emerald-300/80">Γήπεδο: ${opp.stadium} • OVR ${opp.ovr}</div>
+          <div class="min-w-0">
+            <div class="text-sm font-black text-white truncate">${opp.name}</div>
+            <div class="text-[11px] text-emerald-300/80 truncate">Γήπεδο: ${opp.stadium} • OVR ${opp.ovr}</div>
           </div>
         </div>
-        <span class="px-2.5 py-1 rounded-lg bg-pao-card border border-pao-gold/40 text-pao-gold text-xs font-black">
-          Σύστημα ${sq.formation}
+        <span class="px-2.5 py-1 rounded-lg bg-pao-card border border-pao-gold/40 text-pao-gold text-xs font-black shrink-0">
+          ${sq.formation}
         </span>
       `;
 
-      document.getElementById('scout-xi').innerHTML = sq.xi.map(p => `
-        <div class="flex items-center justify-between p-2 rounded-xl bg-pao-deep/80 border border-emerald-900/70 text-xs">
-          <div class="flex items-center gap-1.5 truncate">
-            <span class="px-1.5 py-0.5 rounded bg-pao-card text-[10px] font-black text-emerald-300">${p.pos}</span>
-            <span class="font-bold text-white truncate">${p.name}</span>
-          </div>
-          <span class="font-black text-pao-gold ml-2">${p.ovr}</span>
-        </div>
-      `).join('');
+      const starLabel = document.getElementById('scout-star-label');
+      if (starLabel && starPlayer) {
+        starLabel.textContent = `🔥 Αστέρι: ${starPlayer.name} (${starPlayer.ovr})`;
+      }
+
+      // Map opponent XI cleanly onto their formation rows on the dark Scout Radar pitch
+      const formDef = FORMATIONS[sq.formation] || FORMATIONS['4-2-3-1'];
+      const remaining = [...sq.xi];
+      const assignedBySlot = formDef.slots.map(slotPos => {
+        let bestIdx = remaining.findIndex(p => p.pos === slotPos);
+        if (bestIdx === -1) {
+          const groups = { DEF: ['CB','LB','RB'], MID: ['CDM','CM','CAM'], ATT: ['LW','RW','ST'] };
+          const grp = Object.values(groups).find(g => g.includes(slotPos));
+          if (grp) bestIdx = remaining.findIndex(p => grp.includes(p.pos));
+        }
+        if (bestIdx === -1) bestIdx = 0;
+        return remaining.splice(bestIdx, 1)[0];
+      });
+
+      let idx = 0;
+      const revRows = [...formDef.rows].reverse();
+      const slotIndicesByRow = revRows.map(row => row.map(() => idx++));
+      slotIndicesByRow.reverse();
+
+      const scoutRowsEl = document.getElementById('scout-pitch-rows');
+      if (scoutRowsEl) {
+        scoutRowsEl.innerHTML = formDef.rows.map((row, rIdx) => {
+          const dense = row.length >= 5;
+          return `<div class="flex items-center justify-around gap-1">
+            ${row.map((posLabel, cIdx) => {
+              const slotIndex = slotIndicesByRow[rIdx][cIdx];
+              const p = assignedBySlot[slotIndex];
+              if (!p) return '';
+              const isDanger = starPlayer && p.name === starPlayer.name;
+              const shortName = p.name.split(' ').slice(-1)[0];
+              return `
+                <div class="flex flex-col items-center ${dense ? 'w-[58px] sm:w-[70px]' : 'w-[68px] sm:w-[78px]'} p-1">
+                  <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border-2 flex flex-col items-center justify-center shadow-lg ${
+                    isDanger
+                      ? 'border-pao-gold shadow-[0_0_16px_rgba(245,184,0,0.65)]'
+                      : 'border-white/75'
+                  }" style="background: linear-gradient(180deg, ${oppColors.bg}ee 0%, #111827 100%);">
+                    <span class="font-display text-base leading-none font-extrabold text-white tabular-nums drop-shadow">${p.ovr}</span>
+                    <span class="text-[8px] font-black leading-none text-white/90 mt-0.5">${posLabel}</span>
+                    ${isDanger ? '<span class="absolute -top-1.5 -right-1.5 text-[11px] drop-shadow">🔥</span>' : ''}
+                  </div>
+                  <div class="mt-1 px-1.5 py-0.5 rounded-md bg-black/85 border ${isDanger ? 'border-pao-gold/80 text-pao-gold' : 'border-red-900/80 text-white'} text-[10px] font-extrabold truncate max-w-full shadow">
+                    ${shortName}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>`;
+        }).join('');
+      }
 
       document.getElementById('scout-bench').innerHTML = (sq.bench || []).map(p => `
         <div class="flex items-center justify-between p-2 rounded-xl bg-pao-deep/60 border border-amber-900/40 text-xs">
@@ -2285,7 +2559,7 @@
             <span class="px-1.5 py-0.5 rounded bg-pao-card text-[10px] font-black text-amber-300">${p.pos}</span>
             <span class="font-semibold text-emerald-100 truncate">${p.name}</span>
           </div>
-          <span class="font-bold text-amber-300 ml-2">${p.ovr}</span>
+          <span class="font-bold text-amber-300 ml-2 tabular-nums">${p.ovr}</span>
         </div>
       `).join('');
     }
