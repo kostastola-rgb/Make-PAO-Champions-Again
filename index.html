@@ -219,6 +219,12 @@
     <section id="panel-match" class="lg:col-span-4 space-y-4">
       <!-- Next Fixture Card -->
       <div class="bg-pao-card border border-emerald-800/70 rounded-2xl p-4 shadow-xl">
+        <!-- Board Ultimatum Warning Banner -->
+        <div id="ultimatum-banner" class="hidden mb-3 p-2.5 rounded-xl bg-red-950/90 border border-red-500 text-red-100 text-xs font-extrabold flex items-center gap-2 animate-pulse">
+          <span class="text-base leading-none">🚨</span>
+          <span>ΤΕΛΕΣΙΓΡΑΦΟ ΔΙΟΙΚΗΣΗΣ: Νίκη στον επόμενο αγώνα, αλλιώς απολύεσαι!</span>
+        </div>
+
         <div class="flex items-center justify-between mb-3">
           <span id="next-match-phase" class="text-[11px] font-black uppercase tracking-wider text-pao-gold">
             Επόμενος Αγώνας • Αγ. 1
@@ -624,11 +630,11 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- MANAGEMENT EVENT MODAL                                              -->
+  <!-- MANAGEMENT EVENT MODAL (SEASON-CONTEXT AWARE)                       -->
   <!-- =================================================================== -->
   <div id="event-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-pao-card border border-pao-gold/50 rounded-2xl p-5 shadow-2xl">
-      <div class="text-[11px] font-black uppercase tracking-wider text-pao-gold mb-1">🔥 Έκτακτο Γεγονός</div>
+    <div id="event-modal-card" class="w-full max-w-md bg-pao-card border border-pao-gold/50 rounded-2xl p-5 shadow-2xl">
+      <div id="event-kicker" class="text-[11px] font-black uppercase tracking-wider text-pao-gold mb-1">🔥 Έκτακτο Γεγονός</div>
       <h3 id="event-title" class="text-lg font-black text-white"></h3>
       <p id="event-desc" class="text-xs sm:text-sm text-emerald-100/90 mt-2 leading-relaxed"></p>
       <div id="event-choices" class="mt-4 space-y-2"></div>
@@ -1126,43 +1132,245 @@
       '4-4-2':   { rows: [['ST','ST'], ['LW','CM','CM','RW'], ['LB','CB','CB','RB'], ['GK']], slots: ['GK','LB','CB','CB','RB','LW','CM','CM','RW','ST','ST'] }
     };
 
-    const MANAGEMENT_EVENTS = [
+    // =========================================================================
+    // 7. CONTEXT-AWARE SEASON EVENTS (STREAKS, CRISIS, DERBIES, FATIGUE, PLAY-OFFS)
+    // =========================================================================
+    const CONTEXT_EVENTS = [
+      // --- BOARD ULTIMATUM (Mandatory when board <= 28%) ---
       {
-        title: 'Επίσκεψη της Θύρας 13 στο Κορωπί',
-        desc: 'Αντιπροσωπεία οργανωμένων βρέθηκε στην προπόνηση ζητώντας πάθος και νίκη στο επόμενο ματς.',
+        id: 'ultimatum_board',
+        category: 'ultimatum',
+        kicker: '🚨 ΤΕΛΕΣΙΓΡΑΦΟ ΔΙΟΙΚΗΣΗΣ',
+        danger: true,
+        title: 'Κρίσιμη Σύσκεψη: Τελευταία Ευκαιρία!',
+        desc: (ctx) => `Η εμπιστοσύνη της διοίκησης έπεσε στο ${Math.round(ctx.board)}% (θέση: ${ctx.pos}η). Ο πρόεδρος ήταν ξεκάθαρος: αν δεν νικήσεις τον επόμενο αγώνα με ${ctx.nextOppName}, απολύεσαι άμεσα!`,
         choices: [
-          { label: '🔥 Υπόσχεση για μάχη μέχρι τέλους (+8% Θύρα 13, +5% Ηθικό, -3% Αντοχή)', effect: s => { s.fans += 8; s.morale += 5; adjustSquadStamina(-3); } },
-          { label: '🧊 Ψύχραιμη στάση & προστασία παικτών (+6% Διοίκηση, -4% Θύρα 13)', effect: s => { s.board += 6; s.fans -= 4; } }
+          {
+            label: '🔥 «Θα τα δώσουμε όλα!» (+10% Ηθικό, +5% Θύρα 13, -4% Αντοχή)',
+            effect: s => { s.ultimatumActive = true; s.morale += 10; s.fans += 5; adjustSquadStamina(-4); s.news.unshift({ tag: 'ΤΕΛΕΣΙΓΡΑΦΟ 🚨', text: 'Η διοίκηση έδωσε τελεσίγραφο νίκης στον επόμενο αγώνα!' }); }
+          },
+          {
+            label: '🧊 Ψύχραιμη συσπείρωση & φρεσκάρισμα (+5% Αντοχή, +4% Ηθικό)',
+            effect: s => { s.ultimatumActive = true; adjustSquadStamina(5); s.morale += 4; s.news.unshift({ tag: 'ΤΕΛΕΣΙΓΡΑΦΟ 🚨', text: 'Η ομάδα κλείστηκε στο Κορωπί πριν τον «τελικό» παραμονής του κόουτς.' }); }
+          }
+        ]
+      },
+
+      // --- CRISIS / POOR FORM EVENTS ---
+      {
+        id: 'crisis_thira13',
+        category: 'crisis',
+        kicker: '⚠️ ΚΡΙΣΗ • ΘΥΡΑ 13',
+        danger: true,
+        title: 'Έντονη Διαμαρτυρία στο Κορωπί',
+        desc: (ctx) => `Μετά τα τελευταία αρνητικά αποτελέσματα (${ctx.winlessStreak} σερί χωρίς νίκη, ${ctx.pos}η θέση), οπαδοί βρέθηκαν έξω από το προπονητικό ζητώντας άμεση αντίδραση.`,
+        choices: [
+          {
+            label: '🗣️ Βγαίνεις μπροστά και αναλαμβάνεις την ευθύνη (+7% Θύρα 13, +4% Ηθικό, -4% Διοίκηση)',
+            effect: s => { s.fans += 7; s.morale += 4; s.board -= 4; }
+          },
+          {
+            label: '🔒 Κλειστές προπονήσεις & απόλυτη σιωπή (+5% Διοίκηση, -6% Θύρα 13, +3% Αντοχή)',
+            effect: s => { s.board += 5; s.fans -= 6; adjustSquadStamina(3); }
+          }
         ]
       },
       {
-        title: 'Έκτακτη σύσκεψη με τη Διοίκηση',
-        desc: 'Ο πρόεδρος ζητά ενημέρωση για το rotation και τη διαχείριση της κούρασης ενόψει της τελικής ευθείας.',
+        id: 'crisis_dressing_room',
+        category: 'crisis',
+        kicker: '⚠️ ΑΠΟΔΥΤΗΡΙΑ ΣΕ ΠΙΕΣΗ',
+        danger: true,
+        title: 'Τριγμοί στα Αποδυτήρια',
+        desc: () => 'Κάποιοι έμπειροι παίκτες εξέφρασαν ανησυχία για την εικόνα της ομάδας και ζητούν αλλαγή προσέγγισης πριν χαθεί το πρωτάθλημα.',
         choices: [
-          { label: '📋 Εγγύηση τίτλου με φουλ ρυθμό (+7% Διοίκηση, +4% Ηθικό)', effect: s => { s.board += 7; s.morale += 4; } },
-          { label: '💆 Ζητάς επιπλέον αποκατάσταση (+7% Αντοχή σε όλους, -3% Διοίκηση)', effect: s => { adjustSquadStamina(7); s.board -= 3; } }
+          {
+            label: '🤝 Ανοιχτή συζήτηση & ενότητα (+8% Ηθικό, +3% Αντοχή, -3% Διοίκηση)',
+            effect: s => { s.morale += 8; adjustSquadStamina(3); s.board -= 3; }
+          },
+          {
+            label: '⚡ Σιδηρά πειθαρχία — «Εγώ αποφασίζω!» (+6% Διοίκηση, -5% Ηθικό)',
+            effect: s => { s.board += 6; s.morale -= 5; }
+          }
         ]
       },
       {
-        title: 'Διήμερο ρεπό πριν την κρίσιμη εβδομάδα;',
-        desc: 'Οι παίκτες ζητούν μια μέρα ξεκούρασης για να γεμίσουν μπαταρίες.',
+        id: 'crisis_media',
+        category: 'crisis',
+        kicker: '📰 ΠΙΕΣΗ ΤΥΠΟΥ',
+        danger: true,
+        title: 'Δημοσιεύματα για Αλλαγή Προπονητή',
+        desc: (ctx) => `Με τον Παναθηναϊκό στην ${ctx.pos}η θέση, τα ΜΜΕ γράφουν ήδη ονόματα πιθανών αντικαταστατών. Πώς απαντάς;`,
         choices: [
-          { label: '🏝️ Δίνεις ρεπό (+9% Αντοχή, +6% Ηθικό, -4% Διοίκηση)', effect: s => { adjustSquadStamina(9); s.morale += 6; s.board -= 4; } },
-          { label: '🏋️ Κλειστή τακτική προπόνηση (+5% Διοίκηση, +4% Θύρα 13, -4% Αντοχή)', effect: s => { s.board += 5; s.fans += 4; adjustSquadStamina(-4); } }
+          {
+            label: '🎙️ «Κρίνετε με στο τέλος — θα το γυρίσουμε!» (+6% Θύρα 13, +5% Ηθικό)',
+            effect: s => { s.fans += 6; s.morale += 5; }
+          },
+          {
+            label: '📋 Κατ\' ιδίαν εγγυήσεις στον πρόεδρο (+7% Διοίκηση, -3% Θύρα 13)',
+            effect: s => { s.board += 7; s.fans -= 3; }
+          }
+        ]
+      },
+
+      // --- WINNING STREAK / TITLE CHARGE EVENTS ---
+      {
+        id: 'hot_euphoria',
+        category: 'hot',
+        kicker: '🔥 ΠΡΑΣΙΝΗ ΦΡΕΝΙΤΙΔΑ',
+        danger: false,
+        title: 'Sold Out στο ΟΑΚΑ & Ενθουσιασμός!',
+        desc: (ctx) => `Με ${ctx.winStreak} σερί νίκες και την ομάδα στην κορυφή, ο κόσμος ζει και αναπνέει για το 21ο! Προσοχή στον εφησυχασμό.`,
+        choices: [
+          {
+            label: '🎉 Ανοιχτή προπόνηση για τον κόσμο (+9% Θύρα 13, +6% Ηθικό, -3% Αντοχή)',
+            effect: s => { s.fans += 9; s.morale += 6; adjustSquadStamina(-3); }
+          },
+          {
+            label: '🎯 Προσγείωση & συγκέντρωση (+6% Διοίκηση, +4% Αντοχή)',
+            effect: s => { s.board += 6; adjustSquadStamina(4); }
+          }
         ]
       },
       {
-        title: 'Καυτή Συνέντευξη Τύπου',
-        desc: 'Δημοσιογράφοι σε ρωτούν αν ο Παναθηναϊκός είναι το απόλυτο φαβορί για το πρωτάθλημα.',
+        id: 'hot_bonus',
+        category: 'hot',
+        kicker: '🏆 ΕΠΙΒΡΑΒΕΥΣΗ ΔΙΟΙΚΗΣΗΣ',
+        danger: false,
+        title: 'Πριμ από τον Πρόεδρο για το Σερί',
+        desc: () => 'Η διοίκηση ενθουσιάστηκε με την πορεία πρωταθλητισμού και προσφέρει έξτρα πριμ νίκης ή εξειδικευμένη αποκατάσταση.',
         choices: [
-          { label: '🏆 «Είμαστε ο Παναθηναϊκός, πάμε για το 21ο!» (+7% Θύρα 13, +4% Ηθικό)', effect: s => { s.fans += 7; s.morale += 4; } },
-          { label: '🎯 «Βλέπουμε κάθε ματς ξεχωριστά» (+6% Διοίκηση, +3% Ηθικό)', effect: s => { s.board += 6; s.morale += 3; } }
+          {
+            label: '💰 Μοιράζεις πριμ στα αποδυτήρια (+9% Ηθικό, +4% Διοίκηση)',
+            effect: s => { s.morale += 9; s.board += 4; }
+          },
+          {
+            label: '💆 Επένδυση σε αποκατάσταση & εργομετρικά (+8% Αντοχή σε όλους, +4% Διοίκηση)',
+            effect: s => { adjustSquadStamina(8); s.board += 4; }
+          }
+        ]
+      },
+
+      // --- UPCOMING DERBY EVENTS ---
+      {
+        id: 'pre_derby_thira13',
+        category: 'derby',
+        kicker: '🔥 ΠΑΡΑΜΟΝΕΣ ΝΤΕΡΜΠΙ',
+        danger: false,
+        title: 'Επίσκεψη της Θύρας 13 πριν το Ντέρμπι!',
+        desc: (ctx) => `Ενόψει της μεγάλης μάχης με ${ctx.nextOppName}, αντιπροσωπεία της Θύρας 13 βρέθηκε στο Κορωπί ζητώντας πάθος και νίκη.`,
+        choices: [
+          {
+            label: '🔥 Υπόσχεση μάχης μέχρι το 90\' (+8% Θύρα 13, +7% Ηθικό, -3% Αντοχή)',
+            effect: s => { s.fans += 8; s.morale += 7; adjustSquadStamina(-3); }
+          },
+          {
+            label: '🧠 Ψύχραιμη τακτική προσήλωση (+6% Διοίκηση, +3% Αντοχή, -3% Θύρα 13)',
+            effect: s => { s.board += 6; adjustSquadStamina(3); s.fans -= 3; }
+          }
+        ]
+      },
+      {
+        id: 'pre_derby_press',
+        category: 'derby',
+        kicker: '🎙️ MIND GAMES ΝΤΕΡΜΠΙ',
+        danger: false,
+        title: 'Καυτή Συνέντευξη πριν το Ντέρμπι',
+        desc: (ctx) => `Ο προπονητής του αντιπάλου (${ctx.nextOppName}) δήλωσε πως είναι φαβορί. Πώς αντιδράς;`,
+        choices: [
+          {
+            label: '☘️ «Θα μιλήσουμε στο γήπεδο — είμαστε ο Παναθηναϊκός!» (+7% Θύρα 13, +5% Ηθικό)',
+            effect: s => { s.fans += 7; s.morale += 5; }
+          },
+          {
+            label: '🧊 Χαμηλοί τόνοι & απόλυτη συγκέντρωση (+6% Διοίκηση, +3% Ηθικό)',
+            effect: s => { s.board += 6; s.morale += 3; }
+          }
+        ]
+      },
+
+      // --- POST-DERBY WIN EVENT ---
+      {
+        id: 'post_derby_win',
+        category: 'post_derby_win',
+        kicker: '☘️ ΜΕΤΑ ΤΟΝ ΘΡΙΑΜΒΟ',
+        danger: false,
+        title: 'Αποθέωση μετά τη Νίκη στο Ντέρμπι!',
+        desc: (ctx) => `Η μεγάλη νίκη επί του ${ctx.lastOppName} έφερε ενθουσιασμό παντού. Πώς διαχειρίζεσαι την επόμενη μέρα;`,
+        choices: [
+          {
+            label: '🏝️ Δίνεις έξτρα ρεπό επιβράβευσης (+9% Αντοχή, +6% Ηθικό)',
+            effect: s => { adjustSquadStamina(9); s.morale += 6; }
+          },
+          {
+            label: '🏋️ Σκληρή δουλειά από την επομένη (+6% Διοίκηση, +4% Θύρα 13, -3% Αντοχή)',
+            effect: s => { s.board += 6; s.fans += 4; adjustSquadStamina(-3); }
+          }
+        ]
+      },
+
+      // --- FATIGUED SQUAD EVENT ---
+      {
+        id: 'fatigue_repo',
+        category: 'fatigue',
+        kicker: '🏥 ΕΡΓΟΜΕΤΡΙΚΑ ΚΟΡΩΠΙΟΥ',
+        danger: false,
+        title: 'Καμπανάκι Κόπωσης από το Ιατρικό Τιμ',
+        desc: (ctx) => `Ο μέσος όρος αντοχής της 11άδας έπεσε στο ${ctx.avgStamina}%. Το ιατρικό επιτελείο προτείνει ρεπό πριν υπάρξουν τραυματισμοί.`,
+        choices: [
+          {
+            label: '💆 Διήμερη αποφόρτιση (+10% Αντοχή σε όλους, +4% Ηθικό, -3% Διοίκηση)',
+            effect: s => { adjustSquadStamina(10); s.morale += 4; s.board -= 3; }
+          },
+          {
+            label: '🏋️ Συνεχίζουμε κανονικά το πρόγραμμα (+5% Διοίκηση, -3% Αντοχή)',
+            effect: s => { s.board += 5; adjustSquadStamina(-3); }
+          }
+        ]
+      },
+
+      // --- PLAY-OFFS TITLE RACE EVENT ---
+      {
+        id: 'playoffs_speech',
+        category: 'playoffs',
+        kicker: '🏆 ΤΕΛΙΚΗ ΕΥΘΕΙΑ PLAY-OFFS',
+        danger: false,
+        title: 'Ομιλία Τίτλου στα Αποδυτήρια',
+        desc: (ctx) => `Είμαστε στην ${ctx.round}η αγωνιστική των Play-offs (${ctx.pos}η θέση). Κάθε βαθμός κρίνει το πρωτάθλημα!`,
+        choices: [
+          {
+            label: '🏆 «Γράφουμε ιστορία για το 21ο!» (+8% Ηθικό, +6% Θύρα 13)',
+            effect: s => { s.morale += 8; s.fans += 6; }
+          },
+          {
+            label: '🛡️ Απόλυτη τακτική πειθαρχία & φρεσκάδα (+5% Διοίκηση, +6% Αντοχή)',
+            effect: s => { s.board += 5; adjustSquadStamina(6); }
+          }
+        ]
+      },
+
+      // --- GENERAL MID-SEASON FALLBACK ---
+      {
+        id: 'general_board_meeting',
+        category: 'general',
+        kicker: '📋 ΕΝΗΜΕΡΩΣΗ ΔΙΟΙΚΗΣΗΣ',
+        danger: false,
+        title: 'Σύσκεψη Προγραμματισμού με τη Διοίκηση',
+        desc: () => 'Ο πρόεδρος ζητά ενημέρωση για το rotation και τη φυσική κατάσταση της ομάδας.',
+        choices: [
+          {
+            label: '📋 Εγγύηση πρωταθλητισμού (+6% Διοίκηση, +3% Ηθικό)',
+            effect: s => { s.board += 6; s.morale += 3; }
+          },
+          {
+            label: '💆 Ζητάς επιπλέον αποκατάσταση (+7% Αντοχή σε όλους, -2% Διοίκηση)',
+            effect: s => { adjustSquadStamina(7); s.board -= 2; }
+          }
         ]
       }
     ];
 
     // =========================================================================
-    // 7. GAME STATE & SAFE AUTO-SAVE
+    // 8. GAME STATE & SAFE AUTO-SAVE
     // =========================================================================
     let state = null;
     let selectedPitchSlot = null;
@@ -1173,6 +1381,7 @@
     let transferTab = 'buy';
     let transferPosFilter = 'ALL';
     let preferredMatchSpeed = 1;
+    let activeEventObj = null;
 
     function safeStorageGet(key) {
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -1236,6 +1445,12 @@
       if (typeof state.januaryOpen === 'undefined') state.januaryOpen = false;
       if (typeof state.januarySoldCount === 'undefined') state.januarySoldCount = 0;
       if (typeof state.januaryBoughtCount === 'undefined') state.januaryBoughtCount = 0;
+      if (typeof state.winStreak === 'undefined') state.winStreak = 0;
+      if (typeof state.lossStreak === 'undefined') state.lossStreak = 0;
+      if (typeof state.winlessStreak === 'undefined') state.winlessStreak = 0;
+      if (typeof state.ultimatumActive === 'undefined') state.ultimatumActive = false;
+      if (typeof state.sackedReason === 'undefined') state.sackedReason = '';
+      if (!Array.isArray(state.recentEventIds)) state.recentEventIds = [];
       document.getElementById('welcome-modal').classList.add('hidden');
       renderAll();
       if (state.januaryOpen && !state.januaryDone) {
@@ -1283,9 +1498,18 @@
         formation: '4-2-3-1',
         mentality: 'bal',
         xi: [],
-        board: 82,
-        fans: 86,
-        morale: 84,
+        board: 78,
+        fans: 84,
+        morale: 82,
+        winStreak: 0,
+        lossStreak: 0,
+        winlessStreak: 0,
+        lastResult: null,
+        lastOppDerby: false,
+        lastOppName: '',
+        ultimatumActive: false,
+        sackedReason: '',
+        recentEventIds: [],
         recoveryUsedThisRound: false,
         januaryDone: false,
         januaryOpen: false,
@@ -1306,7 +1530,7 @@
     }
 
     // =========================================================================
-    // 8. JANUARY TRANSFER WINDOW ENGINE (BUDGET BONUS, BUY, SELL, AI RIVAL BOOST)
+    // 9. JANUARY TRANSFER WINDOW ENGINE (BUDGET BONUS, BUY, SELL, AI RIVAL BOOST)
     // =========================================================================
     function getPlayerSalePrice(ovr) {
       if (ovr >= 81) return 4.0;
@@ -1537,7 +1761,6 @@
       state.januaryDone = true;
       state.januaryOpen = false;
 
-      // Step 3C: Rival AI Reinforcements (+1 OVR to Olympiacos, AEK, PAOK)
       ['oly', 'aek', 'paok'].forEach(rid => {
         const team = state.teams.find(t => t.id === rid);
         if (team) team.ovr += 1;
@@ -1561,7 +1784,7 @@
     }
 
     // =========================================================================
-    // 9. POSITION FIT, BEST XI & TACTICAL MATCHUP ENGINE
+    // 10. POSITION FIT, BEST XI & TACTICAL MATCHUP ENGINE
     // =========================================================================
     function getPositionFit(player, slotPos) {
       if (!player) return 'none';
@@ -1664,7 +1887,7 @@
     }
 
     // =========================================================================
-    // 10. RENDERING FUNCTIONS (DASHBOARD, PITCH, BENCH, TABLE, SCOUT)
+    // 11. RENDERING FUNCTIONS (DASHBOARD, PITCH, BENCH, TABLE, SCOUT)
     // =========================================================================
     function renderAll() {
       if (!state) return;
@@ -1692,7 +1915,7 @@
         document.getElementById(`stat-${id}-val`).textContent = `${clamped}%`;
         const bar = document.getElementById(`stat-${id}-bar`);
         bar.style.width = `${clamped}%`;
-        bar.className = 'h-full transition-all duration-300 ' + (clamped < 30 ? 'bg-red-500' : clamped < 55 ? 'bg-amber-400' : id === 'fans' ? 'bg-pao-gold' : id === 'morale' ? 'bg-sky-400' : 'bg-emerald-400');
+        bar.className = 'h-full transition-all duration-300 ' + (clamped <= 30 ? 'bg-red-500' : clamped < 55 ? 'bg-amber-400' : id === 'fans' ? 'bg-pao-gold' : id === 'morale' ? 'bg-sky-400' : 'bg-emerald-400');
       };
       setBar('board', state.board);
       setBar('fans', state.fans);
@@ -1707,6 +1930,12 @@
       const isHome = fx.home === 'pao';
       const opp = isHome ? away : home;
       const oppSquad = OPPONENT_SQUADS[opp.id];
+
+      const ultBanner = document.getElementById('ultimatum-banner');
+      if (ultBanner) {
+        if (state.ultimatumActive) ultBanner.classList.remove('hidden');
+        else ultBanner.classList.add('hidden');
+      }
 
       document.getElementById('next-match-phase').textContent = state.phase === 'PLAYOFFS'
         ? `🏆 Play-offs • Αγωνιστική ${state.round}/6`
@@ -1941,7 +2170,7 @@
     }
 
     // =========================================================================
-    // 11. PRE-MATCH TACTICS, SWAPS & MOBILE NAVIGATION
+    // 12. PRE-MATCH TACTICS, SWAPS & MOBILE NAVIGATION
     // =========================================================================
     function switchMobileTab(tab) {
       activeMobileTab = tab;
@@ -2073,7 +2302,7 @@
     }
 
     // =========================================================================
-    // 12. V2 PRO LIVE MATCH ENGINE (PAUSE, 5 SUBS, RATINGS, AI COACH, CARDS)
+    // 13. V2 PRO LIVE MATCH ENGINE (PAUSE, 5 SUBS, RATINGS, AI COACH, CARDS)
     // =========================================================================
     function startLiveMatch() {
       const fx = getNextPaoFixture();
@@ -2156,7 +2385,9 @@
       document.getElementById('match-modal').classList.remove('hidden');
 
       addCommentary(0, `🏟️ Σέντρα στο «${homeTeam.stadium}»! ${homeTeam.name} – ${awayTeam.name}.`, 'info');
-      if (!isHome && oppTeam.derby) {
+      if (state.ultimatumActive) {
+        addCommentary(0, `🚨 Τελεσίγραφο Διοίκησης: Η παραμονή σου στον πάγκο κρίνεται σε αυτό το 90λεπτο!`, 'danger');
+      } else if (!isHome && oppTeam.derby) {
         addCommentary(1, `🔥 Καυτή ατμόσφαιρα στο ${homeTeam.stadium}! Οι γηπεδούχοι μπαίνουν δυνατά.`, 'warn');
       }
 
@@ -2542,8 +2773,19 @@
     }
 
     // =========================================================================
-    // 13. POST-MATCH PROCESSING, JANUARY WINDOW TRIGGER, PLAY-OFFS & FINALE
+    // 14. POST-MATCH PROCESSING, REAL FIRING SYSTEM & CONTEXT EVENTS
     // =========================================================================
+    function triggerSacking(reasonText) {
+      state.board = 0;
+      state.ultimatumActive = false;
+      state.sackedReason = reasonText;
+      state.seasonOver = true;
+      state.news.unshift({ tag: 'ΑΠΟΛΥΣΗ 🚪', text: reasonText });
+      clearSavedCareer();
+      renderAll();
+      showFinaleModal('SACKED');
+    }
+
     function finishMatchAndClose() {
       if (!liveMatch) return;
       document.getElementById('match-modal').classList.add('hidden');
@@ -2551,6 +2793,8 @@
       const { fx, isHome, paoGoals, oppGoals } = liveMatch;
       const homeG = isHome ? paoGoals : oppGoals;
       const awayG = isHome ? oppGoals : paoGoals;
+      const opp = liveMatch.oppTeam;
+      const wasUltimatum = state.ultimatumActive;
 
       applyMatchResult(fx.home, fx.away, homeG, awayG);
 
@@ -2585,32 +2829,88 @@
         }
       });
 
-      const opp = liveMatch.oppTeam;
+      const sortedAfter = getSortedTable();
+      const posAfter = sortedAfter.findIndex(t => t.id === 'pao') + 1;
+      const totalMatchesPlayed = state.teams.find(t => t.id === 'pao').p;
+
+      state.lastOppDerby = !!opp.derby;
+      state.lastOppName = opp.name;
+
+      // Update streaks, board confidence, fans & morale dynamically
       if (paoGoals > oppGoals) {
-        state.board = Math.min(100, state.board + (opp.derby ? 7 : 3));
+        state.lastResult = 'W';
+        state.winStreak = (state.winStreak || 0) + 1;
+        state.lossStreak = 0;
+        state.winlessStreak = 0;
+
+        let boardGain = opp.derby ? 8 : 4;
+        if (paoGoals - oppGoals >= 3) boardGain += 2;
+        if (wasUltimatum) {
+          state.ultimatumActive = false;
+          boardGain += 10;
+          state.news.unshift({ tag: 'ΣΩΘΗΚΕΣ ✅', text: `Νίκη-ανάσα επί του ${opp.name} (${homeG}-${awayG})! Κέρδισες ξανά την εμπιστοσύνη της διοίκησης.` });
+        } else {
+          state.news.unshift({ tag: 'ΝΙΚΗ ☘️', text: `Παναθηναϊκός – ${opp.name}: Νίκη (${homeG}-${awayG})!` });
+        }
+        state.board = Math.min(100, state.board + boardGain);
         state.fans = Math.min(100, state.fans + (opp.derby ? 9 : 4));
         state.morale = Math.min(100, state.morale + 5);
-        state.news.unshift({ tag: 'ΝΙΚΗ ☘️', text: `Παναθηναϊκός – ${opp.name}: Νίκη (${homeG}-${awayG})!` });
       } else if (paoGoals === oppGoals) {
-        state.board = Math.max(0, state.board - (opp.derby ? 1 : 3));
-        state.fans = Math.max(0, state.fans - (opp.derby ? 1 : 4));
-        state.morale = Math.max(15, state.morale - 2);
-        state.news.unshift({ tag: 'ΙΣΟΠΑΛΙΑ', text: `Ισοπαλία ${homeG}-${awayG} απέναντι σε ${opp.name}.` });
+        state.lastResult = 'D';
+        state.winStreak = 0;
+        state.lossStreak = 0;
+        state.winlessStreak = (state.winlessStreak || 0) + 1;
+
+        let boardDrop = opp.derby ? 2 : (opp.ovr <= 73 ? (isHome ? 7 : 5) : 4);
+        if (state.winlessStreak >= 3) boardDrop += 4;
+        if (totalMatchesPlayed >= 6 && posAfter >= 5) boardDrop += 3;
+
+        state.board = Math.max(0, state.board - boardDrop);
+        state.fans = Math.max(0, state.fans - (opp.derby ? 2 : 5));
+        state.morale = Math.max(15, state.morale - 3);
+        state.news.unshift({ tag: 'ΙΣΟΠΑΛΙΑ', text: `Ισοπαλία ${homeG}-${awayG} απέναντι σε ${opp.name}.${state.winlessStreak >= 3 ? ` (${state.winlessStreak} σερί χωρίς νίκη!)` : ''}` });
+
+        if (wasUltimatum && !opp.derby) {
+          liveMatch = null;
+          triggerSacking(`Απέτυχες να νικήσεις τον ${opp.name} (${homeG}-${awayG}) υπό το τελεσίγραφο της διοίκησης.`);
+          return;
+        }
       } else {
-        state.board = Math.max(0, state.board - (opp.derby ? 11 : 8));
-        state.fans = Math.max(0, state.fans - (opp.derby ? 13 : 9));
-        state.morale = Math.max(10, state.morale - 9);
-        state.news.unshift({ tag: 'ΗΤΤΑ', text: `Ήττα (${homeG}-${awayG}) από ${opp.name}. Πίεση από κόσμο και διοίκηση.` });
+        state.lastResult = 'L';
+        state.winStreak = 0;
+        state.lossStreak = (state.lossStreak || 0) + 1;
+        state.winlessStreak = (state.winlessStreak || 0) + 1;
+
+        let boardDrop = opp.derby ? 16 : 12;
+        if (opp.ovr <= 73) boardDrop += 5; // Heavy penalty for losing to bottom-half sides
+        if (state.lossStreak >= 2) boardDrop += 6; // Consecutive losses hurt fast
+        if (totalMatchesPlayed >= 5 && posAfter >= 5) boardDrop += 4;
+        if (totalMatchesPlayed >= 8 && posAfter >= 7) boardDrop += 6;
+
+        state.board = Math.max(0, state.board - boardDrop);
+        state.fans = Math.max(0, state.fans - (opp.derby ? 15 : 11));
+        state.morale = Math.max(10, state.morale - 10);
+        state.news.unshift({ tag: 'ΗΤΤΑ', text: `Ήττα (${homeG}-${awayG}) από ${opp.name}.${state.lossStreak >= 2 ? ` (${state.lossStreak} σερί ήττες — καυτός ο πάγκος!)` : ''}` });
+
+        if (wasUltimatum) {
+          liveMatch = null;
+          triggerSacking(`Ήττα (${homeG}-${awayG}) από ${opp.name} ενώ βρισκόσουν υπό τελεσίγραφο. Η διοίκηση σε απέλυσε άμεσα!`);
+          return;
+        }
       }
 
       liveMatch = null;
       state.recoveryUsedThisRound = false;
 
+      // Sacking Check 1: Board confidence hit 0%
       if (state.board <= 0) {
-        state.seasonOver = true;
-        clearSavedCareer();
-        renderAll();
-        showFinaleModal('SACKED');
+        triggerSacking(`Η εμπιστοσύνη της διοίκησης έπεσε στο 0% (θέση: ${posAfter}η). Η συνεργασία λύθηκε πρόωρα.`);
+        return;
+      }
+
+      // Sacking Check 2: Catastrophic losing streak (4+ consecutive losses)
+      if (state.lossStreak >= 4) {
+        triggerSacking(`4 συνεχόμενες ήττες στο πρωτάθλημα! Η διοίκηση δεν άντεξε άλλο και σε απέλυσε.`);
         return;
       }
 
@@ -2621,10 +2921,9 @@
           openJanuaryTransferWindow();
           return;
         } else if (state.round >= 26) {
-          const sorted = getSortedTable();
-          const paoRank = sorted.findIndex(t => t.id === 'pao') + 1;
+          const paoRank = posAfter;
           if (paoRank <= 4) {
-            setupPlayoffs(sorted.slice(0, 4).map(t => t.id));
+            setupPlayoffs(sortedAfter.slice(0, 4).map(t => t.id));
             renderAll();
             saveCareer();
             showFinaleModal('TO_PLAYOFFS');
@@ -2643,8 +2942,7 @@
         if (state.round >= 6) {
           state.seasonOver = true;
           clearSavedCareer();
-          const sorted = getSortedTable();
-          const won = sorted[0].id === 'pao';
+          const won = sortedAfter[0].id === 'pao';
           renderAll();
           showFinaleModal(won ? 'CHAMPION' : 'FINISHED');
           return;
@@ -2655,9 +2953,132 @@
 
       saveCareer();
       renderAll();
-      if (Math.random() < 0.25) {
-        triggerManagementEvent();
+
+      // Context-Aware Event Triggering
+      maybeTriggerContextEvent();
+    }
+
+    function buildSeasonContext() {
+      const sorted = getSortedTable();
+      const pos = sorted.findIndex(t => t.id === 'pao') + 1;
+      const fx = getNextPaoFixture();
+      let nextOpp = null;
+      if (fx) {
+        const oppId = fx.home === 'pao' ? fx.away : fx.home;
+        nextOpp = state.teams.find(t => t.id === oppId);
       }
+      const xiPlayers = state.xi.map(id => state.squad.find(p => p.id === id)).filter(Boolean);
+      const avgStamina = xiPlayers.length
+        ? Math.round(xiPlayers.reduce((a, p) => a + p.stamina, 0) / xiPlayers.length)
+        : 90;
+
+      return {
+        pos,
+        round: state.round,
+        phase: state.phase,
+        board: state.board,
+        winStreak: state.winStreak || 0,
+        lossStreak: state.lossStreak || 0,
+        winlessStreak: state.winlessStreak || 0,
+        lastResult: state.lastResult,
+        lastOppDerby: !!state.lastOppDerby,
+        lastOppName: state.lastOppName || 'τον αντίπαλο',
+        nextOppDerby: !!(nextOpp && nextOpp.derby),
+        nextOppName: nextOpp ? nextOpp.name : 'τον επόμενο αντίπαλο',
+        avgStamina
+      };
+    }
+
+    function maybeTriggerContextEvent() {
+      const ctx = buildSeasonContext();
+
+      // 1. Mandatory Board Ultimatum when board <= 28% (if not already active)
+      if (state.board <= 28 && !state.ultimatumActive) {
+        const ultEv = CONTEXT_EVENTS.find(e => e.id === 'ultimatum_board');
+        if (ultEv) {
+          openContextEventModal(ultEv, ctx);
+          return;
+        }
+      }
+
+      // 2. Determine eligible categories based on actual season course
+      const recent = state.recentEventIds || [];
+      const pickFrom = (cat) => {
+        const pool = CONTEXT_EVENTS.filter(e => e.category === cat && !recent.includes(e.id));
+        if (!pool.length) return null;
+        return pool[Math.floor(Math.random() * pool.length)];
+      };
+
+      let chosen = null;
+
+      // High-priority situational events
+      if ((ctx.lossStreak >= 2 || ctx.winlessStreak >= 3 || (ctx.round >= 6 && ctx.pos >= 5 && ctx.lastResult !== 'W')) && Math.random() < 0.70) {
+        chosen = pickFrom('crisis');
+      } else if (ctx.lastResult === 'W' && ctx.lastOppDerby && Math.random() < 0.75) {
+        chosen = pickFrom('post_derby_win');
+      } else if (ctx.nextOppDerby && Math.random() < 0.55) {
+        chosen = pickFrom('derby');
+      } else if (ctx.phase === 'PLAYOFFS' && Math.random() < 0.45) {
+        chosen = pickFrom('playoffs');
+      } else if (ctx.avgStamina < 76 && Math.random() < 0.60) {
+        chosen = pickFrom('fatigue');
+      } else if ((ctx.winStreak >= 3 || (ctx.pos === 1 && ctx.round >= 6 && ctx.lastResult === 'W')) && Math.random() < 0.45) {
+        chosen = pickFrom('hot');
+      } else if (Math.random() < 0.14) {
+        chosen = pickFrom('general');
+      }
+
+      if (chosen) {
+        openContextEventModal(chosen, ctx);
+      }
+    }
+
+    function openContextEventModal(ev, ctx) {
+      activeEventObj = ev;
+      if (!Array.isArray(state.recentEventIds)) state.recentEventIds = [];
+      if (ev.id !== 'ultimatum_board') {
+        state.recentEventIds.push(ev.id);
+        if (state.recentEventIds.length > 4) state.recentEventIds.shift();
+      }
+
+      const card = document.getElementById('event-modal-card');
+      const kicker = document.getElementById('event-kicker');
+      card.className = ev.danger
+        ? 'w-full max-w-md bg-pao-card border-2 border-red-500/80 rounded-2xl p-5 shadow-2xl'
+        : 'w-full max-w-md bg-pao-card border border-pao-gold/50 rounded-2xl p-5 shadow-2xl';
+      kicker.className = ev.danger
+        ? 'text-[11px] font-black uppercase tracking-wider text-red-400 mb-1'
+        : 'text-[11px] font-black uppercase tracking-wider text-pao-gold mb-1';
+      kicker.textContent = ev.kicker;
+
+      document.getElementById('event-title').textContent = ev.title;
+      document.getElementById('event-desc').textContent = typeof ev.desc === 'function' ? ev.desc(ctx) : ev.desc;
+      document.getElementById('event-choices').innerHTML = ev.choices.map((c, idx) => `
+        <button type="button" onclick="resolveManagementEvent(${idx})"
+          class="w-full p-3 rounded-xl bg-pao-deep hover:bg-emerald-950 border border-emerald-700/80 hover:border-pao-gold text-left text-xs font-bold text-white transition cursor-pointer">
+          ${c.label}
+        </button>
+      `).join('');
+      document.getElementById('event-modal').classList.remove('hidden');
+    }
+
+    function resolveManagementEvent(choiceIdx) {
+      if (activeEventObj && activeEventObj.choices[choiceIdx]) {
+        activeEventObj.choices[choiceIdx].effect(state);
+        state.board = Math.max(0, Math.min(100, state.board));
+        state.fans = Math.max(0, Math.min(100, state.fans));
+        state.morale = Math.max(0, Math.min(100, state.morale));
+      }
+      activeEventObj = null;
+      document.getElementById('event-modal').classList.add('hidden');
+
+      if (state.board <= 0) {
+        triggerSacking('Η ένταση με τη διοίκηση έφτασε στο απροχώρητο (0%). Η συνεργασία λύθηκε άμεσα.');
+        return;
+      }
+
+      saveCareer();
+      renderAll();
     }
 
     function simulateAiMatch(homeId, awayId) {
@@ -2710,34 +3131,8 @@
       state.news.unshift({ tag: 'PLAY-OFFS 🏆', text: 'Ξεκινούν τα Play-offs Τίτλου! 6 τελικοί για το 21ο πρωτάθλημα!' });
     }
 
-    function triggerManagementEvent() {
-      const ev = MANAGEMENT_EVENTS[Math.floor(Math.random() * MANAGEMENT_EVENTS.length)];
-      document.getElementById('event-title').textContent = ev.title;
-      document.getElementById('event-desc').textContent = ev.desc;
-      document.getElementById('event-choices').innerHTML = ev.choices.map((c, idx) => `
-        <button type="button" onclick="resolveManagementEvent(${MANAGEMENT_EVENTS.indexOf(ev)}, ${idx})"
-          class="w-full p-3 rounded-xl bg-pao-deep hover:bg-emerald-950 border border-emerald-700/80 hover:border-pao-gold text-left text-xs font-bold text-white transition cursor-pointer">
-          ${c.label}
-        </button>
-      `).join('');
-      document.getElementById('event-modal').classList.remove('hidden');
-    }
-
-    function resolveManagementEvent(evIdx, choiceIdx) {
-      const ev = MANAGEMENT_EVENTS[evIdx];
-      if (ev && ev.choices[choiceIdx]) {
-        ev.choices[choiceIdx].effect(state);
-        state.board = Math.max(0, Math.min(100, state.board));
-        state.fans = Math.max(0, Math.min(100, state.fans));
-        state.morale = Math.max(0, Math.min(100, state.morale));
-      }
-      document.getElementById('event-modal').classList.add('hidden');
-      saveCareer();
-      renderAll();
-    }
-
     // =========================================================================
-    // 14. FINALE MODAL, SEASON AWARDS & SUPABASE LEADERBOARD
+    // 15. FINALE MODAL, SEASON AWARDS & SUPABASE LEADERBOARD
     // =========================================================================
     function showFinaleModal(mode) {
       const sorted = getSortedTable();
@@ -2787,8 +3182,10 @@
           descEl.textContent = `Ιστορικός θρίαμβος, κόουτς ${state.managerName}! Ο Παναθηναϊκός σήκωσε το 21ο πρωτάθλημα με ${pao.pts} βαθμούς!`;
         } else if (mode === 'SACKED') {
           iconEl.textContent = '🚪';
-          titleEl.textContent = 'Απόλυση από τη Διοίκηση';
-          descEl.textContent = `Η εμπιστοσύνη της διοίκησης έπεσε στο 0%. Μάζεψες ${pao.pts} βαθμούς μέχρι τη διακοπή της συνεργασίας.`;
+          titleEl.textContent = 'Απόλυση από τη Διοίκηση!';
+          descEl.textContent = state.sackedReason
+            ? `${state.sackedReason} Ολοκλήρωσες την πορεία σου με ${pao.pts} βαθμούς σε ${pao.p} αγώνες.`
+            : `Η εμπιστοσύνη της διοίκησης έπεσε στο 0%. Μάζεψες ${pao.pts} βαθμούς μέχρι τη διακοπή της συνεργασίας.`;
         } else {
           iconEl.textContent = '☘️';
           titleEl.textContent = `Τέλος Σεζόν (${pos}η Θέση)`;
@@ -2931,6 +3328,7 @@
       document.getElementById('finale-modal').classList.add('hidden');
       document.getElementById('match-modal').classList.add('hidden');
       document.getElementById('transfer-modal').classList.add('hidden');
+      document.getElementById('event-modal').classList.add('hidden');
       document.getElementById('welcome-name-input').value = '';
       checkAndShowResumeCard();
       document.getElementById('welcome-modal').classList.remove('hidden');
@@ -2947,7 +3345,7 @@
     }
 
     // =========================================================================
-    // 15. RELIABLE STARTUP (WORKS IN PREVIEW SANDBOXES & LIVE BROWSERS)
+    // 16. RELIABLE STARTUP (WORKS IN PREVIEW SANDBOXES & LIVE BROWSERS)
     // =========================================================================
     function bootApp() {
       preferredMatchSpeed = loadPreferredMatchSpeed();
