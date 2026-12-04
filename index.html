@@ -72,6 +72,14 @@
       box-shadow: 0 0 0 3px #F5B800, 0 0 20px rgba(245, 184, 0, 0.6);
       z-index: 40;
     }
+    .player-node.pitch-fit-primary {
+      box-shadow: 0 0 0 3px #34D399, 0 0 18px rgba(52, 211, 153, 0.65);
+      z-index: 32;
+    }
+    .player-node.pitch-fit-secondary {
+      box-shadow: 0 0 0 3px #38BDF8, 0 0 16px rgba(56, 189, 248, 0.55);
+      z-index: 31;
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -395,11 +403,12 @@
 
         <!-- ΠΑΓΚΟΣ & ΑΝΑΠΛΗΡΩΜΑΤΙΚΟΙ -->
         <div class="bg-pao-deep/70 border border-emerald-900/70 rounded-2xl p-3.5 shadow-lg">
-          <div class="flex items-center justify-between mb-2.5">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-200">Πάγκος &amp; Αναπληρωματικοί <span class="text-emerald-400/70 font-medium normal-case">(+22% Αντοχή αν δεν παίξουν)</span></h3>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+            <h3 id="bench-header-title" class="text-xs font-extrabold uppercase tracking-wider text-emerald-200">Πάγκος &amp; Αναπληρωματικοί <span class="text-emerald-400/70 font-medium normal-case">(+22% Αντοχή αν δεν παίξουν)</span></h3>
             <span id="bench-count" class="text-[11px] text-emerald-300/70 font-semibold">22 παίκτες</span>
           </div>
-          <div id="bench-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+          <div id="bench-filter-legend" class="hidden mb-2.5 px-2.5 py-1.5 rounded-xl bg-pao-darker/90 border border-emerald-700/60 flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+          <div id="bench-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
@@ -732,45 +741,45 @@
     // =========================================================================
     const INITIAL_SQUAD = [
       // Τερματοφύλακες (ΤΦ)
-      { id: 'p1',  name: 'Ινιάκι Πένια',          short: 'Πένια',          num: 1,  pos: 'ΤΦ', group: 'GK',  ovr: 82, stamina: 96 },
-      { id: 'p2',  name: 'Λούκας Τσάβες',         short: 'Τσάβες',         num: 12, pos: 'ΤΦ', group: 'GK',  ovr: 77, stamina: 98 },
-      { id: 'p3',  name: 'Κωνσταντίνος Κότσαρης', short: 'Κότσαρης',       num: 70, pos: 'ΤΦ', group: 'GK',  ovr: 74, stamina: 98 },
-      { id: 'p4',  name: 'Χρήστος Γείτονας',      short: 'Γείτονας',       num: 71, pos: 'ΤΦ', group: 'GK',  ovr: 68, stamina: 99 },
+      { id: 'p1',  name: 'Ινιάκι Πένια',          short: 'Πένια',          num: 1,  pos: 'ΤΦ', altPos: [],                  group: 'GK',  ovr: 82, stamina: 96 },
+      { id: 'p2',  name: 'Λούκας Τσάβες',         short: 'Τσάβες',         num: 12, pos: 'ΤΦ', altPos: [],                  group: 'GK',  ovr: 77, stamina: 98 },
+      { id: 'p3',  name: 'Κωνσταντίνος Κότσαρης', short: 'Κότσαρης',       num: 70, pos: 'ΤΦ', altPos: [],                  group: 'GK',  ovr: 74, stamina: 98 },
+      { id: 'p4',  name: 'Χρήστος Γείτονας',      short: 'Γείτονας',       num: 71, pos: 'ΤΦ', altPos: [],                  group: 'GK',  ovr: 68, stamina: 99 },
 
       // Αμυντικοί (ΔΑ, ΚΑ, ΑΑ)
-      { id: 'p5',  name: 'Νταβίντε Καλάμπρια',    short: 'Καλάμπρια',      num: 2,  pos: 'ΔΑ', group: 'DEF', ovr: 82, stamina: 92 },
-      { id: 'p6',  name: 'Στέφαν ντε Φράι',       short: 'ντε Φράι',       num: 6,  pos: 'ΚΑ', group: 'DEF', ovr: 83, stamina: 91 },
-      { id: 'p7',  name: 'Ρικ φαν Ντρόνγκελεν',   short: 'φαν Ντρόνγκελεν',num: 55, pos: 'ΚΑ', group: 'DEF', ovr: 80, stamina: 93 },
-      { id: 'p8',  name: 'Γιώργος Κυριακόπουλος', short: 'Κυριακόπουλος',  num: 77, pos: 'ΑΑ', group: 'DEF', ovr: 80, stamina: 93 },
-      { id: 'p9',  name: 'Σβέριρ Ίνγκασον',       short: 'Ίνγκασον',       num: 15, pos: 'ΚΑ', group: 'DEF', ovr: 79, stamina: 92 },
-      { id: 'p10', name: 'Βίκτορ Κρίστιανσεν',    short: 'Κρίστιανσεν',    num: 34, pos: 'ΑΑ', group: 'DEF', ovr: 79, stamina: 94 },
-      { id: 'p11', name: 'Ανάς Σαλάχ-Εντίν',      short: 'Σαλάχ-Εντίν',    num: 25, pos: 'ΑΑ', group: 'DEF', ovr: 78, stamina: 95 },
-      { id: 'p12', name: 'Τριαντάφυλλος Τσάπρας', short: 'Τσάπρας',        num: 19, pos: 'ΔΑ', group: 'DEF', ovr: 76, stamina: 95 },
-      { id: 'p13', name: 'Αχμέντ Τουμπά',         short: 'Τουμπά',         num: 5,  pos: 'ΚΑ', group: 'DEF', ovr: 76, stamina: 94 },
-      { id: 'p14', name: 'Γιώργος Κάτρης',        short: 'Κάτρης',         num: 3,  pos: 'ΚΑ', group: 'DEF', ovr: 75, stamina: 96 },
-      { id: 'p15', name: 'Έρικ Πάλμερ-Μπράουν',   short: 'Πάλμερ-Μπράουν', num: 14, pos: 'ΚΑ', group: 'DEF', ovr: 75, stamina: 92 },
+      { id: 'p5',  name: 'Νταβίντε Καλάμπρια',    short: 'Καλάμπρια',      num: 2,  pos: 'ΔΑ', altPos: ['ΑΑ', 'ΑΜ'],        group: 'DEF', ovr: 82, stamina: 92 },
+      { id: 'p6',  name: 'Στέφαν ντε Φράι',       short: 'ντε Φράι',       num: 6,  pos: 'ΚΑ', altPos: [],                  group: 'DEF', ovr: 83, stamina: 91 },
+      { id: 'p7',  name: 'Ρικ φαν Ντρόνγκελεν',   short: 'φαν Ντρόνγκελεν',num: 55, pos: 'ΚΑ', altPos: ['ΑΑ'],              group: 'DEF', ovr: 80, stamina: 93 },
+      { id: 'p8',  name: 'Γιώργος Κυριακόπουλος', short: 'Κυριακόπουλος',  num: 77, pos: 'ΑΑ', altPos: ['ΑΕ'],              group: 'DEF', ovr: 80, stamina: 93 },
+      { id: 'p9',  name: 'Σβέριρ Ίνγκασον',       short: 'Ίνγκασον',       num: 15, pos: 'ΚΑ', altPos: [],                  group: 'DEF', ovr: 79, stamina: 92 },
+      { id: 'p10', name: 'Βίκτορ Κρίστιανσεν',    short: 'Κρίστιανσεν',    num: 34, pos: 'ΑΑ', altPos: ['ΑΕ'],              group: 'DEF', ovr: 79, stamina: 94 },
+      { id: 'p11', name: 'Ανάς Σαλάχ-Εντίν',      short: 'Σαλάχ-Εντίν',    num: 25, pos: 'ΑΑ', altPos: ['ΑΕ', 'ΑΜ'],        group: 'DEF', ovr: 78, stamina: 95 },
+      { id: 'p12', name: 'Τριαντάφυλλος Τσάπρας', short: 'Τσάπρας',        num: 19, pos: 'ΔΑ', altPos: ['ΚΑ', 'ΔΕ'],        group: 'DEF', ovr: 76, stamina: 95 },
+      { id: 'p13', name: 'Αχμέντ Τουμπά',         short: 'Τουμπά',         num: 5,  pos: 'ΚΑ', altPos: ['ΑΑ'],              group: 'DEF', ovr: 76, stamina: 94 },
+      { id: 'p14', name: 'Γιώργος Κάτρης',        short: 'Κάτρης',         num: 3,  pos: 'ΚΑ', altPos: ['ΔΑ', 'ΑΜ'],        group: 'DEF', ovr: 75, stamina: 96 },
+      { id: 'p15', name: 'Έρικ Πάλμερ-Μπράουν',   short: 'Πάλμερ-Μπράουν', num: 14, pos: 'ΚΑ', altPos: ['ΑΜ'],              group: 'DEF', ovr: 75, stamina: 92 },
 
       // Μέσοι (ΑΜ, ΚΜ, ΕΜ)
-      { id: 'p16', name: 'Αζεντίν Ουναΐ',         short: 'Ουναΐ',          num: 21, pos: 'ΚΜ', group: 'MID', ovr: 82, stamina: 92 },
-      { id: 'p17', name: 'Ιμράν Λουζά',           short: 'Λουζά',          num: 26, pos: 'ΚΜ', group: 'MID', ovr: 81, stamina: 93 },
-      { id: 'p18', name: 'Ετιέν Καμαρά',          short: 'Ε. Καμαρά',      num: 22, pos: 'ΑΜ', group: 'MID', ovr: 80, stamina: 94 },
-      { id: 'p19', name: 'Κινγκς Κάνγκουα',       short: 'Κάνγκουα',       num: 42, pos: 'ΚΜ', group: 'MID', ovr: 80, stamina: 95 },
-      { id: 'p20', name: 'Βισέντε Ταμπόρντα',     short: 'Ταμπόρντα',      num: 20, pos: 'ΕΜ', group: 'MID', ovr: 80, stamina: 93 },
-      { id: 'p21', name: 'Αντριάνο Γιάγκουσιτς',  short: 'Γιάγκουσιτς',    num: 8,  pos: 'ΕΜ', group: 'MID', ovr: 80, stamina: 95 },
-      { id: 'p22', name: 'Πέδρο Τσιριβέγια',      short: 'Τσιριβέγια',     num: 4,  pos: 'ΑΜ', group: 'MID', ovr: 79, stamina: 92 },
-      { id: 'p23', name: 'Άνταμ Τσέριν',          short: 'Τσέριν',         num: 16, pos: 'ΚΜ', group: 'MID', ovr: 77, stamina: 94 },
-      { id: 'p24', name: 'Σωτήρης Κοντούρης',     short: 'Κοντούρης',      num: 18, pos: 'ΑΜ', group: 'MID', ovr: 75, stamina: 96 },
-      { id: 'p25', name: 'Παναγιώτης Μπινιάρης',  short: 'Μπινιάρης',      num: 44, pos: 'ΚΜ', group: 'MID', ovr: 71, stamina: 97 },
+      { id: 'p16', name: 'Αζεντίν Ουναΐ',         short: 'Ουναΐ',          num: 21, pos: 'ΚΜ', altPos: ['ΕΜ', 'ΑΕ'],        group: 'MID', ovr: 82, stamina: 92 },
+      { id: 'p17', name: 'Ιμράν Λουζά',           short: 'Λουζά',          num: 26, pos: 'ΚΜ', altPos: ['ΑΜ', 'ΕΜ'],        group: 'MID', ovr: 81, stamina: 93 },
+      { id: 'p18', name: 'Ετιέν Καμαρά',          short: 'Ε. Καμαρά',      num: 22, pos: 'ΑΜ', altPos: ['ΚΜ', 'ΚΑ'],        group: 'MID', ovr: 80, stamina: 94 },
+      { id: 'p19', name: 'Κινγκς Κάνγκουα',       short: 'Κάνγκουα',       num: 42, pos: 'ΚΜ', altPos: ['ΕΜ', 'ΑΜ', 'ΑΕ'],  group: 'MID', ovr: 80, stamina: 95 },
+      { id: 'p20', name: 'Βισέντε Ταμπόρντα',     short: 'Ταμπόρντα',      num: 20, pos: 'ΕΜ', altPos: ['ΑΕ', 'ΔΕ', 'ΕΠ'],  group: 'MID', ovr: 80, stamina: 93 },
+      { id: 'p21', name: 'Αντριάνο Γιάγκουσιτς',  short: 'Γιάγκουσιτς',    num: 8,  pos: 'ΕΜ', altPos: ['ΔΕ', 'ΚΜ'],        group: 'MID', ovr: 80, stamina: 95 },
+      { id: 'p22', name: 'Πέδρο Τσιριβέγια',      short: 'Τσιριβέγια',     num: 4,  pos: 'ΑΜ', altPos: ['ΚΜ'],              group: 'MID', ovr: 79, stamina: 92 },
+      { id: 'p23', name: 'Άνταμ Τσέριν',          short: 'Τσέριν',         num: 16, pos: 'ΚΜ', altPos: ['ΑΜ', 'ΕΜ'],        group: 'MID', ovr: 77, stamina: 94 },
+      { id: 'p24', name: 'Σωτήρης Κοντούρης',     short: 'Κοντούρης',      num: 18, pos: 'ΑΜ', altPos: ['ΚΜ'],              group: 'MID', ovr: 75, stamina: 96 },
+      { id: 'p25', name: 'Παναγιώτης Μπινιάρης',  short: 'Μπινιάρης',      num: 44, pos: 'ΚΜ', altPos: ['ΑΜ', 'ΕΜ'],        group: 'MID', ovr: 71, stamina: 97 },
 
       // Επιθετικοί (ΑΕ, ΔΕ, ΕΠ)
-      { id: 'p26', name: 'Σίριλ Ντέσερς',         short: 'Ντέσερς',        num: 9,  pos: 'ΕΠ', group: 'FWD', ovr: 82, stamina: 92 },
-      { id: 'p27', name: 'Λιβάι Γκαρσία',         short: 'Λ. Γκαρσία',     num: 99, pos: 'ΔΕ', group: 'FWD', ovr: 82, stamina: 91 },
-      { id: 'p28', name: 'Σαντίνο Αντίνο',        short: 'Αντίνο',         num: 10, pos: 'ΑΕ', group: 'FWD', ovr: 81, stamina: 94 },
-      { id: 'p29', name: 'Φακούντο Πελίστρι',     short: 'Πελίστρι',       num: 28, pos: 'ΔΕ', group: 'FWD', ovr: 81, stamina: 93 },
-      { id: 'p30', name: 'Ανδρέας Τεττέη',        short: 'Τεττέη',         num: 7,  pos: 'ΕΠ', group: 'FWD', ovr: 79, stamina: 95 },
-      { id: 'p31', name: 'Έλμιν Ραστόντερ',       short: 'Ραστόντερ',      num: 74, pos: 'ΕΠ', group: 'FWD', ovr: 78, stamina: 95 },
-      { id: 'p32', name: 'Παύλος Παντελίδης',     short: 'Παντελίδης',     num: 17, pos: 'ΔΕ', group: 'FWD', ovr: 73, stamina: 96 },
-      { id: 'p33', name: 'Γιάννης Μπόκος',        short: 'Μπόκος',         num: 39, pos: 'ΑΕ', group: 'FWD', ovr: 71, stamina: 97 }
+      { id: 'p26', name: 'Σίριλ Ντέσερς',         short: 'Ντέσερς',        num: 9,  pos: 'ΕΠ', altPos: ['ΑΕ'],              group: 'FWD', ovr: 82, stamina: 92 },
+      { id: 'p27', name: 'Λιβάι Γκαρσία',         short: 'Λ. Γκαρσία',     num: 99, pos: 'ΔΕ', altPos: ['ΕΠ', 'ΑΕ'],        group: 'FWD', ovr: 82, stamina: 91 },
+      { id: 'p28', name: 'Σαντίνο Αντίνο',        short: 'Αντίνο',         num: 10, pos: 'ΑΕ', altPos: ['ΔΕ', 'ΕΜ'],        group: 'FWD', ovr: 81, stamina: 94 },
+      { id: 'p29', name: 'Φακούντο Πελίστρι',     short: 'Πελίστρι',       num: 28, pos: 'ΔΕ', altPos: ['ΑΕ', 'ΕΜ'],        group: 'FWD', ovr: 81, stamina: 93 },
+      { id: 'p30', name: 'Ανδρέας Τεττέη',        short: 'Τεττέη',         num: 7,  pos: 'ΕΠ', altPos: ['ΑΕ', 'ΔΕ'],        group: 'FWD', ovr: 79, stamina: 95 },
+      { id: 'p31', name: 'Έλμιν Ραστόντερ',       short: 'Ραστόντερ',      num: 74, pos: 'ΕΠ', altPos: ['ΔΕ', 'ΑΕ'],        group: 'FWD', ovr: 78, stamina: 95 },
+      { id: 'p32', name: 'Παύλος Παντελίδης',     short: 'Παντελίδης',     num: 17, pos: 'ΔΕ', altPos: ['ΑΕ', 'ΕΠ'],        group: 'FWD', ovr: 73, stamina: 96 },
+      { id: 'p33', name: 'Γιάννης Μπόκος',        short: 'Μπόκος',         num: 39, pos: 'ΑΕ', altPos: ['ΔΕ', 'ΕΜ'],        group: 'FWD', ovr: 71, stamina: 97 }
     ];
 
     // =========================================================================
@@ -1622,6 +1631,13 @@
     // =========================================================================
     // 9. ΤΑΚΤΙΚΗ, ΣΧΗΜΑΤΙΣΜΟΣ & ΑΡΧΙΚΗ 11ΑΔΑ ΠΑΝΑΘΗΝΑΪΚΟΥ
     // =========================================================================
+    function getPositionFit(player, role) {
+      if (!player || !role) return 'none';
+      if (player.pos === role) return 'primary';
+      if (Array.isArray(player.altPos) && player.altPos.includes(role)) return 'secondary';
+      return 'none';
+    }
+
     function autoPickBestXI(silent = false) {
       const slots = FORMATIONS[state.formation];
       const available = [...state.squad];
@@ -1642,8 +1658,10 @@
 
     function effectivePlayerScore(player, slot) {
       let score = player.ovr * (0.65 + 0.35 * (player.stamina / 100));
-      if (player.pos === slot.role) score += 8;
-      else if (player.group === slot.group) score += 4;
+      const fit = getPositionFit(player, slot.role);
+      if (fit === 'primary') score += 10;
+      else if (fit === 'secondary') score += 7;
+      else if (player.group === slot.group) score += 2;
       else if (slot.group === 'GK' || player.group === 'GK') score -= 35;
       else score -= 6;
       return score;
@@ -1657,8 +1675,15 @@
         const slot = slots[idx];
         if (!p || !slot) return;
         let eff = p.ovr * (0.72 + 0.28 * (p.stamina / 100));
-        if (p.group !== slot.group) {
-          eff -= (slot.group === 'GK' || p.group === 'GK') ? 22 : 5;
+        const fit = getPositionFit(p, slot.role);
+        if (fit === 'primary') {
+          // Καμία ποινή — φυσική θέση
+        } else if (fit === 'secondary') {
+          eff -= 1; // Ελάχιστη προσαρμογή σε 2η θέση
+        } else if (p.group === slot.group) {
+          eff -= 2.5;
+        } else {
+          eff -= (slot.group === 'GK' || p.group === 'GK') ? 22 : 5.5;
         }
         total += eff;
       });
@@ -1957,17 +1982,39 @@
       const pitchEl = document.getElementById('pitch-players');
       document.getElementById('xi-rating-display').textContent = getStartingXIRating().toFixed(1);
 
+      // Έλεγχος αν έχει επιλεγεί παίκτης για αλλαγή (από 11άδα ή πάγκο)
+      const selectedXISlot = (state.selectedSwap && state.selectedSwap.source === 'xi')
+        ? slots[state.selectedSwap.ref]
+        : null;
+      const selectedBenchPlayer = (state.selectedSwap && state.selectedSwap.source === 'bench')
+        ? getPlayerById(state.selectedSwap.ref)
+        : null;
+
       pitchEl.innerHTML = state.startingXI.map((pid, idx) => {
         const p = getPlayerById(pid);
         const slot = slots[idx];
         const isSelected = state.selectedSwap && state.selectedSwap.source === 'xi' && state.selectedSwap.ref === idx;
-        const outOfPos = p.group !== slot.group;
+        const currentFit = getPositionFit(p, slot.role);
+        const outOfPos = currentFit === 'none' && p.group !== slot.group;
         const stamColor = p.stamina >= 75 ? 'bg-emerald-400' : p.stamina >= 50 ? 'bg-amber-400' : 'bg-red-500';
+
+        // Αν επιλέχθηκε παίκτης από τον πάγκο, τόνισε τις θέσεις του γηπέδου στις οποίες ταιριάζει
+        let pitchHighlightCls = '';
+        if (!isSelected && selectedBenchPlayer) {
+          const benchFit = getPositionFit(selectedBenchPlayer, slot.role);
+          if (benchFit === 'primary') pitchHighlightCls = 'pitch-fit-primary rounded-xl';
+          else if (benchFit === 'secondary') pitchHighlightCls = 'pitch-fit-secondary rounded-xl';
+        } else if (!isSelected && selectedXISlot) {
+          // Τόνισε και τυχόν άλλους βασικούς που παίζουν τη θέση που θέλεις να αλλάξεις
+          const xiFit = getPositionFit(p, selectedXISlot.role);
+          if (xiFit === 'primary') pitchHighlightCls = 'pitch-fit-primary rounded-xl';
+          else if (xiFit === 'secondary') pitchHighlightCls = 'pitch-fit-secondary rounded-xl';
+        }
 
         return `
           <button onclick="handlePlayerClick('xi', ${idx})"
             style="left: ${slot.x}%; top: ${slot.y}%; transform: translate(-50%, -50%);"
-            class="player-node absolute flex flex-col items-center w-[74px] sm:w-[82px] cursor-pointer focus:outline-none ${isSelected ? 'selected-node rounded-xl' : ''}">
+            class="player-node absolute flex flex-col items-center w-[74px] sm:w-[82px] cursor-pointer focus:outline-none ${isSelected ? 'selected-node rounded-xl' : pitchHighlightCls}">
             <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full ${slot.group === 'GK' ? 'bg-amber-500 text-pao-darker' : 'bg-pao-green text-white'} border-2 ${outOfPos ? 'border-red-400' : 'border-white/90'} shadow-lg flex flex-col items-center justify-center leading-none">
               <span class="text-[11px] sm:text-xs font-black">${p.num}</span>
               <span class="text-[8px] font-bold opacity-90">${slot.role}</span>
@@ -1983,23 +2030,81 @@
         `;
       }).join('');
 
-      const benchPlayers = state.squad
-        .filter(p => !state.startingXI.includes(p.id))
-        .sort((a, b) => b.ovr - a.ovr);
+      const benchPlayers = state.squad.filter(p => !state.startingXI.includes(p.id));
+
+      // Αν επιλέχθηκε παίκτης της 11άδας, ταξινόμησε πρώτα τους παίκτες του πάγκου που παίζουν στη θέση του
+      if (selectedXISlot) {
+        const rankFit = (p) => {
+          const f = getPositionFit(p, selectedXISlot.role);
+          if (f === 'primary') return 0;
+          if (f === 'secondary') return 1;
+          return 2;
+        };
+        benchPlayers.sort((a, b) => (rankFit(a) - rankFit(b)) || (b.ovr - a.ovr));
+      } else {
+        benchPlayers.sort((a, b) => b.ovr - a.ovr);
+      }
+
+      // Εμφάνιση επεξηγηματικής μπάρας φίλτρου στον πάγκο όταν γίνεται αλλαγή
+      const legendEl = document.getElementById('bench-filter-legend');
+      if (selectedXISlot) {
+        const primaryCnt = benchPlayers.filter(p => getPositionFit(p, selectedXISlot.role) === 'primary').length;
+        const secondaryCnt = benchPlayers.filter(p => getPositionFit(p, selectedXISlot.role) === 'secondary').length;
+        legendEl.classList.remove('hidden');
+        legendEl.innerHTML = `
+          <span class="font-extrabold text-pao-gold">Αλλαγή για θέση <span class="px-1.5 py-0.5 rounded bg-pao-gold/20 border border-pao-gold/50">${selectedXISlot.role}</span>:</span>
+          <div class="flex items-center gap-2 font-bold">
+            <span class="text-emerald-300">🟢 Φυσική (${primaryCnt})</span>
+            <span class="text-sky-300">🔵 2η Θέση (${secondaryCnt})</span>
+          </div>
+        `;
+      } else {
+        legendEl.classList.add('hidden');
+      }
 
       document.getElementById('bench-count').textContent = `${benchPlayers.length} παίκτες`;
       const benchEl = document.getElementById('bench-list');
       benchEl.innerHTML = benchPlayers.map(p => {
         const isSelected = state.selectedSwap && state.selectedSwap.source === 'bench' && state.selectedSwap.ref === p.id;
         const stamColor = p.stamina >= 75 ? 'bg-emerald-400' : p.stamina >= 50 ? 'bg-amber-400' : 'bg-red-500';
+        const fit = selectedXISlot ? getPositionFit(p, selectedXISlot.role) : 'idle';
+
+        let cardCls = 'bg-pao-darker/80 border-emerald-900/70 hover:border-emerald-600';
+        let matchBadge = '';
+
+        if (isSelected) {
+          cardCls = 'bg-pao-gold/20 border-pao-gold ring-2 ring-pao-gold/50';
+        } else if (fit === 'primary') {
+          cardCls = 'bg-emerald-900/55 border-emerald-400 ring-2 ring-emerald-400/60 shadow-lg shadow-emerald-950/60';
+          matchBadge = `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500 text-pao-darker">✓ ${selectedXISlot.role}</span>`;
+        } else if (fit === 'secondary') {
+          cardCls = 'bg-sky-950/75 border-sky-400/90 ring-1 ring-sky-400/60';
+          matchBadge = `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-sky-400/25 text-sky-200 border border-sky-400/50">2η Θέση</span>`;
+        } else if (selectedXISlot) {
+          cardCls = 'bg-pao-darker/50 border-emerald-950/70 opacity-45 hover:opacity-90';
+        }
+
+        const altTags = (p.altPos && p.altPos.length)
+          ? p.altPos.map(ap => {
+              const isMatchedAlt = selectedXISlot && ap === selectedXISlot.role;
+              return `<span class="text-[9px] font-bold px-1 py-0.5 rounded ${isMatchedAlt ? 'bg-sky-400 text-slate-950' : 'bg-slate-800/90 text-slate-300'}">${ap}</span>`;
+            }).join('')
+          : '';
+
         return `
           <button onclick="handlePlayerClick('bench', '${p.id}')"
-            class="text-left p-2 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-pao-gold/20 border-pao-gold ring-2 ring-pao-gold/50' : 'bg-pao-darker/80 border-emerald-900/70 hover:border-emerald-600'}">
+            class="text-left p-2 rounded-xl border transition cursor-pointer ${cardCls}">
             <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/70">${p.pos}</span>
-              <span class="text-[11px] font-black text-pao-gold">${p.ovr}</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${fit === 'primary' ? 'bg-emerald-400 text-pao-darker' : 'bg-emerald-950 text-emerald-300 border border-emerald-800/70'}">${p.pos}</span>
+                ${altTags}
+              </div>
+              <span class="text-[11px] font-black text-pao-gold shrink-0">${p.ovr}</span>
             </div>
-            <div class="text-xs font-bold text-white truncate">#${p.num} ${p.short}</div>
+            <div class="flex items-center justify-between gap-1">
+              <div class="text-xs font-bold text-white truncate">#${p.num} ${p.short}</div>
+              ${matchBadge}
+            </div>
             <div class="flex items-center gap-1.5 mt-1">
               <div class="flex-1 h-1.5 bg-emerald-950 rounded-full overflow-hidden">
                 <div class="h-full ${stamColor}" style="width: ${p.stamina}%"></div>
@@ -2012,11 +2117,14 @@
 
       const hint = document.getElementById('swap-hint');
       if (state.selectedSwap) {
-        const selPlayer = state.selectedSwap.source === 'xi'
-          ? getPlayerById(state.startingXI[state.selectedSwap.ref])
-          : getPlayerById(state.selectedSwap.ref);
-        hint.textContent = `Επιλέχθηκε: ${selPlayer.short} — Πάτα άλλον παίκτη για αλλαγή`;
-        hint.className = 'absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-pao-gold text-pao-darker text-[11px] font-extrabold shadow pointer-events-none whitespace-nowrap';
+        if (selectedXISlot) {
+          const selPlayer = getPlayerById(state.startingXI[state.selectedSwap.ref]);
+          hint.textContent = `Αλλαγή ${selPlayer.short} (${selectedXISlot.role}) — Δες τις επισημασμένες επιλογές στον πάγκο`;
+        } else if (selectedBenchPlayer) {
+          const posList = [selectedBenchPlayer.pos, ...(selectedBenchPlayer.altPos || [])].join('/');
+          hint.textContent = `Επιλέχθηκε: ${selectedBenchPlayer.short} (${posList}) — Τονισμένες οι θέσεις του στο γήπεδο`;
+        }
+        hint.className = 'absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-pao-gold text-pao-darker text-[11px] font-extrabold shadow pointer-events-none whitespace-nowrap max-w-[95%] truncate';
       } else {
         hint.textContent = 'Πάτα σε 2 παίκτες (γήπεδο ή πάγκο) για αλλαγή';
         hint.className = 'absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/65 backdrop-blur text-[11px] font-semibold text-emerald-100 border border-white/15 pointer-events-none whitespace-nowrap';
