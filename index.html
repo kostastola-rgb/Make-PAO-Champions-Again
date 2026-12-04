@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE htaml>
 <html lang="el">
 <head>
   <meta charset="UTF-8" />
@@ -632,6 +632,9 @@
       </div>
 
       <div id="tr-list-container" class="flex-1 overflow-y-auto p-3 sm:p-4 bg-pao-deep/50"></div>
+
+      <div class="p-3 sm:p-4 bg-pao-card border-t border-emerald-800/80 flex items-center justify-between gap-2">
+        <div class="text-xs text-emerald-200 font-bold">
           Προσθήκες: <strong id="tr-bought-count" class="text-pao-gold">0</strong>
         </div>
         <button type="button" onclick="closeJanuaryTransferWindow()"
@@ -690,6 +693,20 @@
           </div>
           <div class="w-full h-2 rounded-full bg-red-500/40 overflow-hidden flex">
             <div id="mm-momentum-bar" class="h-full bg-gradient-to-r from-pao-green to-pao-bright transition-all duration-300" style="width:50%"></div>
+          </div>
+        </div>
+
+        <!-- Live Broadcast Match Stats Strip (Possession & Shots) -->
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <div class="px-2.5 py-1.5 rounded-xl bg-pao-deep/80 border border-emerald-900/80 flex items-center justify-between text-[11px]">
+            <span id="mm-poss-home" class="font-display text-sm font-extrabold text-emerald-300 tabular-nums">50%</span>
+            <span class="text-[9px] font-black uppercase tracking-wider text-emerald-300/65">ΚΑΤΟΧΗ</span>
+            <span id="mm-poss-away" class="font-display text-sm font-extrabold text-amber-300 tabular-nums">50%</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-pao-deep/80 border border-emerald-900/80 flex items-center justify-between text-[11px]">
+            <span id="mm-shots-home" class="font-display text-sm font-extrabold text-emerald-300 tabular-nums">0 (0)</span>
+            <span class="text-[9px] font-black uppercase tracking-wider text-emerald-300/65">ΣΟΥΤ (ΣΤ.)</span>
+            <span id="mm-shots-away" class="font-display text-sm font-extrabold text-amber-300 tabular-nums">0 (0)</span>
           </div>
         </div>
 
@@ -815,16 +832,35 @@
   <!-- =================================================================== -->
   <!-- SEASON FINALE / PLAY-OFFS TRANSITION MODAL                          -->
   <!-- =================================================================== -->
-  <div id="finale-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="modal-pop relative w-full max-w-md bg-pao-card border border-pao-gold/60 rounded-2xl p-6 shadow-2xl text-center my-auto overflow-hidden">
+  <div id="finale-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="modal-pop relative w-full max-w-lg bg-pao-card border border-pao-gold/60 rounded-2xl p-5 sm:p-6 shadow-2xl text-center my-auto overflow-hidden">
       <div id="confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20"></div>
-      <div id="finale-icon" class="relative z-10 text-5xl mb-2">🏆</div>
+      <div id="finale-icon" class="relative z-10 text-4xl sm:text-5xl mb-1.5">🏆</div>
       <h2 id="finale-title" class="relative z-10 font-display text-3xl font-extrabold tracking-wide text-white"></h2>
-      <p id="finale-desc" class="relative z-10 text-xs sm:text-sm text-emerald-100/90 mt-2 leading-relaxed"></p>
-      <div id="finale-stats" class="mt-4 grid grid-cols-3 gap-2"></div>
-      <div id="finale-awards" class="hidden mt-3 p-3 rounded-xl bg-pao-deep/90 border border-emerald-800 text-left text-xs space-y-1"></div>
+      <p id="finale-desc" class="relative z-10 text-xs sm:text-sm text-emerald-100/90 mt-1.5 leading-relaxed"></p>
+      <div id="finale-stats" class="relative z-10 mt-3.5 grid grid-cols-3 gap-2"></div>
+      <div id="finale-awards" class="hidden relative z-10 mt-3 p-3 rounded-xl bg-pao-deep/90 border border-emerald-800 text-left text-xs space-y-1"></div>
 
-      <div id="finale-submit-box" class="hidden mt-4">
+      <!-- 1-Tap Shareable Result Card Preview & Actions -->
+      <div id="finale-share-box" class="hidden relative z-10 mt-3.5 p-2.5 rounded-2xl bg-pao-deep/90 border border-emerald-700/70 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[10px] font-black uppercase tracking-wider text-pao-gold">📸 Κάρτα Αποτελέσματος (1200×675 για X)</span>
+          <span class="text-[10px] font-bold text-emerald-300/70">HD PNG</span>
+        </div>
+        <canvas id="finale-share-canvas" class="w-full h-auto rounded-xl block border border-emerald-800/80 shadow-lg"></canvas>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="downloadFinaleCardPNG()"
+            class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-pao-bright hover:from-emerald-500 hover:to-emerald-400 text-white font-black text-xs shadow transition cursor-pointer">
+            📸 Αποθήκευση PNG
+          </button>
+          <button type="button" onclick="shareFinaleToX()"
+            class="py-2.5 px-3 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-700 text-white font-black text-xs shadow transition cursor-pointer">
+            𝕏 Κοινοποίηση στο X
+          </button>
+        </div>
+      </div>
+
+      <div id="finale-submit-box" class="hidden relative z-10 mt-3.5">
         <button id="finale-submit-btn" type="button" onclick="submitScoreToLeaderboard()"
           class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-pao-deep font-black text-sm shadow-lg transition cursor-pointer">
           🏆 Καταχώρηση στη Παγκόσμια Κατάταξη
@@ -832,7 +868,7 @@
         <div id="finale-submit-msg" class="text-[11px] font-bold text-emerald-300 mt-1.5"></div>
       </div>
 
-      <div id="finale-actions" class="mt-4 space-y-2"></div>
+      <div id="finale-actions" class="relative z-10 mt-3.5 space-y-2"></div>
     </div>
   </div>
 
@@ -2745,6 +2781,12 @@
         minute: 0,
         paoGoals: 0,
         oppGoals: 0,
+        paoPossTicks: 1,
+        oppPossTicks: 1,
+        paoShots: 0,
+        paoShotsOn: 0,
+        oppShots: 0,
+        oppShotsOn: 0,
         paused: false,
         halftimeDone: false,
         finished: false,
@@ -2789,6 +2831,10 @@
       document.getElementById('mm-score').textContent = '0 - 0';
       document.getElementById('mm-clock').textContent = "0'";
       document.getElementById('mm-status-text').textContent = 'Σέντρα!';
+      document.getElementById('mm-poss-home').textContent = '50%';
+      document.getElementById('mm-poss-away').textContent = '50%';
+      document.getElementById('mm-shots-home').textContent = '0 (0)';
+      document.getElementById('mm-shots-away').textContent = '0 (0)';
       document.getElementById('mm-feed').innerHTML = '';
       document.getElementById('mm-footer').classList.add('hidden');
       document.getElementById('live-tactics-panel').classList.add('hidden');
@@ -3058,6 +3104,8 @@
       const diff = paoEff - oppEff;
       const targetMom = Math.max(18, Math.min(82, 50 + diff * 3.1 + (Math.random() * 14 - 7)));
       liveMatch.momentum = liveMatch.momentum * 0.75 + targetMom * 0.25;
+      liveMatch.paoPossTicks += liveMatch.momentum;
+      liveMatch.oppPossTicks += (100 - liveMatch.momentum);
 
       if (m > 55 && Math.random() < 0.012) {
         const tiredIdx = liveMatch.xi.findIndex(pid => !liveMatch.reds[pid] && (liveMatch.liveStamina[pid] ?? 90) < 53);
@@ -3100,6 +3148,8 @@
 
       if (Math.random() < paoAttackProb) {
         const scorer = pickPaoScorer();
+        liveMatch.paoShots++;
+        liveMatch.paoShotsOn++;
         if (Math.random() < 0.44) {
           liveMatch.paoGoals++;
           liveMatch.matchGoalsByPlayer[scorer.id] = (liveMatch.matchGoalsByPlayer[scorer.id] || 0) + 1;
@@ -3114,6 +3164,8 @@
         }
       } else if (Math.random() < oppAttackProb) {
         const oppScorer = liveMatch.oppXi[Math.min(liveMatch.oppXi.length - 1, 6 + Math.floor(Math.random() * 5))];
+        liveMatch.oppShots++;
+        liveMatch.oppShotsOn++;
         if (Math.random() < 0.42) {
           liveMatch.oppGoals++;
           liveMatch.momentum = Math.max(12, liveMatch.momentum - 12);
@@ -3124,12 +3176,26 @@
           if (gk) liveMatch.liveRatings[gk.id] = Math.min(9.5, (liveMatch.liveRatings[gk.id] || 6.5) + 0.35);
           addCommentary(m, `🧤 Σωτήρια επέμβαση του ${gk ? gk.name : 'τερματοφύλακα'} σε σουτ του ${oppScorer.name}!`, 'info');
         }
+      } else {
+        // Occasional off-target shots for realistic match stats
+        if (Math.random() < paoAttackProb * 1.45) liveMatch.paoShots++;
+        if (Math.random() < oppAttackProb * 1.45) liveMatch.oppShots++;
       }
 
       const homeG = liveMatch.isHome ? liveMatch.paoGoals : liveMatch.oppGoals;
       const awayG = liveMatch.isHome ? liveMatch.oppGoals : liveMatch.paoGoals;
+      const paoPoss = Math.max(28, Math.min(72, Math.round((liveMatch.paoPossTicks / (liveMatch.paoPossTicks + liveMatch.oppPossTicks)) * 100)));
+      const oppPoss = 100 - paoPoss;
       document.getElementById('mm-score').textContent = `${homeG} - ${awayG}`;
       document.getElementById('mm-clock').textContent = `${m}'`;
+      document.getElementById('mm-poss-home').textContent = `${liveMatch.isHome ? paoPoss : oppPoss}%`;
+      document.getElementById('mm-poss-away').textContent = `${liveMatch.isHome ? oppPoss : paoPoss}%`;
+      document.getElementById('mm-shots-home').textContent = liveMatch.isHome
+        ? `${liveMatch.paoShots} (${liveMatch.paoShotsOn})`
+        : `${liveMatch.oppShots} (${liveMatch.oppShotsOn})`;
+      document.getElementById('mm-shots-away').textContent = liveMatch.isHome
+        ? `${liveMatch.oppShots} (${liveMatch.oppShotsOn})`
+        : `${liveMatch.paoShots} (${liveMatch.paoShotsOn})`;
       document.getElementById('mm-timeline-progress').style.width = `${Math.min(100, (m / 90) * 100)}%`;
       document.getElementById('mm-momentum-bar').style.width = `${Math.round(liveMatch.momentum)}%`;
       document.getElementById('mm-momentum-label').textContent = liveMatch.momentum >= 60
@@ -3219,17 +3285,17 @@
       const feed = document.getElementById('mm-feed');
       if (!feed) return;
       const styles = {
-        'pao-goal': 'bg-emerald-900/80 border-pao-gold text-white font-black animate-goal',
-        'opp-goal': 'bg-red-950/80 border-red-500/70 text-red-100 font-black',
-        'sub':      'bg-sky-950/75 border-sky-500/60 text-sky-100 font-bold',
-        'warn':     'bg-amber-950/75 border-amber-500/60 text-amber-100 font-bold',
-        'danger':   'bg-red-950/90 border-red-500 text-red-200 font-black',
-        'chance':   'bg-emerald-950/70 border-emerald-700/70 text-emerald-100',
+        'pao-goal': 'bg-gradient-to-r from-emerald-900/95 via-pao-green/50 to-emerald-950/95 border-pao-gold border-l-4 text-white font-black animate-goal shadow-lg',
+        'opp-goal': 'bg-gradient-to-r from-red-950/95 to-pao-deep border-red-500 border-l-4 text-red-100 font-black shadow',
+        'sub':      'bg-sky-950/80 border-sky-500/60 border-l-4 text-sky-100 font-bold',
+        'warn':     'bg-amber-950/75 border-amber-500/60 border-l-4 text-amber-100 font-bold',
+        'danger':   'bg-red-950/90 border-red-500 border-l-4 text-red-200 font-black',
+        'chance':   'bg-emerald-950/70 border-emerald-600/70 text-emerald-100',
         'info':     'bg-pao-card/80 border-emerald-900/80 text-emerald-200/90'
       };
       const div = document.createElement('div');
       div.className = `p-2.5 rounded-xl border ${styles[type] || styles.info}`;
-      div.innerHTML = `<span class="text-pao-gold font-black mr-1.5 tabular-nums">${min}'</span>${text}`;
+      div.innerHTML = `<span class="inline-block px-1.5 py-0.5 rounded bg-black/40 text-pao-gold font-display text-xs font-extrabold mr-1.5 tabular-nums">${min}'</span><span>${text}</span>`;
       feed.prepend(div);
     }
 
@@ -3479,6 +3545,7 @@
         <div class="p-2.5 rounded-xl bg-pao-deep border border-emerald-800"><div class="text-[10px] text-emerald-300/70 font-bold">ΔΙΑΦ. ΤΕΡΜ.</div><div class="font-display text-2xl font-extrabold text-emerald-400">${pao.gf - pao.ga >= 0 ? '+' : ''}${pao.gf - pao.ga}</div></div>
       `;
       document.getElementById('finale-awards').classList.add('hidden');
+      document.getElementById('finale-share-box').classList.add('hidden');
       document.getElementById('finale-submit-box').classList.add('hidden');
       document.getElementById('finale-actions').innerHTML = `
         <button type="button" onclick="document.getElementById('finale-modal').classList.add('hidden')"
@@ -3579,12 +3646,30 @@
       document.getElementById('event-kicker').textContent = ev.kicker || '🔥 Έκτακτο Γεγονός';
       document.getElementById('event-title').textContent = ev.title;
       document.getElementById('event-desc').textContent = typeof ev.desc === 'function' ? ev.desc(ctx) : ev.desc;
-      document.getElementById('event-choices').innerHTML = ev.choices.map((ch, idx) => `
-        <button type="button" onclick="handleEventChoice(${idx})"
-          class="w-full p-3 rounded-xl bg-pao-deep hover:bg-emerald-950 border border-emerald-700/80 hover:border-pao-gold text-left text-xs font-bold text-white transition cursor-pointer">
-          ${ch.label}
-        </button>
-      `).join('');
+      document.getElementById('event-choices').innerHTML = ev.choices.map((ch, idx) => {
+        const match = ch.label.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+        const mainText = match ? match[1].trim() : ch.label;
+        const pillsHtml = match
+          ? `<div class="mt-2 flex flex-wrap gap-1.5">` + match[2].split(',').map(part => {
+              const txt = part.trim();
+              const isPos = txt.startsWith('+');
+              const isNeg = txt.startsWith('-') || txt.startsWith('−');
+              const cls = isPos
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45'
+                : isNeg
+                  ? 'bg-red-500/20 text-red-300 border-red-500/45'
+                  : 'bg-amber-500/20 text-amber-200 border-amber-500/40';
+              return `<span class="px-2 py-0.5 rounded-md border text-[10px] font-black ${cls}">${txt}</span>`;
+            }).join('') + `</div>`
+          : '';
+        return `
+          <button type="button" onclick="handleEventChoice(${idx})"
+            class="w-full p-3 rounded-xl bg-pao-deep hover:bg-emerald-950 border border-emerald-700/80 hover:border-pao-gold text-left transition cursor-pointer">
+            <div class="text-xs font-extrabold text-white leading-snug">${mainText}</div>
+            ${pillsHtml}
+          </button>
+        `;
+      }).join('');
       document.getElementById('event-modal').classList.remove('hidden');
     }
 
@@ -3604,8 +3689,10 @@
     }
 
     // =========================================================================
-    // 16. FINALE SCREEN, CONFETTI & GLOBAL LEADERBOARD (SUPABASE + DEMO)
+    // 16. FINALE SCREEN, SHAREABLE RESULT CARD, CONFETTI & GLOBAL LEADERBOARD
     // =========================================================================
+    let lastFinaleCardData = null;
+
     function showFinaleModal(mode, customReason = '') {
       const sorted = getSortedTable();
       const pos = sorted.findIndex(t => t.id === 'pao') + 1;
@@ -3642,13 +3729,31 @@
 
       const topScorer = [...state.squad].sort((a, b) => b.goals - a.goals)[0];
       const topMvp = [...state.squad].sort((a, b) => b.motm - a.motm)[0];
+      const topScorerTxt = topScorer && topScorer.goals > 0 ? `${topScorer.name} (${topScorer.goals} γκολ)` : '—';
+      const topMvpTxt = topMvp && topMvp.motm > 0 ? `${topMvp.name} (${topMvp.motm}x MVP)` : '—';
       const awardsBox = document.getElementById('finale-awards');
       awardsBox.innerHTML = `
-        <div class="flex items-center justify-between"><span class="text-emerald-300/80">⚽ Πρώτος Σκόρερ:</span><strong class="text-white">${topScorer && topScorer.goals > 0 ? `${topScorer.name} (${topScorer.goals} γκολ)` : '—'}</strong></div>
-        <div class="flex items-center justify-between"><span class="text-emerald-300/80">⭐ MVP Σεζόν:</span><strong class="text-pao-gold">${topMvp && topMvp.motm > 0 ? `${topMvp.name} (${topMvp.motm}x MVP)` : '—'}</strong></div>
+        <div class="flex items-center justify-between"><span class="text-emerald-300/80">⚽ Πρώτος Σκόρερ:</span><strong class="text-white">${topScorerTxt}</strong></div>
+        <div class="flex items-center justify-between"><span class="text-emerald-300/80">⭐ MVP Σεζόν:</span><strong class="text-pao-gold">${topMvpTxt}</strong></div>
         <div class="flex items-center justify-between"><span class="text-emerald-300/80">📊 Ρεκόρ:</span><strong class="text-emerald-200">${pao.w}Ν - ${pao.d}Ι - ${pao.l}Η</strong></div>
       `;
       awardsBox.classList.remove('hidden');
+
+      // Generate Crisp 1200x675 Shareable Result Card
+      lastFinaleCardData = {
+        mode,
+        manager: state.managerName,
+        pos: `${pos}ος`,
+        posNum: pos,
+        pts: String(pao.pts),
+        record: `${pao.w}Ν-${pao.d}Ι-${pao.l}Η`,
+        gd: `${gd >= 0 ? '+' : ''}${gd}`,
+        topScorer: topScorerTxt,
+        mvp: topMvpTxt,
+        championName: sorted[0] ? sorted[0].name : 'Παναθηναϊκός'
+      };
+      document.getElementById('finale-share-box').classList.remove('hidden');
+      renderFinaleShareCard(lastFinaleCardData);
 
       const submitBox = document.getElementById('finale-submit-box');
       const submitBtn = document.getElementById('finale-submit-btn');
@@ -3669,6 +3774,315 @@
       `;
 
       document.getElementById('finale-modal').classList.remove('hidden');
+    }
+
+    function drawCanvasRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCanvasPaoCrest(ctx, cx, cy, scale) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // Outer gold glow
+      ctx.shadowColor = 'rgba(245, 184, 0, 0.45)';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(0, -32);
+      ctx.lineTo(27, -21);
+      ctx.lineTo(27, 2);
+      ctx.bezierCurveTo(27, 19, 14, 29, 0, 35);
+      ctx.bezierCurveTo(-14, 29, -27, 19, -27, 2);
+      ctx.lineTo(-27, -21);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, -32, 0, 35);
+      g.addColorStop(0, '#00A854');
+      g.addColorStop(1, '#005C2D');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#F5B800';
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#FFFFFF';
+      [[0, -8.5], [-8.8, 3], [8.8, 3]].forEach(([lx, ly]) => {
+        ctx.beginPath();
+        ctx.arc(lx, ly, 8.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.lineTo(0, 21);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderFinaleShareCard(data) {
+      const canvas = document.getElementById('finale-share-canvas');
+      if (!canvas || !data) return;
+      const W = 1200;
+      const H = 675;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const themes = {
+        champion: {
+          bg1: '#053B24', bg2: '#02120B', glow1: 'rgba(0, 186, 94, 0.35)', glow2: 'rgba(245, 184, 0, 0.25)',
+          accent: '#F5B800', accent2: '#34D399', pillBg: 'rgba(245, 184, 0, 0.16)',
+          headline: '🏆 ΠΡΩΤΑΘΛΗΤΗΣ ΕΛΛΑΔΑΣ!',
+          sub: 'ΤΟ 21ο ΠΡΩΤΑΘΛΗΜΑ ΕΙΝΑΙ ΠΡΑΣΙΝΟ • SUPER LEAGUE 2026–27'
+        },
+        sacked: {
+          bg1: '#3B0A10', bg2: '#090406', glow1: 'rgba(239, 68, 68, 0.32)', glow2: 'rgba(245, 158, 11, 0.14)',
+          accent: '#F87171', accent2: '#FCA5A5', pillBg: 'rgba(239, 68, 68, 0.18)',
+          headline: '🚪 ΑΠΟΛΥΣΗ ΑΠΟ ΤΟΝ ΠΑΓΚΟ',
+          sub: 'Η ΔΙΟΙΚΗΣΗ ΕΔΕΙΞΕ ΤΗΝ ΠΟΡΤΑ ΤΗΣ ΕΞΟΔΟΥ • SUPER LEAGUE 2026–27'
+        },
+        missed_playoffs: {
+          bg1: '#1E293B', bg2: '#050C0A', glow1: 'rgba(245, 158, 11, 0.22)', glow2: 'rgba(16, 185, 129, 0.15)',
+          accent: '#FBBF24', accent2: '#A7F3D0', pillBg: 'rgba(245, 158, 11, 0.16)',
+          headline: `😔 ΕΚΤΟΣ PLAY-OFFS (${data.pos})`,
+          sub: 'ΤΕΛΟΣ ΚΑΝΟΝΙΚΗΣ ΔΙΑΡΚΕΙΑΣ • SUPER LEAGUE 2026–27'
+        },
+        finished: {
+          bg1: '#063221', bg2: '#03120B', glow1: 'rgba(16, 185, 129, 0.28)', glow2: 'rgba(245, 184, 0, 0.16)',
+          accent: '#34D399', accent2: '#F5B800', pillBg: 'rgba(16, 185, 129, 0.18)',
+          headline: `☘️ ΤΕΛΟΣ ΣΕΖΟΝ • ${data.pos} ΘΕΣΗ`,
+          sub: 'ΟΛΟΚΛΗΡΩΣΗ PLAY-OFFS • SUPER LEAGUE 2026–27'
+        }
+      };
+      const th = themes[data.mode] || themes.finished;
+
+      // 1. Rich Stadium Gradient Background
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, th.bg1);
+      bgGrad.addColorStop(1, th.bg2);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stadium Floodlight Radial Glows
+      const rad1 = ctx.createRadialGradient(220, 60, 20, 220, 60, 520);
+      rad1.addColorStop(0, th.glow1);
+      rad1.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rad1;
+      ctx.fillRect(0, 0, W, H);
+
+      const rad2 = ctx.createRadialGradient(1020, 120, 20, 1020, 120, 480);
+      rad2.addColorStop(0, th.glow2);
+      rad2.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rad2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle Diagonal Pitch Stripes
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.024)';
+      for (let i = -H; i < W; i += 108) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + 48, 0);
+        ctx.lineTo(i + 258, H);
+        ctx.lineTo(i + 210, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Faint Pitch Center Circle Watermark on Right
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(1030, 340, 190, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(1030, 110);
+      ctx.lineTo(1030, 570);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer Crisp Metallic Frame
+      drawCanvasRoundRect(ctx, 22, 22, W - 44, H - 44, 28);
+      const borderGrad = ctx.createLinearGradient(0, 0, W, H);
+      borderGrad.addColorStop(0, th.accent);
+      borderGrad.addColorStop(0.5, 'rgba(255,255,255,0.25)');
+      borderGrad.addColorStop(1, th.accent2);
+      ctx.strokeStyle = borderGrad;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 2. Top Broadcast Header Bar
+      drawCanvasPaoCrest(ctx, 92, 88, 1.05);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 32px "Barlow Condensed", Inter, sans-serif';
+      ctx.fillText('MAKE PAO THE CHAMPION', 142, 84);
+
+      ctx.fillStyle = 'rgba(209, 250, 229, 0.78)';
+      ctx.font = '700 15px Inter, sans-serif';
+      ctx.fillText('STOIXIMAN SUPER LEAGUE 2026–27 • V3 PRO', 142, 110);
+
+      // Manager Nameplate Pill (Top Right)
+      drawCanvasRoundRect(ctx, 816, 56, 326, 62, 16);
+      ctx.fillStyle = 'rgba(3, 18, 11, 0.72)';
+      ctx.fill();
+      ctx.strokeStyle = th.accent + '77';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = th.accent;
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.fillText('ΠΡΟΠΟΝΗΤΗΣ', 838, 78);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 23px Inter, sans-serif';
+      ctx.fillText(String(data.manager || 'Κόουτς').slice(0, 18), 838, 106);
+
+      // Divider Line
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(58, 144);
+      ctx.lineTo(W - 58, 144);
+      ctx.stroke();
+
+      // 3. Hero Headline & Subtitle
+      ctx.save();
+      ctx.shadowColor = th.accent + '66';
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = th.accent;
+      ctx.font = '800 66px "Barlow Condensed", Inter, sans-serif';
+      ctx.fillText(th.headline, 58, 224);
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(236, 253, 245, 0.82)';
+      ctx.font = '700 17px Inter, sans-serif';
+      ctx.fillText(th.sub, 62, 256);
+
+      // 4. Four Broadcast Glass Stat Cards
+      const statCards = [
+        { label: 'ΤΕΛΙΚΗ ΘΕΣΗ', val: data.pos, color: th.accent, bar: th.accent },
+        { label: 'ΒΑΘΜΟΙ', val: data.pts, color: '#FFFFFF', bar: '#34D399' },
+        { label: 'ΡΕΚΟΡ (Ν-Ι-Η)', val: data.record, color: '#A7F3D0', bar: '#38BDF8' },
+        { label: 'ΔΙΑΦ. ΤΕΡΜΑΤΩΝ', val: data.gd, color: data.gd.startsWith('-') ? '#F87171' : '#34D399', bar: th.accent2 }
+      ];
+      const cw = 256;
+      const cgap = 20;
+      const sx = 58;
+      const sy = 288;
+
+      statCards.forEach((st, idx) => {
+        const x = sx + idx * (cw + cgap);
+        drawCanvasRoundRect(ctx, x, sy, cw, 134, 20);
+        ctx.fillStyle = 'rgba(3, 18, 11, 0.78)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Top Accent Strip inside card
+        drawCanvasRoundRect(ctx, x + 20, sy + 14, 48, 4, 2);
+        ctx.fillStyle = st.bar;
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(167, 243, 208, 0.75)';
+        ctx.font = '800 13px Inter, sans-serif';
+        ctx.fillText(st.label, x + 20, sy + 44);
+
+        ctx.fillStyle = st.color;
+        ctx.font = st.val.length > 6
+          ? '800 40px "Barlow Condensed", Inter, sans-serif'
+          : '800 58px "Barlow Condensed", Inter, sans-serif';
+        ctx.fillText(st.val, x + 20, sy + 108);
+      });
+
+      // 5. Season Awards Strip
+      drawCanvasRoundRect(ctx, 58, 448, W - 116, 94, 20);
+      ctx.fillStyle = th.pillBg;
+      ctx.fill();
+      ctx.strokeStyle = th.accent + '66';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = th.accent;
+      ctx.font = '800 13px Inter, sans-serif';
+      ctx.fillText('⚽ ΠΡΩΤΟΣ ΣΚΟΡΕΡ ΣΕΖΟΝ', 86, 480);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 24px Inter, sans-serif';
+      ctx.fillText(data.topScorer, 86, 516);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 466);
+      ctx.lineTo(W / 2, 524);
+      ctx.stroke();
+
+      ctx.fillStyle = th.accent;
+      ctx.font = '800 13px Inter, sans-serif';
+      ctx.fillText('⭐ MVP ΤΗΣ ΣΕΖΟΝ', W / 2 + 32, 480);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 24px Inter, sans-serif';
+      ctx.fillText(data.mvp, W / 2 + 32, 516);
+
+      // 6. Footer CTA + Live Site URL Pill
+      const host = (window.location.host && !window.location.host.includes('localhost') && !window.location.host.includes('googleusercontent'))
+        ? window.location.host
+        : 'paosim.vercel.app';
+
+      ctx.fillStyle = 'rgba(209, 250, 229, 0.88)';
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.fillText('Μπορείς να μαζέψεις περισσότερους βαθμούς; Παίξε δωρεάν:', 62, 606);
+
+      drawCanvasRoundRect(ctx, W - 360, 570, 302, 50, 25);
+      ctx.fillStyle = '#007A3D';
+      ctx.fill();
+      ctx.strokeStyle = '#F5B800';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 20px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`☘️ ${host}`, W - 209, 602);
+      ctx.textAlign = 'left';
+    }
+
+    function downloadFinaleCardPNG() {
+      const canvas = document.getElementById('finale-share-canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      const safeName = (state && state.managerName ? state.managerName : 'coach').replace(/[^a-zA-Z0-9α-ωΑ-Ω_-]/g, '');
+      link.download = `pao-champion-${safeName || 'run'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('📸 Η κάρτα PNG αποθηκεύτηκε! Ανέβασέ την στο X!');
+    }
+
+    function shareFinaleToX() {
+      if (!lastFinaleCardData) return;
+      const d = lastFinaleCardData;
+      const url = (window.location.href && window.location.href.startsWith('http') && !window.location.host.includes('googleusercontent'))
+        ? window.location.href.split('?')[0]
+        : '';
+      let text = '';
+      if (d.mode === 'champion') {
+        text = `🏆 Σήκωσα το 21ο με τον Παναθηναϊκό στο Make PAO the Champion! ${d.pts} β. (${d.record}, ΔΤ ${d.gd}) • Σκόρερ: ${d.topScorer}. Μπορείς να με περάσεις; ☘️👇 #paofc #SuperLeague`;
+      } else if (d.mode === 'sacked') {
+        text = `🚪 Με απέλυσαν από τον Παναθηναϊκό στο Make PAO the Champion (${d.pts} β., ${d.pos} θέση) 😂 Αντέχεις παραπάνω; ☘️👇 #paofc`;
+      } else {
+        text = `☘️ Τερμάτισα ${d.pos} με τον Παναθηναϊκό (${d.pts} β., ΔΤ ${d.gd}) στο Make PAO the Champion! Πόσους βαθμούς βγάζεις εσύ; 👇 #paofc #SuperLeague`;
+      }
+      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}${url ? '&url=' + encodeURIComponent(url) : ''}`;
+      window.open(shareUrl, '_blank', 'noopener');
+      showToast('𝕏 Άνοιξε έτοιμο post — επισύναψε την κάρτα PNG που κατέβασες!');
     }
 
     function launchChampionConfetti() {
@@ -3758,14 +4172,40 @@
         body.innerHTML = '<div class="py-8 text-center text-emerald-300/75 font-bold">Δεν υπάρχουν ακόμα καταχωρήσεις — γίνε ο πρώτος! ☘️</div>';
         return;
       }
-      body.innerHTML = rows.map((r, i) => {
+
+      // Top-3 Broadcast Podium
+      const top3 = rows.slice(0, 3);
+      const podiumOrder = [
+        top3[1] ? { r: top3[1], rank: 2, medal: '🥈', h: 'pt-3 pb-2.5', border: 'border-zinc-300/50 bg-gradient-to-b from-zinc-700/35 to-pao-deep' } : null,
+        top3[0] ? { r: top3[0], rank: 1, medal: '🥇', h: 'pt-4 pb-3 -mt-1', border: 'border-pao-gold bg-gradient-to-b from-amber-500/25 via-pao-green/25 to-pao-deep shadow-[0_0_20px_rgba(245,184,0,0.2)]' } : null,
+        top3[2] ? { r: top3[2], rank: 3, medal: '🥉', h: 'pt-2.5 pb-2', border: 'border-amber-700/60 bg-gradient-to-b from-amber-900/30 to-pao-deep' } : null
+      ].filter(Boolean);
+
+      const podiumHtml = `
+        <div class="grid grid-cols-3 items-end gap-2 mb-3 pt-1">
+          ${podiumOrder.map(p => {
+            const gdTxt = p.r.goal_diff >= 0 ? `+${p.r.goal_diff}` : `${p.r.goal_diff}`;
+            const isMe = state && p.r.manager_name === state.managerName;
+            return `
+              <div class="rounded-2xl border px-2 text-center ${p.h} ${p.border} ${isMe ? 'ring-2 ring-pao-gold' : ''}">
+                <div class="text-xl leading-none mb-1">${p.medal}</div>
+                <div class="text-[11px] font-black text-white truncate">${p.r.manager_name}</div>
+                <div class="font-display text-2xl leading-tight font-extrabold text-pao-gold tabular-nums mt-0.5">${p.r.points} β.</div>
+                <div class="text-[9px] font-bold text-emerald-300/75">ΔΤ ${gdTxt} ${p.r.won_title ? '🏆' : ''}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const restHtml = rows.slice(3).map((r, idx) => {
+        const rank = idx + 4;
         const isMe = state && r.manager_name === state.managerName;
-        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
         const gdTxt = r.goal_diff >= 0 ? `+${r.goal_diff}` : `${r.goal_diff}`;
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isMe ? 'bg-pao-green/30 border-pao-gold/70' : 'bg-pao-deep/80 border-emerald-900/70'}">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-7 text-center font-black text-pao-gold shrink-0">${medal}</span>
+              <span class="w-7 text-center font-black text-emerald-300/80 shrink-0 tabular-nums">#${rank}</span>
               <div class="min-w-0">
                 <div class="font-black text-white truncate">${r.manager_name} ${r.won_title ? '🏆' : ''}</div>
                 <div class="text-[10px] text-emerald-300/75">${r.final_position}η θέση • ΔΤ ${gdTxt}</div>
@@ -3775,6 +4215,8 @@
           </div>
         `;
       }).join('');
+
+      body.innerHTML = podiumHtml + (restHtml ? `<div class="space-y-1.5">${restHtml}</div>` : '');
     }
 
     function closeLeaderboardModal() {
