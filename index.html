@@ -2,10 +2,16 @@
 <html lang="el" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04150E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ΠΑΟ Sim" />
   <title>Προσομοιωτής Πρωταθλήματος Παναθηναϊκού 2026–27</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Vercel Web Analytics (ενεργοποιείται από το Vercel Dashboard -> Analytics) -->
+  <script defer src="/_vercel/insights/script.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -30,10 +36,15 @@
     };
   </script>
   <style>
-    body {
+    html, body {
       background-color: #04150E;
       color: #F3F7F5;
       font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    button, select, input {
+      touch-action: manipulation;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #062116; }
@@ -61,14 +72,19 @@
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
     }
     .player-node {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
-    .player-node:hover {
-      transform: translate(-50%, -50%) scale(1.07);
-      z-index: 30;
+    @media (hover: hover) {
+      .player-node:hover {
+        transform: translate(-50%, -50%) scale(1.07);
+        z-index: 30;
+      }
+    }
+    .player-node:active {
+      transform: translate(-50%, -50%) scale(0.95);
     }
     .player-node.selected-node {
-      transform: translate(-50%, -50%) scale(1.12);
+      transform: translate(-50%, -50%) scale(1.1);
       box-shadow: 0 0 0 3px #F5B800, 0 0 20px rgba(245, 184, 0, 0.6);
       z-index: 40;
     }
@@ -84,16 +100,26 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
     .fade-in {
-      animation: fadeIn 0.25s ease-out forwards;
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-pao-green selection:text-white">
+<body class="min-h-[100dvh] flex flex-col antialiased selection:bg-pao-green selection:text-white">
 
   <!-- ΠΑΡΑΘΥΡΟ ΕΙΣΟΔΟΥ / ΟΝΟΜΑ ΠΡΟΠΟΝΗΤΗ (ΕΜΦΑΝΙΖΕΤΑΙ ΑΜΕΣΩΣ ΜΕ ΤΟ ΑΝΟΙΓΜΑ) -->
   <div id="welcome-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-pao-darker border-2 border-emerald-600/70 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center shadow-2xl fade-in relative overflow-hidden">
+    <div class="bg-pao-darker border-2 border-emerald-600/70 rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-6 sm:p-7 text-center shadow-2xl fade-in relative">
       <div class="absolute -top-16 -right-16 w-44 h-44 bg-pao-green/20 rounded-full blur-3xl pointer-events-none"></div>
       <div id="welcome-pao-logo" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white/95 border-2 border-pao-gold/70 flex items-center justify-center p-1.5 shadow-lg"></div>
       <div class="text-[11px] font-extrabold uppercase tracking-widest text-pao-gold mb-1">Super League 2026–27</div>
@@ -108,11 +134,11 @@
             Όνομα Προπονητή (για την Παγκόσμια Κατάταξη)
           </label>
           <input id="welcome-name-input" type="text" maxlength="18" autocomplete="off" placeholder="π.χ. Κώστας13, Τριφύλλι_99"
-            class="w-full bg-pao-deep border border-emerald-700/80 focus:border-pao-gold rounded-xl px-4 py-3 text-sm font-bold text-white placeholder-emerald-400/50 focus:outline-none transition" />
+            class="w-full bg-pao-deep border border-emerald-700/80 focus:border-pao-gold rounded-xl px-4 py-3 text-base sm:text-sm font-bold text-white placeholder-emerald-400/50 focus:outline-none transition" />
           <div id="welcome-name-error" class="hidden mt-1.5 text-xs text-amber-300 font-semibold"></div>
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pao-green to-pao-bright hover:from-emerald-600 hover:to-emerald-500 text-white font-black text-sm sm:text-base shadow-lg transition cursor-pointer">
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pao-green to-pao-bright hover:from-emerald-600 hover:to-emerald-500 active:scale-[0.98] text-white font-black text-base shadow-lg transition cursor-pointer">
           ☘️ Έναρξη Καριέρας
         </button>
       </form>
@@ -124,37 +150,36 @@
     </div>
   </div>
 
-  <!-- ΕΠΑΝΩ ΜΠΑΡΑ & ΚΑΤΑΣΤΑΣΗ -->
+  <!-- ΕΠΑΝΩ ΜΠΑΡΑ & ΚΑΤΑΣΤΑΣΗ (COMPACT ΣΕ ΚΙΝΗΤΟ, ΠΛΗΡΗΣ ΣΕ DESKTOP) -->
   <header class="sticky top-0 z-40 bg-pao-darker/95 backdrop-blur-md border-b border-emerald-900/70 shadow-lg">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 lg:gap-3">
         <!-- Τίτλος & Φάση -->
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div id="header-pao-logo" class="w-11 h-11 rounded-xl bg-white/95 border border-emerald-500/60 flex items-center justify-center shadow-md shrink-0 p-1"></div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">ΠΑΝΑΘΗΝΑΪΚΟΣ <span class="text-pao-gold">2026–27</span></h1>
-                <span id="phase-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-900/90 text-emerald-300 border border-emerald-600/40">Κανονική Περίοδος</span>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="header-pao-logo" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/95 border border-emerald-500/60 flex items-center justify-center shadow-md shrink-0 p-1"></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">ΠΑΝΑΘΗΝΑΪΚΟΣ <span class="text-pao-gold">26–27</span></h1>
+                <span id="phase-badge" class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-900/90 text-emerald-300 border border-emerald-600/40">Κανονική Περίοδος</span>
               </div>
-              <p class="text-xs text-emerald-200/75 flex items-center gap-1.5">
-                <span>Προπονητής: <strong id="header-manager-name" class="text-pao-gold">—</strong></span>
-                <span>&bull;</span>
-                <span>Κυνήγι του 21ου</span>
+              <p class="text-[11px] sm:text-xs text-emerald-200/75 flex items-center gap-1.5 truncate">
+                <span class="truncate">Προπονητής: <strong id="header-manager-name" class="text-pao-gold">—</strong></span>
+                <span class="hidden sm:inline">&bull;</span>
+                <span class="hidden sm:inline">Κυνήγι του 21ου</span>
               </p>
             </div>
           </div>
 
           <!-- Συνοπτικά Στατιστικά Κινητού -->
-          <div class="flex lg:hidden items-center gap-2 text-xs font-bold">
-            <button onclick="openLeaderboardModal()" class="px-2.5 py-1 rounded-lg bg-pao-gold/20 hover:bg-pao-gold/30 border border-pao-gold/50 text-pao-gold cursor-pointer" title="Παγκόσμια Κατάταξη">🏆</button>
+          <div class="flex lg:hidden items-center gap-1.5 text-[11px] font-bold shrink-0">
             <span id="mobile-md" class="px-2 py-1 rounded-lg bg-emerald-950 border border-emerald-800 text-emerald-200">Αγ. 13/26</span>
-            <span id="mobile-pos" class="px-2 py-1 rounded-lg bg-pao-gold/20 border border-pao-gold/40 text-pao-gold">1ος</span>
+            <span id="mobile-pos" class="px-2 py-1 rounded-lg bg-pao-gold/20 border border-pao-gold/40 text-pao-gold">1ος (33)</span>
           </div>
         </div>
 
-        <!-- Δείκτες Κατάστασης -->
-        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-2.5 items-center">
+        <!-- Δείκτες Κατάστασης: Μία slim γραμμή σε κινητό, πλήρης μπάρα σε desktop -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2.5 items-center">
           <div class="hidden sm:flex items-center gap-2 bg-pao-deep/80 border border-emerald-800/60 rounded-xl px-3 py-1.5">
             <div>
               <div class="text-[10px] uppercase tracking-wider text-emerald-300/70 font-semibold">Αγωνιστική</div>
@@ -168,9 +193,9 @@
             </div>
           </div>
 
-          <div class="bg-pao-deep/80 border border-emerald-800/60 rounded-xl px-2.5 py-1.5">
-            <div class="flex justify-between items-center text-[10px] font-semibold mb-1">
-              <span class="text-emerald-200/80 truncate">Διοίκηση (Αλαφούζος)</span>
+          <div class="bg-pao-deep/80 border border-emerald-800/60 rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-1 sm:py-1.5">
+            <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-semibold mb-0.5 sm:mb-1">
+              <span class="text-emerald-200/80 truncate"><span class="sm:hidden">Διοίκ.</span><span class="hidden sm:inline">Διοίκηση (Αλαφούζος)</span></span>
               <span id="val-board" class="text-white font-bold">82%</span>
             </div>
             <div class="w-full h-1.5 bg-emerald-950 rounded-full overflow-hidden">
@@ -178,9 +203,9 @@
             </div>
           </div>
 
-          <div class="bg-pao-deep/80 border border-emerald-800/60 rounded-xl px-2.5 py-1.5">
-            <div class="flex justify-between items-center text-[10px] font-semibold mb-1">
-              <span class="text-emerald-200/80 truncate">Κόσμος (Θύρα 13)</span>
+          <div class="bg-pao-deep/80 border border-emerald-800/60 rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-1 sm:py-1.5">
+            <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-semibold mb-0.5 sm:mb-1">
+              <span class="text-emerald-200/80 truncate"><span class="sm:hidden">Θύρα 13</span><span class="hidden sm:inline">Κόσμος (Θύρα 13)</span></span>
               <span id="val-fans" class="text-white font-bold">85%</span>
             </div>
             <div class="w-full h-1.5 bg-emerald-950 rounded-full overflow-hidden">
@@ -188,9 +213,9 @@
             </div>
           </div>
 
-          <div class="col-span-2 sm:col-span-1 bg-pao-deep/80 border border-emerald-800/60 rounded-xl px-2.5 py-1.5">
-            <div class="flex justify-between items-center text-[10px] font-semibold mb-1">
-              <span class="text-emerald-200/80 truncate">Ηθικό Ομάδας</span>
+          <div class="bg-pao-deep/80 border border-emerald-800/60 rounded-lg sm:rounded-xl px-2 sm:px-2.5 py-1 sm:py-1.5">
+            <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-semibold mb-0.5 sm:mb-1">
+              <span class="text-emerald-200/80 truncate">Ηθικό</span>
               <span id="val-morale" class="text-white font-bold">88%</span>
             </div>
             <div class="w-full h-1.5 bg-emerald-950 rounded-full overflow-hidden">
@@ -207,48 +232,38 @@
     </div>
   </header>
 
-  <!-- ΕΝΑΛΛΑΓΗ ΚΑΡΤΕΛΩΝ ΚΙΝΗΤΟΥ -->
-  <div class="lg:hidden sticky top-[116px] sm:top-[108px] z-30 bg-pao-darker/95 border-b border-emerald-900/60 px-3 py-2 flex gap-2">
-    <button onclick="switchMobileTab('league')" id="tab-btn-league" class="flex-1 py-2 text-xs font-bold rounded-lg bg-pao-green text-white shadow cursor-pointer">
-      Βαθμολογία &amp; Αγώνας
-    </button>
-    <button onclick="switchMobileTab('tactics')" id="tab-btn-tactics" class="flex-1 py-2 text-xs font-bold rounded-lg bg-pao-deep text-emerald-300 border border-emerald-800/60 cursor-pointer">
-      Τακτική &amp; 11άδες
-    </button>
-  </div>
-
   <!-- ΚΥΡΙΟΣ ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3.5 sm:py-5 pb-24 lg:pb-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
 
-    <!-- ΑΡΙΣΤΕΡΗ ΣΤΗΛΗ: ΕΠΟΜΕΝΟΣ ΑΓΩΝΑΣ & ΒΑΘΜΟΛΟΓΙΑ -->
-    <section id="panel-league" class="lg:col-span-6 flex flex-col gap-5">
+    <!-- ΑΡΙΣΤΕΡΗ ΣΤΗΛΗ: ΕΠΟΜΕΝΟΣ ΑΓΩΝΑΣ, ΒΑΘΜΟΛΟΓΙΑ & ΝΕΑ -->
+    <section id="panel-league" class="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
 
       <!-- ΚΑΡΤΑ ΕΠΟΜΕΝΟΥ ΑΓΩΝΑ -->
-      <div class="bg-gradient-to-br from-pao-deep via-[#073623] to-pao-darker border border-emerald-700/50 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
+      <div id="card-next-match" class="bg-gradient-to-br from-pao-deep via-[#073623] to-pao-darker border border-emerald-700/50 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
         <div class="absolute -right-10 -top-10 w-40 h-40 bg-pao-green/15 rounded-full blur-2xl pointer-events-none"></div>
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 flex-wrap">
             <span id="fixture-md-badge" class="px-2.5 py-0.5 rounded-md bg-pao-gold/20 text-pao-gold border border-pao-gold/40 text-xs font-bold uppercase tracking-wider">13η Αγωνιστική</span>
-            <span id="fixture-venue" class="text-xs text-emerald-200/80 font-medium">ΟΑΚΑ (Εντός)</span>
+            <span id="fixture-venue" class="text-xs text-emerald-200/80 font-medium">Λεωφόρος (Εντός)</span>
           </div>
-          <span id="fixture-derby-tag" class="hidden px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 border border-red-500/40 text-[11px] font-bold uppercase">Ντέρμπι</span>
+          <span id="fixture-derby-tag" class="hidden px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 border border-red-500/40 text-[11px] font-bold uppercase shrink-0">Ντέρμπι</span>
         </div>
 
         <div class="grid grid-cols-3 items-center gap-2 my-3 text-center">
           <div class="flex flex-col items-center">
-            <div id="fix-home-badge" class="w-14 h-14 rounded-2xl bg-white/10 border border-emerald-500/50 flex items-center justify-center p-1.5 mb-1.5 shadow"></div>
-            <div id="fix-home-name" class="font-bold text-sm sm:text-base text-white leading-tight">Παναθηναϊκός</div>
+            <div id="fix-home-badge" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-emerald-500/50 flex items-center justify-center p-1.5 mb-1.5 shadow"></div>
+            <div id="fix-home-name" class="font-bold text-xs sm:text-base text-white leading-tight">Παναθηναϊκός</div>
             <div id="fix-home-str" class="text-[11px] text-emerald-300 font-semibold mt-0.5">11άδα: 80</div>
           </div>
 
           <div class="flex flex-col items-center">
             <span class="text-xs font-black tracking-widest text-emerald-400/70 uppercase">VS</span>
-            <div id="fix-odds" class="mt-1 text-[11px] px-2 py-0.5 rounded-full bg-black/30 text-emerald-200/80 border border-emerald-800/60">Φαβορί</div>
+            <div id="fix-odds" class="mt-1 text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-black/30 text-emerald-200/80 border border-emerald-800/60">Φαβορί</div>
           </div>
 
           <div class="flex flex-col items-center">
-            <div id="fix-away-badge" class="w-14 h-14 rounded-2xl bg-white/10 border border-slate-600/50 flex items-center justify-center p-1.5 mb-1.5 shadow"></div>
-            <div id="fix-away-name" class="font-bold text-sm sm:text-base text-white leading-tight">Αντίπαλος</div>
+            <div id="fix-away-badge" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-slate-600/50 flex items-center justify-center p-1.5 mb-1.5 shadow"></div>
+            <div id="fix-away-name" class="font-bold text-xs sm:text-base text-white leading-tight">Αντίπαλος</div>
             <div id="fix-away-str" class="text-[11px] text-slate-300 font-semibold mt-0.5">ΔΥΝ: 75</div>
           </div>
         </div>
@@ -259,18 +274,18 @@
             <span class="text-sky-300 font-extrabold shrink-0">🔍 Αντίπαλος:</span>
             <span id="fix-opp-scout-summary" class="text-emerald-100/90 truncate font-semibold">4-2-3-1 • Ισορροπημένη</span>
           </div>
-          <button onclick="openOpponentScoutView()" class="px-2.5 py-1 rounded-lg bg-sky-900/70 hover:bg-sky-800 border border-sky-500/50 text-sky-200 font-bold text-[11px] transition cursor-pointer shrink-0">
+          <button onclick="openOpponentScoutView()" class="px-2.5 py-1.5 rounded-lg bg-sky-900/70 hover:bg-sky-800 active:scale-95 border border-sky-500/50 text-sky-200 font-bold text-[11px] transition cursor-pointer shrink-0">
             Δες 11άδα Αντιπάλου →
           </button>
         </div>
 
         <!-- Κουμπιά Ενεργειών -->
         <div class="mt-3.5 flex flex-col sm:flex-row gap-2.5">
-          <button onclick="openMatchModal()" id="btn-play-match" class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-pao-green to-pao-bright hover:from-emerald-600 hover:to-emerald-500 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-lg shadow-emerald-950/80 transition transform active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+          <button onclick="openMatchModal()" id="btn-play-match" class="flex-1 py-3.5 sm:py-3 px-5 rounded-xl bg-gradient-to-r from-pao-green to-pao-bright hover:from-emerald-600 hover:to-emerald-500 text-white font-extrabold text-base tracking-wide shadow-lg shadow-emerald-950/80 transition transform active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
             ΠΑΙΞΕ ΑΓΩΝΑ
           </button>
-          <button onclick="triggerLightRecovery()" id="btn-light-recovery" class="py-3 px-4 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer" title="Ελαφρά αποθεραπεία για όλο το ρόστερ (+8% Αντοχή σε όλους, διαθέσιμο κάθε 3 αγωνιστικές)">
+          <button onclick="triggerLightRecovery()" id="btn-light-recovery" class="py-3 px-4 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 active:scale-[0.98] border border-emerald-700/60 text-emerald-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer" title="Ελαφρά αποθεραπεία για όλο το ρόστερ (+8% Αντοχή σε όλους, διαθέσιμο κάθε 3 αγωνιστικές)">
             <span>⚡ Αποθεραπεία</span>
             <span id="recovery-status" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-800 text-emerald-200">Έτοιμο</span>
           </button>
@@ -280,17 +295,17 @@
         <div id="upcoming-schedule-strip" class="mt-3 pt-3 border-t border-emerald-800/50 flex items-center gap-1.5 overflow-x-auto text-[11px]"></div>
       </div>
 
-      <!-- ΚΑΡΤΑ ΒΑΘΜΟΛΟΓΙΑΣ -->
-      <div class="bg-pao-deep/60 border border-emerald-900/70 rounded-2xl shadow-xl overflow-hidden flex flex-col">
-        <div class="px-4 py-3 border-b border-emerald-900/70 flex items-center justify-between bg-pao-darker/60">
+      <!-- ΚΑΡΤΑ ΒΑΘΜΟΛΟΓΙΑΣ (ZERO-SCROLL ΣΕ ΚΙΝΗΤΟ) -->
+      <div id="card-league-table" class="hidden lg:flex bg-pao-deep/60 border border-emerald-900/70 rounded-2xl shadow-xl overflow-hidden flex-col">
+        <div class="px-3.5 sm:px-4 py-3 border-b border-emerald-900/70 flex items-center justify-between bg-pao-darker/60 gap-2">
           <div>
             <h2 id="table-title" class="text-sm sm:text-base font-extrabold text-white tracking-tight">Super League Ελλάδας 2026–27</h2>
             <p id="table-subtitle" class="text-[11px] text-emerald-300/70">Οι 4 πρώτοι προκρίνονται στα Play-offs Πρωταθλητή</p>
           </div>
-          <div class="flex items-center gap-2 text-[10px] font-semibold">
+          <div class="flex items-center gap-2 text-[10px] font-semibold shrink-0">
             <span class="flex items-center gap-1 text-emerald-300"><span class="w-2 h-2 rounded-full bg-pao-gold"></span>1–4</span>
             <span class="flex items-center gap-1 text-sky-300"><span class="w-2 h-2 rounded-full bg-sky-500"></span>5–8</span>
-            <span class="flex items-center gap-1 text-orange-300"><span class="w-2 h-2 rounded-full bg-orange-500"></span>9–14</span>
+            <span class="hidden sm:flex items-center gap-1 text-orange-300"><span class="w-2 h-2 rounded-full bg-orange-500"></span>9–14</span>
           </div>
         </div>
 
@@ -298,17 +313,17 @@
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-pao-darker/80 text-emerald-300/70 uppercase text-[10px] tracking-wider border-b border-emerald-900/70">
-                <th class="py-2.5 pl-3 pr-1.5 w-8 text-center">#</th>
-                <th class="py-2.5 px-2">Ομάδα</th>
+                <th class="py-2.5 pl-2.5 sm:pl-3 pr-1 w-7 sm:w-8 text-center">#</th>
+                <th class="py-2.5 px-1.5 sm:px-2">Ομάδα</th>
                 <th class="py-2.5 px-1.5 text-center">Αγ</th>
-                <th class="py-2.5 px-1.5 text-center">Ν</th>
-                <th class="py-2.5 px-1.5 text-center">Ι</th>
-                <th class="py-2.5 px-1.5 text-center">Η</th>
-                <th class="py-2.5 px-1.5 text-center hidden sm:table-cell">ΓΥ</th>
-                <th class="py-2.5 px-1.5 text-center hidden sm:table-cell">ΓΚ</th>
+                <th class="py-2.5 px-1.5 text-center hidden sm:table-cell">Ν</th>
+                <th class="py-2.5 px-1.5 text-center hidden sm:table-cell">Ι</th>
+                <th class="py-2.5 px-1.5 text-center hidden sm:table-cell">Η</th>
+                <th class="py-2.5 px-1.5 text-center hidden md:table-cell">ΓΥ</th>
+                <th class="py-2.5 px-1.5 text-center hidden md:table-cell">ΓΚ</th>
                 <th class="py-2.5 px-1.5 text-center">ΔΤ</th>
-                <th class="py-2.5 px-2 text-center font-extrabold text-white">Βαθ</th>
-                <th class="py-2.5 pl-1.5 pr-3 text-right">Φόρμα</th>
+                <th class="py-2.5 px-1.5 sm:px-2 text-center font-extrabold text-white">Βαθ</th>
+                <th class="py-2.5 pl-1 pr-2.5 sm:pr-3 text-right">Φόρμα</th>
               </tr>
             </thead>
             <tbody id="league-table-body" class="divide-y divide-emerald-950/80"></tbody>
@@ -317,33 +332,33 @@
       </div>
 
       <!-- ΝΕΑ ΑΠΟ ΤΟ ΚΟΡΩΠΙ -->
-      <div class="bg-pao-deep/50 border border-emerald-900/60 rounded-2xl p-4">
+      <div id="card-club-news" class="bg-pao-deep/50 border border-emerald-900/60 rounded-2xl p-4">
         <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300/80 mb-2">Νέα από το Κορωπί</h3>
-        <div id="club-feed" class="space-y-1.5 text-xs text-emerald-100/85 max-h-32 overflow-y-auto pr-1"></div>
+        <div id="club-feed" class="space-y-1.5 text-xs text-emerald-100/85 max-h-36 overflow-y-auto pr-1"></div>
       </div>
     </section>
 
     <!-- ΔΕΞΙΑ ΣΤΗΛΗ: ΤΑΚΤΙΚΗ, Η 11ΑΔΑ ΜΟΥ & ΣΚΑΟΥΤΙΝΓΚ ΑΝΤΙΠΑΛΟΥ -->
-    <section id="panel-tactics" class="hidden lg:flex lg:col-span-6 flex-col gap-4">
+    <section id="panel-tactics" class="hidden lg:flex lg:col-span-6 flex-col gap-3.5 sm:gap-4">
 
       <!-- ΕΝΑΛΛΑΓΗ ΠΡΟΒΟΛΗΣ: Η 11ΑΔΑ ΜΟΥ vs 11ΑΔΑ ΑΝΤΙΠΑΛΟΥ -->
       <div class="grid grid-cols-2 gap-2 bg-pao-deep/70 p-1.5 rounded-2xl border border-emerald-900/70">
-        <button id="pitch-tab-pao" onclick="switchPitchView('pao')" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-green text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5">
+        <button id="pitch-tab-pao" onclick="switchPitchView('pao')" class="py-2.5 sm:py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-green text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5">
           <span>☘️ Η 11άδα μου (ΠΑΟ)</span>
         </button>
-        <button id="pitch-tab-opp" onclick="switchPitchView('opp')" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-darker/70 text-sky-300 hover:text-white border border-sky-900/60 transition cursor-pointer flex items-center justify-center gap-1.5">
-          <span>🔍 11άδα Αντιπάλου</span>
+        <button id="pitch-tab-opp" onclick="switchPitchView('opp')" class="py-2.5 sm:py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-darker/70 text-sky-300 hover:text-white border border-sky-900/60 transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🔍 Αντίπαλος</span>
           <span id="opp-tab-form-badge" class="px-1.5 py-0.5 rounded bg-sky-950 text-sky-200 text-[10px]">4-2-3-1</span>
         </button>
       </div>
 
       <!-- ΜΠΑΡΑ ΤΑΚΤΙΚΗΣ & ΤΑΚΤΙΚΟ ΠΛΕΟΝΕΚΤΗΜΑ -->
-      <div class="bg-pao-deep/70 border border-emerald-900/70 rounded-2xl p-3.5 shadow-lg space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
+      <div class="bg-pao-deep/70 border border-emerald-900/70 rounded-2xl p-3 sm:p-3.5 shadow-lg space-y-2.5 sm:space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2.5">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
             <div>
               <label class="block text-[10px] uppercase tracking-wider text-emerald-300/70 font-bold mb-1">Σχηματισμός ΠΑΟ</label>
-              <select id="select-formation" onchange="changeFormation(this.value)" class="bg-pao-darker border border-emerald-700/70 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-pao-gold cursor-pointer">
+              <select id="select-formation" onchange="changeFormation(this.value)" class="w-full bg-pao-darker border border-emerald-700/70 text-white text-base sm:text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-pao-gold cursor-pointer">
                 <option value="4-3-3">4-3-3</option>
                 <option value="4-2-3-1">4-2-3-1</option>
                 <option value="3-5-2">3-5-2</option>
@@ -353,7 +368,7 @@
             </div>
             <div>
               <label class="block text-[10px] uppercase tracking-wider text-emerald-300/70 font-bold mb-1">Νοοτροπία ΠΑΟ</label>
-              <select id="select-mentality" onchange="changeMentality(this.value)" class="bg-pao-darker border border-emerald-700/70 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-pao-gold cursor-pointer">
+              <select id="select-mentality" onchange="changeMentality(this.value)" class="w-full bg-pao-darker border border-emerald-700/70 text-white text-base sm:text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-pao-gold cursor-pointer">
                 <option value="Defensive">Αμυντική</option>
                 <option value="Balanced" selected>Ισορροπημένη</option>
                 <option value="Attacking">Επιθετική</option>
@@ -362,12 +377,12 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5">
-            <div class="text-right">
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
+            <div class="text-left sm:text-right">
               <div class="text-[10px] uppercase tracking-wider text-emerald-300/70 font-bold">Βαθμ. 11άδας</div>
               <div id="xi-rating-display" class="text-base font-black text-pao-gold leading-none">80.5</div>
             </div>
-            <button onclick="autoPickBestXI()" class="px-3 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 text-white text-xs font-bold border border-emerald-600/50 transition cursor-pointer">
+            <button onclick="autoPickBestXI()" class="px-3.5 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold border border-emerald-600/50 transition cursor-pointer">
               Αυτόματη 11άδα
             </button>
           </div>
@@ -381,8 +396,8 @@
       </div>
 
       <!-- ΠΡΟΒΟΛΗ Α: ΔΙΑΔΡΑΣΤΙΚΟ ΓΗΠΕΔΟ ΠΑΝΑΘΗΝΑΪΚΟΥ -->
-      <div id="pao-pitch-container" class="flex flex-col gap-4">
-        <div class="relative w-full aspect-[4/4.6] sm:aspect-[4/4.1] rounded-2xl pitch-bg border-2 border-emerald-400/40 overflow-hidden shadow-2xl select-none">
+      <div id="pao-pitch-container" class="flex flex-col gap-3.5 sm:gap-4">
+        <div class="relative w-full aspect-[4/4.7] sm:aspect-[4/4.1] rounded-2xl pitch-bg border-2 border-emerald-400/40 overflow-hidden shadow-2xl select-none">
           <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-45" viewBox="0 0 400 440" preserveAspectRatio="none">
             <rect x="10" y="10" width="380" height="420" fill="none" stroke="white" stroke-width="2"/>
             <line x1="10" y1="220" x2="390" y2="220" stroke="white" stroke-width="2"/>
@@ -394,8 +409,8 @@
             <rect x="155" y="406" width="90" height="24" fill="none" stroke="white" stroke-width="2"/>
           </svg>
 
-          <div id="swap-hint" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/65 backdrop-blur text-[11px] font-semibold text-emerald-100 border border-white/15 pointer-events-none whitespace-nowrap">
-            Πάτα σε 2 παίκτες (γήπεδο ή πάγκο) για αλλαγή
+          <div id="swap-hint" class="absolute top-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/65 backdrop-blur text-[10px] sm:text-[11px] font-semibold text-emerald-100 border border-white/15 pointer-events-none whitespace-nowrap max-w-[94%] truncate">
+            Πάτα παίκτη για αλλαγή
           </div>
 
           <div id="pitch-players" class="absolute inset-0"></div>
@@ -417,15 +432,15 @@
         <!-- Αναφορά Σκάουτινγκ -->
         <div class="bg-slate-900/80 border border-sky-800/60 rounded-2xl p-3.5 shadow-lg">
           <div class="flex items-center justify-between gap-3 mb-2">
-            <div class="flex items-center gap-2.5">
-              <div id="opp-scout-logo" class="w-10 h-10 rounded-xl bg-white/10 border border-sky-700/60 flex items-center justify-center p-1"></div>
-              <div>
-                <h3 id="opp-scout-name" class="text-sm font-black text-white">Αντίπαλος</h3>
-                <div id="opp-scout-meta" class="text-[11px] text-sky-300 font-semibold">Σύστημα: 4-2-3-1 • Υψηλό Πρέσινγκ</div>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="opp-scout-logo" class="w-10 h-10 rounded-xl bg-white/10 border border-sky-700/60 flex items-center justify-center p-1 shrink-0"></div>
+              <div class="min-w-0">
+                <h3 id="opp-scout-name" class="text-sm font-black text-white truncate">Αντίπαλος</h3>
+                <div id="opp-scout-meta" class="text-[11px] text-sky-300 font-semibold leading-snug">Σύστημα: 4-2-3-1 • Υψηλό Πρέσινγκ</div>
               </div>
             </div>
-            <div class="text-right">
-              <div class="text-[10px] uppercase text-sky-300/70 font-bold">Δύναμη 11άδας</div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] uppercase text-sky-300/70 font-bold">Δύναμη</div>
               <div id="opp-scout-str" class="text-base font-black text-pao-gold">79</div>
             </div>
           </div>
@@ -435,7 +450,7 @@
         </div>
 
         <!-- Γήπεδο Αντιπάλου -->
-        <div class="relative w-full aspect-[4/4.6] sm:aspect-[4/4.1] rounded-2xl pitch-bg-opp border-2 border-sky-400/40 overflow-hidden shadow-2xl select-none">
+        <div class="relative w-full aspect-[4/4.7] sm:aspect-[4/4.1] rounded-2xl pitch-bg-opp border-2 border-sky-400/40 overflow-hidden shadow-2xl select-none">
           <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-35" viewBox="0 0 400 440" preserveAspectRatio="none">
             <rect x="10" y="10" width="380" height="420" fill="none" stroke="white" stroke-width="2"/>
             <line x1="10" y1="220" x2="390" y2="220" stroke="white" stroke-width="2"/>
@@ -447,64 +462,103 @@
             <rect x="155" y="406" width="90" height="24" fill="none" stroke="white" stroke-width="2"/>
           </svg>
 
-          <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/70 backdrop-blur text-[11px] font-bold text-sky-200 border border-sky-400/30 pointer-events-none whitespace-nowrap">
+          <div class="absolute top-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/70 backdrop-blur text-[10px] sm:text-[11px] font-bold text-sky-200 border border-sky-400/30 pointer-events-none whitespace-nowrap">
             Πιθανή Αρχική 11άδα Αντιπάλου
           </div>
 
           <div id="opp-pitch-players" class="absolute inset-0"></div>
         </div>
 
-        <button onclick="switchPitchView('pao')" class="w-full py-2.5 rounded-xl bg-pao-green/90 hover:bg-pao-bright text-white font-extrabold text-xs transition cursor-pointer">
+        <button onclick="switchPitchView('pao')" class="w-full py-3 rounded-xl bg-pao-green/90 hover:bg-pao-bright active:scale-[0.98] text-white font-extrabold text-xs transition cursor-pointer">
           ← Επιστροφή στη δική μου 11άδα για προσαρμογή τακτικής
         </button>
       </div>
     </section>
   </main>
 
+  <!-- NATIVE-STYLE ΚΑΤΩ ΜΠΑΡΑ ΠΛΟΗΓΗΣΗΣ (ΜΟΝΟ ΣΕ ΚΙΝΗΤΑ / TABLETS < 1024px) -->
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-pao-darker/95 backdrop-blur-md border-t border-emerald-800/80 shadow-[0_-8px_25px_rgba(0,0,0,0.45)] pb-safe">
+    <div class="grid grid-cols-4 max-w-lg mx-auto px-1 pt-1.5">
+      <button onclick="switchMobileTab('match')" id="nav-btn-match" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-pao-gold font-extrabold transition cursor-pointer">
+        <span class="text-lg leading-none mb-1">⚽</span>
+        <span class="text-[10px] tracking-tight">Αγώνας</span>
+      </button>
+      <button onclick="switchMobileTab('table')" id="nav-btn-table" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-300/70 font-semibold transition cursor-pointer">
+        <span class="text-lg leading-none mb-1">📊</span>
+        <span class="text-[10px] tracking-tight">Βαθμολογία</span>
+      </button>
+      <button onclick="switchMobileTab('tactics')" id="nav-btn-tactics" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-300/70 font-semibold transition cursor-pointer">
+        <span class="text-lg leading-none mb-1">📋</span>
+        <span class="text-[10px] tracking-tight">Τακτική</span>
+      </button>
+      <button onclick="openLeaderboardModal()" id="nav-btn-lb" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-300/70 font-semibold transition cursor-pointer">
+        <span class="text-lg leading-none mb-1">🏆</span>
+        <span class="text-[10px] tracking-tight">Κατάταξη</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SLIDE-UP ΣΥΡΤΑΡΙ ΑΛΛΑΓΗΣ ΠΑΙΚΤΗ (ΜΟΝΟ ΣΕ ΚΙΝΗΤΑ) -->
+  <div id="mobile-sub-drawer" class="lg:hidden fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex flex-col justify-end" onclick="if(event.target===this) closeMobileSubDrawer()">
+    <div class="bg-pao-darker border-t-2 border-emerald-600/80 rounded-t-3xl max-h-[78dvh] flex flex-col shadow-2xl slide-up pb-safe">
+      <div class="w-10 h-1 bg-emerald-700/80 rounded-full mx-auto mt-2.5 mb-1"></div>
+      <div class="px-4 py-2.5 border-b border-emerald-900/70 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="drawer-sub-title" class="text-sm font-black text-white truncate">Αλλαγή Παίκτη</div>
+          <div id="drawer-sub-subtitle" class="text-[11px] text-emerald-300/80 font-semibold">🟢 Φυσική θέση &bull; 🔵 2η θέση</div>
+        </div>
+        <button onclick="closeMobileSubDrawer()" class="px-3 py-1.5 rounded-xl bg-emerald-950 border border-emerald-700/70 text-emerald-200 text-xs font-bold cursor-pointer shrink-0">
+          ✕ Κλείσιμο
+        </button>
+      </div>
+      <div id="drawer-sub-list" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 gap-2"></div>
+    </div>
+  </div>
+
   <!-- ΠΑΡΑΘΥΡΟ ΖΩΝΤΑΝΗΣ ΠΡΟΣΟΜΟΙΩΣΗΣ ΑΓΩΝΑ -->
-  <div id="match-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-pao-darker border border-emerald-700/70 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden fade-in">
-      <div class="bg-gradient-to-r from-pao-deep via-[#083b26] to-pao-deep p-4 sm:p-5 border-b border-emerald-800/70">
-        <div class="flex items-center justify-between text-xs text-emerald-300/80 font-semibold mb-3">
-          <span id="modal-match-md">13η Αγωνιστική &bull; ΟΑΚΑ</span>
-          <span id="modal-match-clock" class="px-2.5 py-0.5 rounded-full bg-black/50 text-pao-gold font-extrabold border border-pao-gold/40">0'</span>
+  <div id="match-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5">
+    <div class="bg-pao-darker border border-emerald-700/70 rounded-2xl max-w-2xl w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-pao-deep via-[#083b26] to-pao-deep p-3.5 sm:p-5 border-b border-emerald-800/70">
+        <div class="flex items-center justify-between text-[11px] sm:text-xs text-emerald-300/80 font-semibold mb-2.5">
+          <span id="modal-match-md" class="truncate mr-2">13η Αγωνιστική &bull; Λεωφόρος</span>
+          <span id="modal-match-clock" class="px-2.5 py-0.5 rounded-full bg-black/50 text-pao-gold font-extrabold border border-pao-gold/40 shrink-0">0'</span>
         </div>
         <div class="grid grid-cols-3 items-center text-center gap-2">
           <div class="flex flex-col items-center">
-            <div id="modal-home-logo" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/10 border border-emerald-700/60 flex items-center justify-center p-1.5 mb-1.5 shadow"></div>
-            <div id="modal-home-name" class="font-extrabold text-sm sm:text-lg text-white">Παναθηναϊκός</div>
-            <div id="modal-home-scorers" class="text-[10px] text-emerald-300/80 mt-1 space-y-0.5"></div>
+            <div id="modal-home-logo" class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-white/10 border border-emerald-700/60 flex items-center justify-center p-1.5 mb-1 shadow"></div>
+            <div id="modal-home-name" class="font-extrabold text-xs sm:text-lg text-white leading-tight">Παναθηναϊκός</div>
+            <div id="modal-home-scorers" class="text-[10px] text-emerald-300/80 mt-0.5 space-y-0.5"></div>
           </div>
-          <div class="flex items-center justify-center gap-3">
+          <div class="flex items-center justify-center gap-2.5 sm:gap-3">
             <span id="modal-home-score" class="text-3xl sm:text-5xl font-black text-white">0</span>
-            <span class="text-xl text-emerald-500 font-bold">-</span>
+            <span class="text-lg sm:text-xl text-emerald-500 font-bold">-</span>
             <span id="modal-away-score" class="text-3xl sm:text-5xl font-black text-white">0</span>
           </div>
           <div class="flex flex-col items-center">
-            <div id="modal-away-logo" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/10 border border-emerald-700/60 flex items-center justify-center p-1.5 mb-1.5 shadow"></div>
-            <div id="modal-away-name" class="font-extrabold text-sm sm:text-lg text-white">Αντίπαλος</div>
-            <div id="modal-away-scorers" class="text-[10px] text-emerald-300/80 mt-1 space-y-0.5"></div>
+            <div id="modal-away-logo" class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-white/10 border border-emerald-700/60 flex items-center justify-center p-1.5 mb-1 shadow"></div>
+            <div id="modal-away-name" class="font-extrabold text-xs sm:text-lg text-white leading-tight">Αντίπαλος</div>
+            <div id="modal-away-scorers" class="text-[10px] text-emerald-300/80 mt-0.5 space-y-0.5"></div>
           </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-emerald-800/60 grid grid-cols-3 gap-2 text-center text-[11px]">
-          <div class="bg-black/25 rounded-lg py-1.5 px-2">
+        <div class="mt-3 pt-2.5 border-t border-emerald-800/60 grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-[10px] sm:text-[11px]">
+          <div class="bg-black/25 rounded-lg py-1 px-1.5 sm:px-2">
             <div class="text-emerald-300/70 font-semibold mb-0.5">Κατοχή</div>
-            <div class="flex justify-between font-extrabold text-white px-2">
+            <div class="flex justify-between font-extrabold text-white px-1 sm:px-2">
               <span id="stat-home-poss">50%</span>
               <span id="stat-away-poss">50%</span>
             </div>
           </div>
-          <div class="bg-black/25 rounded-lg py-1.5 px-2">
+          <div class="bg-black/25 rounded-lg py-1 px-1.5 sm:px-2">
             <div class="text-emerald-300/70 font-semibold mb-0.5">Τελικές</div>
-            <div class="flex justify-between font-extrabold text-white px-2">
+            <div class="flex justify-between font-extrabold text-white px-1 sm:px-2">
               <span id="stat-home-shots">0</span>
               <span id="stat-away-shots">0</span>
             </div>
           </div>
-          <div class="bg-black/25 rounded-lg py-1.5 px-2">
+          <div class="bg-black/25 rounded-lg py-1 px-1.5 sm:px-2">
             <div class="text-emerald-300/70 font-semibold mb-0.5">Στην Εστία</div>
-            <div class="flex justify-between font-extrabold text-white px-2">
+            <div class="flex justify-between font-extrabold text-white px-1 sm:px-2">
               <span id="stat-home-sot">0</span>
               <span id="stat-away-sot">0</span>
             </div>
@@ -512,39 +566,39 @@
         </div>
       </div>
 
-      <div class="px-4 py-2.5 bg-pao-deep/80 border-b border-emerald-900/70 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <span class="text-[11px] font-bold text-emerald-300/70 mr-1">Ταχύτητα:</span>
-          <button id="spd-normal" onclick="setMatchSpeed('normal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-pao-green text-white border border-emerald-400/50 cursor-pointer">Κανονική</button>
-          <button id="spd-fast" onclick="setMatchSpeed('fast')" class="px-3 py-1 rounded-lg text-xs font-bold bg-pao-deep text-emerald-300 border border-emerald-800 cursor-pointer">Γρήγορη</button>
-          <button id="spd-instant" onclick="setMatchSpeed('instant')" class="px-3 py-1 rounded-lg text-xs font-bold bg-pao-deep text-emerald-300 border border-emerald-800 cursor-pointer">Τελικό Σκορ</button>
+      <div class="px-3.5 sm:px-4 py-2 bg-pao-deep/80 border-b border-emerald-900/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 w-full sm:w-auto justify-between sm:justify-start">
+          <span class="text-[11px] font-bold text-emerald-300/70 hidden sm:inline mr-1">Ταχύτητα:</span>
+          <button id="spd-normal" onclick="setMatchSpeed('normal')" class="flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold bg-pao-green text-white border border-emerald-400/50 cursor-pointer">Κανονική</button>
+          <button id="spd-fast" onclick="setMatchSpeed('fast')" class="flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold bg-pao-deep text-emerald-300 border border-emerald-800 cursor-pointer">Γρήγορη</button>
+          <button id="spd-instant" onclick="setMatchSpeed('instant')" class="flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold bg-pao-deep text-emerald-300 border border-emerald-800 cursor-pointer">Τελικό Σκορ</button>
         </div>
 
-        <div id="halftime-bar" class="hidden w-full mt-2 pt-2 border-t border-emerald-800/70 flex flex-wrap items-center justify-between gap-2">
+        <div id="halftime-bar" class="hidden w-full mt-1.5 pt-2 border-t border-emerald-800/70 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-extrabold text-pao-gold">Ημίχρονο — Αλλαγή Νοοτροπίας:</span>
-            <select id="ht-mentality" class="bg-pao-darker border border-emerald-700/70 text-white text-xs font-bold rounded-lg px-2 py-1 focus:outline-none">
+            <span class="text-xs font-extrabold text-pao-gold">Ημίχρονο:</span>
+            <select id="ht-mentality" class="bg-pao-darker border border-emerald-700/70 text-white text-base sm:text-xs font-bold rounded-lg px-2 py-1 focus:outline-none">
               <option value="Defensive">Αμυντική</option>
               <option value="Balanced">Ισορροπημένη</option>
               <option value="Attacking">Επιθετική</option>
               <option value="All-Out Attack">Φουλ Επίθεση</option>
             </select>
           </div>
-          <button onclick="resumeSecondHalf()" class="px-4 py-1.5 rounded-lg bg-pao-gold hover:bg-amber-400 text-pao-darker font-extrabold text-xs cursor-pointer transition">
+          <button onclick="resumeSecondHalf()" class="w-full sm:w-auto px-4 py-2 sm:py-1.5 rounded-lg bg-pao-gold hover:bg-amber-400 text-pao-darker font-extrabold text-xs cursor-pointer transition">
             Έναρξη Β' Ημιχρόνου ▶
           </button>
         </div>
       </div>
 
-      <div id="match-commentary" class="flex-1 overflow-y-auto p-4 space-y-2 text-xs sm:text-sm min-h-[210px] max-h-[340px] bg-pao-darker"></div>
+      <div id="match-commentary" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 text-xs sm:text-sm min-h-[180px] bg-pao-darker"></div>
 
-      <div id="other-results-panel" class="hidden px-4 py-3 bg-pao-deep/60 border-t border-emerald-900/70">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300/80 mb-2">Άλλα Αποτελέσματα Αγωνιστικής</div>
+      <div id="other-results-panel" class="hidden px-3.5 sm:px-4 py-2.5 bg-pao-deep/60 border-t border-emerald-900/70 max-h-32 overflow-y-auto">
+        <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-300/80 mb-1.5">Άλλα Αποτελέσματα Αγωνιστικής</div>
         <div id="other-results-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs"></div>
       </div>
 
-      <div class="p-3.5 bg-pao-darker border-t border-emerald-900/70 flex justify-end">
-        <button id="btn-finish-match" onclick="closeMatchModal()" disabled class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-900/50 text-emerald-500 font-extrabold text-sm cursor-not-allowed transition">
+      <div class="p-3 sm:p-3.5 bg-pao-darker border-t border-emerald-900/70 flex justify-end pb-safe">
+        <button id="btn-finish-match" onclick="closeMatchModal()" disabled class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-emerald-900/50 text-emerald-500 font-extrabold text-sm cursor-not-allowed transition">
           Αγώνας σε Εξέλιξη...
         </button>
       </div>
@@ -553,7 +607,7 @@
 
   <!-- ΠΑΡΑΘΥΡΟ ΔΥΝΑΜΙΚΟΥ ΓΕΓΟΝΟΤΟΣ ΔΙΑΧΕΙΡΙΣΗΣ -->
   <div id="event-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-pao-darker border border-emerald-700/70 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl fade-in">
+    <div class="bg-pao-darker border border-emerald-700/70 rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl fade-in">
       <div class="flex items-start gap-3.5 mb-4">
         <div id="event-icon" class="w-12 h-12 rounded-2xl bg-pao-deep border border-emerald-700/60 flex items-center justify-center text-2xl shrink-0">🔥</div>
         <div>
@@ -569,7 +623,7 @@
       <div id="event-outcome" class="hidden space-y-4">
         <div class="p-3.5 rounded-xl bg-pao-deep/80 border border-emerald-800/70 text-xs sm:text-sm text-emerald-100 leading-relaxed" id="event-outcome-text"></div>
         <div id="event-outcome-badges" class="flex flex-wrap gap-2"></div>
-        <button onclick="closeEventModal()" class="w-full py-3 rounded-xl bg-pao-green hover:bg-pao-bright text-white font-extrabold text-sm cursor-pointer transition">
+        <button onclick="closeEventModal()" class="w-full py-3.5 sm:py-3 rounded-xl bg-pao-green hover:bg-pao-bright active:scale-[0.98] text-white font-extrabold text-sm cursor-pointer transition">
           Συνέχεια
         </button>
       </div>
@@ -578,10 +632,10 @@
 
   <!-- ΠΑΡΑΘΥΡΟ ΦΙΝΑΛΕ ΣΕΖΟΝ / ΕΙΣΟΔΟΥ PLAY-OFFS -->
   <div id="finale-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-pao-darker border-2 border-pao-gold/70 rounded-2xl max-w-lg w-full p-6 text-center shadow-2xl fade-in max-h-[92vh] overflow-y-auto">
+    <div class="bg-pao-darker border-2 border-pao-gold/70 rounded-2xl max-w-lg w-full p-5 sm:p-6 text-center shadow-2xl fade-in max-h-[92dvh] overflow-y-auto">
       <div id="finale-icon" class="text-5xl mb-2">🏆</div>
       <div id="finale-subtitle" class="text-xs font-extrabold uppercase tracking-widest text-pao-gold mb-1">Τέλος Σεζόν</div>
-      <h2 id="finale-title" class="text-2xl sm:text-3xl font-black text-white mb-3">Ο ΠΑΝΑΘΗΝΑΪΚΟΣ ΠΡΩΤΑΘΛΗΤΗΣ!</h2>
+      <h2 id="finale-title" class="text-xl sm:text-3xl font-black text-white mb-3">Ο ΠΑΝΑΘΗΝΑΪΚΟΣ ΠΡΩΤΑΘΛΗΤΗΣ!</h2>
       <p id="finale-desc" class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed mb-5"></p>
 
       <div id="finale-stats" class="grid grid-cols-3 gap-2.5 mb-5 text-center"></div>
@@ -607,20 +661,20 @@
   </div>
 
   <!-- ΠΑΡΑΘΥΡΟ ΠΑΓΚΟΣΜΙΑΣ ΚΑΤΑΤΑΞΗΣ (LEADERBOARD) -->
-  <div id="leaderboard-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-pao-darker border border-pao-gold/60 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden fade-in">
-      <div class="bg-gradient-to-r from-pao-deep via-[#083b26] to-pao-deep px-5 py-4 border-b border-emerald-800/70 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-pao-gold/20 border border-pao-gold/50 flex items-center justify-center text-2xl shrink-0">🏆</div>
-          <div>
+  <div id="leaderboard-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5">
+    <div class="bg-pao-darker border border-pao-gold/60 rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-pao-deep via-[#083b26] to-pao-deep px-4 sm:px-5 py-3.5 sm:py-4 border-b border-emerald-800/70 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-pao-gold/20 border border-pao-gold/50 flex items-center justify-center text-xl sm:text-2xl shrink-0">🏆</div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h3 class="text-base sm:text-lg font-extrabold text-white leading-tight">Παγκόσμια Κατάταξη</h3>
-              <span id="lb-connection-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-pao-gold border border-pao-gold/40">Demo</span>
+              <h3 class="text-sm sm:text-lg font-extrabold text-white leading-tight truncate">Παγκόσμια Κατάταξη</h3>
+              <span id="lb-connection-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-pao-gold border border-pao-gold/40 shrink-0">Demo</span>
             </div>
-            <p class="text-[11px] text-emerald-200/75">Top 50 Προπονητές Παναθηναϊκού (Βαθμοί &amp; Διαφορά Τερμάτων)</p>
+            <p class="text-[10px] sm:text-[11px] text-emerald-200/75 truncate">Top 50 Προπονητές Παναθηναϊκού (Βαθμοί &amp; ΔΤ)</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button onclick="fetchLeaderboard()" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-200 text-xs font-bold cursor-pointer transition" title="Ανανέωση">↻</button>
           <button onclick="closeLeaderboardModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-red-900/60 border border-emerald-700/60 text-emerald-200 hover:text-white text-xs font-bold cursor-pointer transition">✕</button>
         </div>
@@ -634,19 +688,19 @@
         <table class="w-full text-left border-collapse text-xs">
           <thead class="sticky top-0 bg-pao-darker/95 backdrop-blur border-b border-emerald-900/70 text-emerald-300/75 uppercase text-[10px] tracking-wider">
             <tr>
-              <th class="py-2.5 pl-4 pr-2 w-12 text-center">#</th>
-              <th class="py-2.5 px-2">Προπονητής</th>
-              <th class="py-2.5 px-2 text-center">Αποτέλεσμα</th>
-              <th class="py-2.5 px-2 text-center">ΔΤ</th>
-              <th class="py-2.5 pl-2 pr-4 text-right font-extrabold text-white">Βαθμοί</th>
+              <th class="py-2.5 pl-3 sm:pl-4 pr-1.5 w-10 sm:w-12 text-center">#</th>
+              <th class="py-2.5 px-1.5 sm:px-2">Προπονητής</th>
+              <th class="py-2.5 px-1.5 sm:px-2 text-center">Αποτέλεσμα</th>
+              <th class="py-2.5 px-1.5 sm:px-2 text-center">ΔΤ</th>
+              <th class="py-2.5 pl-1.5 pr-3 sm:pr-4 text-right font-extrabold text-white">Βαθμοί</th>
             </tr>
           </thead>
           <tbody id="leaderboard-tbody" class="divide-y divide-emerald-950/80"></tbody>
         </table>
       </div>
 
-      <div class="p-3.5 border-t border-emerald-900/70 bg-pao-darker flex justify-end">
-        <button onclick="closeLeaderboardModal()" class="px-5 py-2 rounded-xl bg-pao-green hover:bg-pao-bright text-white font-extrabold text-xs sm:text-sm cursor-pointer transition">
+      <div class="p-3 sm:p-3.5 border-t border-emerald-900/70 bg-pao-darker flex justify-end pb-safe">
+        <button onclick="closeLeaderboardModal()" class="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-xl bg-pao-green hover:bg-pao-bright text-white font-extrabold text-xs sm:text-sm cursor-pointer transition">
           Κλείσιμο
         </button>
       </div>
@@ -654,7 +708,7 @@
   </div>
 
   <!-- ΕΙΔΟΠΟΙΗΣΗ TOAST -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-pao-deep border border-pao-gold/60 text-white text-xs sm:text-sm font-bold shadow-2xl"></div>
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-pao-deep border border-pao-gold/60 text-white text-xs sm:text-sm font-bold shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
   <script>
     // =========================================================================
@@ -853,20 +907,19 @@
       ],
       '5-3-2': [
         { role: 'ΤΦ', group: 'GK',  x: 50, y: 89 },
-        { role: 'ΑΑ', group: 'DEF', x: 13, y: 65 },
+        { role: 'ΑΑ', group: 'DEF', x: 12, y: 64 },
         { role: 'ΚΑ', group: 'DEF', x: 31, y: 74 },
         { role: 'ΚΑ', group: 'DEF', x: 50, y: 76 },
         { role: 'ΚΑ', group: 'DEF', x: 69, y: 74 },
-        { role: 'ΔΑ', group: 'DEF', x: 87, y: 65 },
-        { role: 'ΚΜ', group: 'MID', x: 28, y: 46 },
+        { role: 'ΔΑ', group: 'DEF', x: 88, y: 64 },
+        { role: 'ΚΜ', group: 'MID', x: 26, y: 46 },
         { role: 'ΑΜ', group: 'MID', x: 50, y: 51 },
-        { role: 'ΚΜ', group: 'MID', x: 72, y: 46 },
-        { role: 'ΕΠ', group: 'FWD', x: 37, y: 20 },
-        { role: 'ΕΠ', group: 'FWD', x: 63, y: 20 }
+        { role: 'ΚΜ', group: 'MID', x: 74, y: 46 },
+        { role: 'ΕΠ', group: 'FWD', x: 36, y: 20 },
+        { role: 'ΕΠ', group: 'FWD', x: 64, y: 20 }
       ]
     };
 
-    // Πραγματικές 11άδες & στυλ παιχνιδιού για όλους τους αντιπάλους της Super League 2026–27
     const OPPONENT_PROFILES = {
       oly: {
         formations: ['4-2-3-1', '4-3-3'],
@@ -1172,6 +1225,7 @@
       formation: '4-3-3',
       mentality: 'Balanced',
       pitchView: 'pao', // 'pao' | 'opp'
+      mobileTab: 'match', // 'match' | 'table' | 'tactics'
       startingXI: [],
       selectedSwap: null,
       opponentSetup: null,
@@ -1223,6 +1277,7 @@
       state.formation = '4-3-3';
       state.mentality = 'Balanced';
       state.pitchView = 'pao';
+      state.mobileTab = 'match';
       state.selectedSwap = null;
       state.board = 82;
       state.fans = 85;
@@ -1234,12 +1289,12 @@
       state.finaleMode = null;
       state.scoreSubmitted = false;
 
-      state.regularSchedule = buildRegularSchedule(state.teams.map(t => t.id));
+      state.regularSchedule = buildRegularSchedule();
       state.playoffSchedule = {};
 
       document.getElementById('select-formation').value = state.formation;
       document.getElementById('select-mentality').value = state.mentality;
-      document.getElementById('header-pao-logo').innerHTML = renderTeamLogo('pao', 'w-9 h-9');
+      document.getElementById('header-pao-logo').innerHTML = renderTeamLogo('pao', 'w-7 h-7 sm:w-9 sm:h-9');
       document.getElementById('welcome-pao-logo').innerHTML = renderTeamLogo('pao', 'w-12 h-12');
       document.getElementById('club-feed').innerHTML =
         `<div class="flex items-start gap-2"><span class="text-pao-gold font-bold">•</span><span>Καλώς ήρθες στο Κορωπί! Μελέτησε την 11άδα κάθε αντιπάλου πριν τη σέντρα και φέρε το 21ο πρωτάθλημα πίσω στην Αθήνα!</span></div>`;
@@ -1256,6 +1311,7 @@
       autoPickBestXI(true);
       prepareOpponentSetup();
       switchPitchView('pao');
+      switchMobileTab('match');
       renderAll();
     }
 
@@ -1447,12 +1503,10 @@
       const profile = OPPONENT_PROFILES[oppId] || OPPONENT_PROFILES.atr;
       const isPaoHome = fix.home === 'pao';
 
-      // Κάθε αγώνας έχει τη δική του ταυτότητα (εναλλαγή σχηματισμού ανάλογα με έδρα/αγωνιστική)
       const formIdx = (state.matchday + (isPaoHome ? 1 : 0)) % profile.formations.length;
       const formation = profile.formations[formIdx];
       const slots = FORMATIONS[formation] || FORMATIONS['4-2-3-1'];
 
-      // Προσαρμογή νοοτροπίας αντιπάλου (εκτός στο ΟΑΚΑ παίζουν πιο προσεκτικά οι μικρομεσαίες)
       let mentality = profile.mentality;
       if (isPaoHome && oppTeam.str <= 74) mentality = 'Defensive';
       else if (!isPaoHome && oppTeam.str >= 78) mentality = 'Attacking';
@@ -1505,7 +1559,6 @@
       const oppF = opp.formation;
       const oppM = opp.mentality;
 
-      // 1. Σύγκριση Σχηματισμών
       if (oppF === '4-3-1-2' && (myF === '4-3-3' || myF === '4-2-3-1')) bonus += 1.5;
       else if (oppF === '5-3-2' && (myF === '4-3-3' || myF === '4-2-3-1')) bonus += 1.2;
       else if (oppF === '4-4-2' && (myF === '3-5-2' || myF === '4-2-3-1')) bonus += 1.5;
@@ -1513,7 +1566,6 @@
       else if ((oppF === '4-3-3' || oppF === '4-2-3-1') && myF === '4-4-2') bonus -= 0.8;
       else if (oppF === '4-3-3' && myF === '5-3-2' && oppM === 'Attacking') bonus += 1.0;
 
-      // 2. Σύγκριση Νοοτροπίας
       if (oppM === 'Defensive') {
         if (myM === 'Attacking' || myM === 'All-Out Attack') bonus += 1.0;
         else if (myM === 'Defensive') bonus -= 1.2;
@@ -1541,22 +1593,21 @@
         paoCont.classList.add('flex');
         oppCont.classList.add('hidden');
         oppCont.classList.remove('flex');
-        tabPao.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-green text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5';
-        tabOpp.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-darker/70 text-sky-300 hover:text-white border border-sky-900/60 transition cursor-pointer flex items-center justify-center gap-1.5';
+        tabPao.className = 'py-2.5 sm:py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-green text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5';
+        tabOpp.className = 'py-2.5 sm:py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-darker/70 text-sky-300 hover:text-white border border-sky-900/60 transition cursor-pointer flex items-center justify-center gap-1.5';
       } else {
         paoCont.classList.add('hidden');
         paoCont.classList.remove('flex');
         oppCont.classList.remove('hidden');
         oppCont.classList.add('flex');
-        tabOpp.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-sky-700 text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5';
-        tabPao.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-darker/70 text-emerald-300 hover:text-white border border-emerald-900/60 transition cursor-pointer flex items-center justify-center gap-1.5';
+        tabOpp.className = 'py-2.5 sm:py-2 px-3 rounded-xl text-xs font-extrabold bg-sky-700 text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5';
+        tabPao.className = 'py-2.5 sm:py-2 px-3 rounded-xl text-xs font-extrabold bg-pao-darker/70 text-emerald-300 hover:text-white border border-emerald-900/60 transition cursor-pointer flex items-center justify-center gap-1.5';
         renderOpponentScoutPitch();
       }
     }
 
     function openOpponentScoutView() {
       switchPitchView('opp');
-      // Σε κινητά, μεταφορά αυτόματα στην καρτέλα Τακτικής
       if (window.innerWidth < 1024) {
         switchMobileTab('tactics');
       }
@@ -1612,7 +1663,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
     function escapeHtml(str) {
@@ -1629,7 +1680,7 @@
     }
 
     // =========================================================================
-    // 9. ΤΑΚΤΙΚΗ, ΣΧΗΜΑΤΙΣΜΟΣ & ΑΡΧΙΚΗ 11ΑΔΑ ΠΑΝΑΘΗΝΑΪΚΟΥ
+    // 9. ΤΑΚΤΙΚΗ, ΣΧΗΜΑΤΙΣΜΟΣ, ΑΡΧΙΚΗ 11ΑΔΑ & MOBILE SLIDE-UP SUB DRAWER
     // =========================================================================
     function getPositionFit(player, role) {
       if (!player || !role) return 'none';
@@ -1677,9 +1728,9 @@
         let eff = p.ovr * (0.72 + 0.28 * (p.stamina / 100));
         const fit = getPositionFit(p, slot.role);
         if (fit === 'primary') {
-          // Καμία ποινή — φυσική θέση
+          // Φυσική θέση
         } else if (fit === 'secondary') {
-          eff -= 1; // Ελάχιστη προσαρμογή σε 2η θέση
+          eff -= 1;
         } else if (p.group === slot.group) {
           eff -= 2.5;
         } else {
@@ -1702,6 +1753,12 @@
     }
 
     function handlePlayerClick(source, ref) {
+      // Σε κινητά (< 1024px): Αν πατήσεις βασικό στο γήπεδο χωρίς προηγούμενη επιλογή, άνοιξε το Slide-Up Sub Drawer!
+      if (window.innerWidth < 1024 && source === 'xi' && !state.selectedSwap) {
+        openMobileSubDrawer(ref);
+        return;
+      }
+
       if (!state.selectedSwap) {
         state.selectedSwap = { source, ref };
         renderPitchAndBench();
@@ -1727,6 +1784,85 @@
 
       state.selectedSwap = null;
       renderAll();
+    }
+
+    function openMobileSubDrawer(xiIndex) {
+      const slots = FORMATIONS[state.formation];
+      const slot = slots[xiIndex];
+      const currentPlayer = getPlayerById(state.startingXI[xiIndex]);
+      if (!slot || !currentPlayer) return;
+
+      const benchPlayers = state.squad.filter(p => !state.startingXI.includes(p.id));
+      const rankFit = (p) => {
+        const f = getPositionFit(p, slot.role);
+        if (f === 'primary') return 0;
+        if (f === 'secondary') return 1;
+        return 2;
+      };
+      benchPlayers.sort((a, b) => (rankFit(a) - rankFit(b)) || (b.ovr - a.ovr));
+
+      document.getElementById('drawer-sub-title').textContent = `Αλλαγή: ${currentPlayer.short} (${slot.role} • ${currentPlayer.stamina}%)`;
+      const pCount = benchPlayers.filter(p => getPositionFit(p, slot.role) === 'primary').length;
+      const sCount = benchPlayers.filter(p => getPositionFit(p, slot.role) === 'secondary').length;
+      document.getElementById('drawer-sub-subtitle').textContent = `🟢 Φυσική (${pCount}) • 🔵 2η Θέση (${sCount}) — Πάτα για άμεση αλλαγή`;
+
+      const listEl = document.getElementById('drawer-sub-list');
+      listEl.innerHTML = benchPlayers.map(p => {
+        const fit = getPositionFit(p, slot.role);
+        const stamColor = p.stamina >= 75 ? 'bg-emerald-400' : p.stamina >= 50 ? 'bg-amber-400' : 'bg-red-500';
+        let cardCls = 'bg-pao-deep/50 border-emerald-950/70 opacity-60';
+        let matchBadge = '';
+
+        if (fit === 'primary') {
+          cardCls = 'bg-emerald-900/55 border-emerald-400 ring-1 ring-emerald-400/60';
+          matchBadge = `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-400 text-pao-darker">✓ ${slot.role}</span>`;
+        } else if (fit === 'secondary') {
+          cardCls = 'bg-sky-950/75 border-sky-400/80';
+          matchBadge = `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-sky-400/25 text-sky-200 border border-sky-400/50">2η Θέση</span>`;
+        }
+
+        const altTags = (p.altPos && p.altPos.length)
+          ? p.altPos.map(ap => `<span class="text-[9px] font-bold px-1 py-0.5 rounded ${ap === slot.role ? 'bg-sky-400 text-slate-950' : 'bg-slate-800/90 text-slate-300'}">${ap}</span>`).join('')
+          : '';
+
+        return `
+          <button onclick="applyMobileSub(${xiIndex}, '${p.id}')"
+            class="text-left p-2.5 rounded-xl border active:scale-95 transition cursor-pointer ${cardCls}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${fit === 'primary' ? 'bg-emerald-400 text-pao-darker' : 'bg-emerald-950 text-emerald-300 border border-emerald-800/70'}">${p.pos}</span>
+                ${altTags}
+              </div>
+              <span class="text-xs font-black text-pao-gold shrink-0">${p.ovr}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <div class="text-xs font-bold text-white truncate">#${p.num} ${p.short}</div>
+              ${matchBadge}
+            </div>
+            <div class="flex items-center gap-1.5 mt-1.5">
+              <div class="flex-1 h-1.5 bg-emerald-950 rounded-full overflow-hidden">
+                <div class="h-full ${stamColor}" style="width: ${p.stamina}%"></div>
+              </div>
+              <span class="text-[10px] text-emerald-300/80 font-semibold">${p.stamina}%</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('mobile-sub-drawer').classList.remove('hidden');
+    }
+
+    function applyMobileSub(xiIndex, benchPlayerId) {
+      const inPlayer = getPlayerById(benchPlayerId);
+      state.startingXI[xiIndex] = benchPlayerId;
+      state.selectedSwap = null;
+      closeMobileSubDrawer();
+      renderAll();
+      if (inPlayer) showToast(`Μπήκε ο ${inPlayer.short} στην 11άδα!`);
+    }
+
+    function closeMobileSubDrawer() {
+      document.getElementById('mobile-sub-drawer').classList.add('hidden');
     }
 
     function triggerLightRecovery() {
@@ -1759,7 +1895,7 @@
       const pao = getTeamById('pao');
       const pos = getPaoPosition();
       const isPlayoffs = state.phase === 'PLAYOFFS';
-      const mdLabel = isPlayoffs ? `${state.matchday - 26} / 6` : `${state.matchday} / 26`;
+      const mdLabel = isPlayoffs ? `${state.matchday - 26}/6` : `${state.matchday}/26`;
 
       document.getElementById('phase-badge').textContent = isPlayoffs ? 'Play-offs Πρωταθλητή' : 'Κανονική Περίοδος';
       document.getElementById('status-md').innerHTML = isPlayoffs
@@ -1834,14 +1970,14 @@
       const pitchEl = document.getElementById('opp-pitch-players');
       pitchEl.innerHTML = opp.xi.map(p => `
         <div style="left: ${p.x}%; top: ${p.y}%; transform: translate(-50%, -50%);"
-          class="absolute flex flex-col items-center w-[76px] sm:w-[84px]">
-          <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full ${p.group === 'GK' ? 'bg-amber-500 text-slate-950' : 'bg-sky-700 text-white'} border-2 border-white/85 shadow-lg flex flex-col items-center justify-center leading-none">
-            <span class="text-[11px] sm:text-xs font-black">${p.num}</span>
-            <span class="text-[8px] font-bold opacity-90">${p.role}</span>
-            <span class="absolute -top-1 -right-1.5 px-1 py-0.2 rounded-full bg-slate-950 border border-sky-400/70 text-[9px] font-black text-sky-300">${p.ovr}</span>
+          class="absolute flex flex-col items-center w-[60px] sm:w-[82px]">
+          <div class="relative w-8 h-8 sm:w-11 sm:h-11 rounded-full ${p.group === 'GK' ? 'bg-amber-500 text-slate-950' : 'bg-sky-700 text-white'} border-2 border-white/85 shadow-lg flex flex-col items-center justify-center leading-none">
+            <span class="text-[10px] sm:text-xs font-black">${p.num}</span>
+            <span class="text-[7px] sm:text-[8px] font-bold opacity-90">${p.role}</span>
+            <span class="absolute -top-1 -right-1.5 px-1 py-0.2 rounded-full bg-slate-950 border border-sky-400/70 text-[8px] sm:text-[9px] font-black text-sky-300">${p.ovr}</span>
           </div>
-          <div class="mt-1 px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-sm border border-sky-500/30 w-full text-center">
-            <div class="text-[10px] font-bold text-white truncate leading-tight">${p.name}</div>
+          <div class="mt-0.5 sm:mt-1 px-1 sm:px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-sm border border-sky-500/30 w-full text-center">
+            <div class="text-[9px] sm:text-[10px] font-bold text-white truncate leading-tight">${p.name}</div>
           </div>
         </div>
       `).join('');
@@ -1880,11 +2016,11 @@
         derbyTag.classList.add('hidden');
       }
 
-      document.getElementById('fix-home-badge').innerHTML = renderTeamLogo(home.id, 'w-11 h-11');
+      document.getElementById('fix-home-badge').innerHTML = renderTeamLogo(home.id, 'w-10 h-10 sm:w-11 sm:h-11');
       document.getElementById('fix-home-name').textContent = home.name;
       document.getElementById('fix-home-str').textContent = home.id === 'pao' ? `11άδα: ${paoXI}` : `ΔΥΝ: ${home.str}`;
 
-      document.getElementById('fix-away-badge').innerHTML = renderTeamLogo(away.id, 'w-11 h-11');
+      document.getElementById('fix-away-badge').innerHTML = renderTeamLogo(away.id, 'w-10 h-10 sm:w-11 sm:h-11');
       document.getElementById('fix-away-name').textContent = away.name;
       document.getElementById('fix-away-str').textContent = away.id === 'pao' ? `11άδα: ${paoXI}` : `ΔΥΝ: ${away.str}`;
 
@@ -1895,7 +2031,6 @@
       else if (diff >= -2) oddsEl.textContent = 'Ντέρμπι 50-50';
       else oddsEl.textContent = 'Δύσκολη Έξοδος';
 
-      // Προεπισκόπηση επόμενων 3 αγωνιστικών του Παναθηναϊκού
       const strip = document.getElementById('upcoming-schedule-strip');
       if (strip) {
         const sched = state.phase === 'PLAYOFFS' ? state.playoffSchedule : state.regularSchedule;
@@ -1947,30 +2082,37 @@
           else zoneBorder = 'border-l-2 border-orange-500/70';
         }
 
-        const formBadges = t.form.slice(-5).map(r => {
+        // Desktop: 5 badges με γράμμα | Κινητό: 3 compact κουκκίδες για 0 horizontal scroll
+        const desktopForm = t.form.slice(-5).map(r => {
           const cls = r === 'Ν' ? 'bg-emerald-600 text-white' : r === 'Ι' ? 'bg-slate-600 text-white' : 'bg-red-600/90 text-white';
           return `<span class="inline-flex items-center justify-center w-4 h-4 rounded text-[9px] font-extrabold ${cls}">${r}</span>`;
         }).join('');
 
+        const mobileForm = t.form.slice(-3).map(r => {
+          const cls = r === 'Ν' ? 'bg-emerald-400' : r === 'Ι' ? 'bg-slate-400' : 'bg-red-500';
+          return `<span class="inline-block w-2 h-2 rounded-full ${cls}"></span>`;
+        }).join('');
+
         return `
           <tr class="${zoneBorder} ${isPao ? 'bg-pao-green/25 font-bold' : 'hover:bg-emerald-950/50'} transition">
-            <td class="py-2 pl-3 pr-1.5 text-center font-bold ${pos === 1 ? 'text-pao-gold' : 'text-emerald-200/80'}">${pos}</td>
-            <td class="py-2 px-2">
-              <div class="flex items-center gap-2">
+            <td class="py-2.5 sm:py-2 pl-2.5 sm:pl-3 pr-1 text-center font-bold ${pos === 1 ? 'text-pao-gold' : 'text-emerald-200/80'}">${pos}</td>
+            <td class="py-2.5 sm:py-2 px-1.5 sm:px-2">
+              <div class="flex items-center gap-1.5 sm:gap-2">
                 ${renderTeamLogo(t.id, 'w-5 h-5')}
-                <span class="truncate ${isPao ? 'text-white font-extrabold' : 'text-emerald-50'}">${t.name}</span>
+                <span class="truncate max-w-[125px] sm:max-w-none ${isPao ? 'text-white font-extrabold' : 'text-emerald-50'}">${t.name}</span>
               </div>
             </td>
-            <td class="py-2 px-1.5 text-center text-emerald-200/80">${t.p}</td>
-            <td class="py-2 px-1.5 text-center text-emerald-200/80">${t.w}</td>
-            <td class="py-2 px-1.5 text-center text-emerald-200/80">${t.d}</td>
-            <td class="py-2 px-1.5 text-center text-emerald-200/80">${t.l}</td>
-            <td class="py-2 px-1.5 text-center text-emerald-200/70 hidden sm:table-cell">${t.gf}</td>
-            <td class="py-2 px-1.5 text-center text-emerald-200/70 hidden sm:table-cell">${t.ga}</td>
-            <td class="py-2 px-1.5 text-center font-semibold ${gd > 0 ? 'text-emerald-300' : gd < 0 ? 'text-red-300' : 'text-slate-300'}">${gd > 0 ? '+' + gd : gd}</td>
-            <td class="py-2 px-2 text-center font-black ${isPao ? 'text-pao-gold' : 'text-white'}">${t.pts}</td>
-            <td class="py-2 pl-1.5 pr-3 text-right">
-              <div class="inline-flex items-center gap-0.5">${formBadges}</div>
+            <td class="py-2.5 sm:py-2 px-1.5 text-center text-emerald-200/80">${t.p}</td>
+            <td class="py-2.5 sm:py-2 px-1.5 text-center text-emerald-200/80 hidden sm:table-cell">${t.w}</td>
+            <td class="py-2.5 sm:py-2 px-1.5 text-center text-emerald-200/80 hidden sm:table-cell">${t.d}</td>
+            <td class="py-2.5 sm:py-2 px-1.5 text-center text-emerald-200/80 hidden sm:table-cell">${t.l}</td>
+            <td class="py-2.5 sm:py-2 px-1.5 text-center text-emerald-200/70 hidden md:table-cell">${t.gf}</td>
+            <td class="py-2.5 sm:py-2 px-1.5 text-center text-emerald-200/70 hidden md:table-cell">${t.ga}</td>
+            <td class="py-2.5 sm:py-2 px-1.5 text-center font-semibold ${gd > 0 ? 'text-emerald-300' : gd < 0 ? 'text-red-300' : 'text-slate-300'}">${gd > 0 ? '+' + gd : gd}</td>
+            <td class="py-2.5 sm:py-2 px-1.5 sm:px-2 text-center font-black ${isPao ? 'text-pao-gold' : 'text-white'}">${t.pts}</td>
+            <td class="py-2.5 sm:py-2 pl-1 pr-2.5 sm:pr-3 text-right">
+              <div class="hidden sm:inline-flex items-center gap-0.5">${desktopForm}</div>
+              <div class="inline-flex sm:hidden items-center gap-1">${mobileForm}</div>
             </td>
           </tr>
         `;
@@ -1982,7 +2124,6 @@
       const pitchEl = document.getElementById('pitch-players');
       document.getElementById('xi-rating-display').textContent = getStartingXIRating().toFixed(1);
 
-      // Έλεγχος αν έχει επιλεγεί παίκτης για αλλαγή (από 11άδα ή πάγκο)
       const selectedXISlot = (state.selectedSwap && state.selectedSwap.source === 'xi')
         ? slots[state.selectedSwap.ref]
         : null;
@@ -1998,14 +2139,12 @@
         const outOfPos = currentFit === 'none' && p.group !== slot.group;
         const stamColor = p.stamina >= 75 ? 'bg-emerald-400' : p.stamina >= 50 ? 'bg-amber-400' : 'bg-red-500';
 
-        // Αν επιλέχθηκε παίκτης από τον πάγκο, τόνισε τις θέσεις του γηπέδου στις οποίες ταιριάζει
         let pitchHighlightCls = '';
         if (!isSelected && selectedBenchPlayer) {
           const benchFit = getPositionFit(selectedBenchPlayer, slot.role);
           if (benchFit === 'primary') pitchHighlightCls = 'pitch-fit-primary rounded-xl';
           else if (benchFit === 'secondary') pitchHighlightCls = 'pitch-fit-secondary rounded-xl';
         } else if (!isSelected && selectedXISlot) {
-          // Τόνισε και τυχόν άλλους βασικούς που παίζουν τη θέση που θέλεις να αλλάξεις
           const xiFit = getPositionFit(p, selectedXISlot.role);
           if (xiFit === 'primary') pitchHighlightCls = 'pitch-fit-primary rounded-xl';
           else if (xiFit === 'secondary') pitchHighlightCls = 'pitch-fit-secondary rounded-xl';
@@ -2014,14 +2153,14 @@
         return `
           <button onclick="handlePlayerClick('xi', ${idx})"
             style="left: ${slot.x}%; top: ${slot.y}%; transform: translate(-50%, -50%);"
-            class="player-node absolute flex flex-col items-center w-[74px] sm:w-[82px] cursor-pointer focus:outline-none ${isSelected ? 'selected-node rounded-xl' : pitchHighlightCls}">
-            <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full ${slot.group === 'GK' ? 'bg-amber-500 text-pao-darker' : 'bg-pao-green text-white'} border-2 ${outOfPos ? 'border-red-400' : 'border-white/90'} shadow-lg flex flex-col items-center justify-center leading-none">
-              <span class="text-[11px] sm:text-xs font-black">${p.num}</span>
-              <span class="text-[8px] font-bold opacity-90">${slot.role}</span>
-              <span class="absolute -top-1 -right-1.5 px-1 py-0.2 rounded-full bg-pao-darker border border-pao-gold/70 text-[9px] font-black text-pao-gold">${p.ovr}</span>
+            class="player-node absolute flex flex-col items-center w-[60px] sm:w-[80px] min-h-[44px] cursor-pointer focus:outline-none ${isSelected ? 'selected-node rounded-xl' : pitchHighlightCls}">
+            <div class="relative w-8 h-8 sm:w-11 sm:h-11 rounded-full ${slot.group === 'GK' ? 'bg-amber-500 text-pao-darker' : 'bg-pao-green text-white'} border-2 ${outOfPos ? 'border-red-400' : 'border-white/90'} shadow-lg flex flex-col items-center justify-center leading-none">
+              <span class="text-[10px] sm:text-xs font-black">${p.num}</span>
+              <span class="text-[7px] sm:text-[8px] font-bold opacity-90">${slot.role}</span>
+              <span class="absolute -top-1 -right-1.5 px-1 py-0.2 rounded-full bg-pao-darker border border-pao-gold/70 text-[8px] sm:text-[9px] font-black text-pao-gold">${p.ovr}</span>
             </div>
-            <div class="mt-1 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/15 w-full text-center">
-              <div class="text-[10px] font-bold text-white truncate leading-tight">${p.short}</div>
+            <div class="mt-0.5 sm:mt-1 px-1 sm:px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-white/15 w-full text-center">
+              <div class="text-[9px] sm:text-[10px] font-bold text-white truncate leading-tight">${p.short}</div>
               <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5">
                 <div class="h-full ${stamColor}" style="width: ${p.stamina}%"></div>
               </div>
@@ -2032,7 +2171,6 @@
 
       const benchPlayers = state.squad.filter(p => !state.startingXI.includes(p.id));
 
-      // Αν επιλέχθηκε παίκτης της 11άδας, ταξινόμησε πρώτα τους παίκτες του πάγκου που παίζουν στη θέση του
       if (selectedXISlot) {
         const rankFit = (p) => {
           const f = getPositionFit(p, selectedXISlot.role);
@@ -2045,7 +2183,6 @@
         benchPlayers.sort((a, b) => b.ovr - a.ovr);
       }
 
-      // Εμφάνιση επεξηγηματικής μπάρας φίλτρου στον πάγκο όταν γίνεται αλλαγή
       const legendEl = document.getElementById('bench-filter-legend');
       if (selectedXISlot) {
         const primaryCnt = benchPlayers.filter(p => getPositionFit(p, selectedXISlot.role) === 'primary').length;
@@ -2093,7 +2230,7 @@
 
         return `
           <button onclick="handlePlayerClick('bench', '${p.id}')"
-            class="text-left p-2 rounded-xl border transition cursor-pointer ${cardCls}">
+            class="text-left p-2 rounded-xl border active:scale-95 transition cursor-pointer ${cardCls}">
             <div class="flex items-center justify-between gap-1 mb-1">
               <div class="flex items-center gap-1 flex-wrap">
                 <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${fit === 'primary' ? 'bg-emerald-400 text-pao-darker' : 'bg-emerald-950 text-emerald-300 border border-emerald-800/70'}">${p.pos}</span>
@@ -2119,35 +2256,55 @@
       if (state.selectedSwap) {
         if (selectedXISlot) {
           const selPlayer = getPlayerById(state.startingXI[state.selectedSwap.ref]);
-          hint.textContent = `Αλλαγή ${selPlayer.short} (${selectedXISlot.role}) — Δες τις επισημασμένες επιλογές στον πάγκο`;
+          hint.textContent = `Αλλαγή ${selPlayer.short} (${selectedXISlot.role}) — Δες τις επιλογές στον πάγκο`;
         } else if (selectedBenchPlayer) {
           const posList = [selectedBenchPlayer.pos, ...(selectedBenchPlayer.altPos || [])].join('/');
-          hint.textContent = `Επιλέχθηκε: ${selectedBenchPlayer.short} (${posList}) — Τονισμένες οι θέσεις του στο γήπεδο`;
+          hint.textContent = `Επιλέχθηκε: ${selectedBenchPlayer.short} (${posList}) — Πάτα θέση στο γήπεδο`;
         }
-        hint.className = 'absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-pao-gold text-pao-darker text-[11px] font-extrabold shadow pointer-events-none whitespace-nowrap max-w-[95%] truncate';
+        hint.className = 'absolute top-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-pao-gold text-pao-darker text-[10px] sm:text-[11px] font-extrabold shadow pointer-events-none whitespace-nowrap max-w-[94%] truncate';
       } else {
-        hint.textContent = 'Πάτα σε 2 παίκτες (γήπεδο ή πάγκο) για αλλαγή';
-        hint.className = 'absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/65 backdrop-blur text-[11px] font-semibold text-emerald-100 border border-white/15 pointer-events-none whitespace-nowrap';
+        hint.textContent = window.innerWidth < 1024
+          ? 'Πάτα σε παίκτη στο γήπεδο για γρήγορη αλλαγή'
+          : 'Πάτα σε 2 παίκτες (γήπεδο ή πάγκο) για αλλαγή';
+        hint.className = 'absolute top-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/65 backdrop-blur text-[10px] sm:text-[11px] font-semibold text-emerald-100 border border-white/15 pointer-events-none whitespace-nowrap max-w-[94%] truncate';
       }
     }
 
     function switchMobileTab(tab) {
+      state.mobileTab = tab;
       const leaguePanel = document.getElementById('panel-league');
       const tacticsPanel = document.getElementById('panel-tactics');
-      const btnLeague = document.getElementById('tab-btn-league');
-      const btnTactics = document.getElementById('tab-btn-tactics');
+      const cardMatch = document.getElementById('card-next-match');
+      const cardTable = document.getElementById('card-league-table');
+      const cardNews = document.getElementById('card-club-news');
 
-      if (tab === 'league') {
-        leaguePanel.classList.remove('hidden');
-        tacticsPanel.classList.add('hidden');
-        btnLeague.className = 'flex-1 py-2 text-xs font-bold rounded-lg bg-pao-green text-white shadow cursor-pointer';
-        btnTactics.className = 'flex-1 py-2 text-xs font-bold rounded-lg bg-pao-deep text-emerald-300 border border-emerald-800/60 cursor-pointer';
-      } else {
-        leaguePanel.classList.add('hidden');
-        tacticsPanel.classList.remove('hidden');
-        tacticsPanel.classList.add('flex');
-        btnTactics.className = 'flex-1 py-2 text-xs font-bold rounded-lg bg-pao-green text-white shadow cursor-pointer';
-        btnLeague.className = 'flex-1 py-2 text-xs font-bold rounded-lg bg-pao-deep text-emerald-300 border border-emerald-800/60 cursor-pointer';
+      if (tab === 'match') {
+        leaguePanel.className = 'lg:col-span-6 flex flex-col gap-4 sm:gap-5';
+        cardMatch.className = 'block bg-gradient-to-br from-pao-deep via-[#073623] to-pao-darker border border-emerald-700/50 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden';
+        cardNews.className = 'block bg-pao-deep/50 border border-emerald-900/60 rounded-2xl p-4';
+        cardTable.className = 'hidden lg:flex bg-pao-deep/60 border border-emerald-900/70 rounded-2xl shadow-xl overflow-hidden flex-col';
+        tacticsPanel.className = 'hidden lg:flex lg:col-span-6 flex-col gap-3.5 sm:gap-4';
+      } else if (tab === 'table') {
+        leaguePanel.className = 'lg:col-span-6 flex flex-col gap-4 sm:gap-5';
+        cardMatch.className = 'hidden lg:block bg-gradient-to-br from-pao-deep via-[#073623] to-pao-darker border border-emerald-700/50 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden';
+        cardNews.className = 'hidden lg:block bg-pao-deep/50 border border-emerald-900/60 rounded-2xl p-4';
+        cardTable.className = 'flex bg-pao-deep/60 border border-emerald-900/70 rounded-2xl shadow-xl overflow-hidden flex-col';
+        tacticsPanel.className = 'hidden lg:flex lg:col-span-6 flex-col gap-3.5 sm:gap-4';
+      } else if (tab === 'tactics') {
+        leaguePanel.className = 'hidden lg:flex lg:col-span-6 flex-col gap-4 sm:gap-5';
+        tacticsPanel.className = 'flex lg:col-span-6 flex-col gap-3.5 sm:gap-4';
+      }
+
+      ['match', 'table', 'tactics'].forEach(t => {
+        const btn = document.getElementById(`nav-btn-${t}`);
+        if (!btn) return;
+        btn.className = t === tab
+          ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-pao-gold bg-pao-green/20 font-extrabold transition cursor-pointer'
+          : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-300/70 font-semibold transition cursor-pointer';
+      });
+
+      if (window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
     }
 
@@ -2194,15 +2351,16 @@
         homeScorers: [],
         awayScorers: []
       };
+
       const mdDate = OFFICIAL_MATCHDAY_DATES[state.matchday] || '';
       const mdText = state.phase === 'PLAYOFFS'
-        ? `Play-offs ${state.matchday - 26}η Αγωνιστική${mdDate ? ' • ' + mdDate : ''} • ${home.stadium}`
+        ? `Play-offs ${state.matchday - 26}η Αγ.${mdDate ? ' • ' + mdDate : ''} • ${home.stadium}`
         : `${state.matchday}η Αγωνιστική${mdDate ? ' • ' + mdDate : ''} • ${home.stadium}`;
 
       document.getElementById('modal-match-md').textContent = mdText;
       document.getElementById('modal-match-clock').textContent = "0'";
-      document.getElementById('modal-home-logo').innerHTML = renderTeamLogo(home.id, 'w-10 h-10 sm:w-11 sm:h-11');
-      document.getElementById('modal-away-logo').innerHTML = renderTeamLogo(away.id, 'w-10 h-10 sm:w-11 sm:h-11');
+      document.getElementById('modal-home-logo').innerHTML = renderTeamLogo(home.id, 'w-9 h-9 sm:w-11 sm:h-11');
+      document.getElementById('modal-away-logo').innerHTML = renderTeamLogo(away.id, 'w-9 h-9 sm:w-11 sm:h-11');
       document.getElementById('modal-home-name').textContent = home.name;
       document.getElementById('modal-away-name').textContent = away.name;
       document.getElementById('modal-home-score').textContent = '0';
@@ -2222,7 +2380,7 @@
       const finishBtn = document.getElementById('btn-finish-match');
       finishBtn.disabled = true;
       finishBtn.textContent = 'Αγώνας σε Εξέλιξη...';
-      finishBtn.className = 'w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-900/50 text-emerald-500 font-extrabold text-sm cursor-not-allowed transition';
+      finishBtn.className = 'w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-emerald-900/50 text-emerald-500 font-extrabold text-sm cursor-not-allowed transition';
 
       document.getElementById('match-modal').classList.remove('hidden');
       const oppFormTxt = state.opponentSetup ? ` (${state.formation} vs ${state.opponentSetup.formation})` : '';
@@ -2237,8 +2395,8 @@
       ['normal', 'fast', 'instant'].forEach(s => {
         const btn = document.getElementById(`spd-${s}`);
         btn.className = s === speed
-          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-pao-green text-white border border-emerald-400/50 cursor-pointer'
-          : 'px-3 py-1 rounded-lg text-xs font-bold bg-pao-deep text-emerald-300 border border-emerald-800 cursor-pointer';
+          ? 'flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold bg-pao-green text-white border border-emerald-400/50 cursor-pointer'
+          : 'flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold bg-pao-deep text-emerald-300 border border-emerald-800 cursor-pointer';
       });
 
       stopMatchTimer();
@@ -2526,7 +2684,7 @@
       const finishBtn = document.getElementById('btn-finish-match');
       finishBtn.disabled = false;
       finishBtn.textContent = 'Συνέχεια →';
-      finishBtn.className = 'w-full sm:w-auto px-6 py-2.5 rounded-xl bg-pao-gold hover:bg-amber-400 text-pao-darker font-black text-sm cursor-pointer transition';
+      finishBtn.className = 'w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-pao-gold hover:bg-amber-400 text-pao-darker font-black text-sm cursor-pointer transition';
     }
 
     function closeMatchModal() {
@@ -2593,7 +2751,7 @@
       const choicesEl = document.getElementById('event-choices');
       choicesEl.classList.remove('hidden');
       choicesEl.innerHTML = ev.choices.map((c, idx) => `
-        <button onclick="resolveEvent('${ev.id}', ${idx})" class="w-full text-left p-3.5 rounded-xl bg-pao-deep/90 hover:bg-emerald-900 border border-emerald-700/60 hover:border-pao-gold/70 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+        <button onclick="resolveEvent('${ev.id}', ${idx})" class="w-full text-left p-3.5 rounded-xl bg-pao-deep/90 hover:bg-emerald-900 active:scale-[0.99] border border-emerald-700/60 hover:border-pao-gold/70 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
           ${c.label}
         </button>
       `).join('');
@@ -2740,11 +2898,11 @@
 
       if (supabaseClient) {
         badge.textContent = 'Live Cloud';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 shrink-0';
         notice.classList.add('hidden');
       } else {
         badge.textContent = 'Demo';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-pao-gold border border-pao-gold/40';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-pao-gold border border-pao-gold/40 shrink-0';
         notice.classList.remove('hidden');
       }
       fetchLeaderboard();
@@ -2795,11 +2953,11 @@
 
         return `
           <tr class="${isMine ? 'bg-pao-green/30 font-bold' : 'hover:bg-emerald-950/50'} transition">
-            <td class="py-2.5 pl-4 pr-2 text-center font-extrabold ${rank <= 3 ? 'text-base' : 'text-emerald-300/80'}">${medal}</td>
-            <td class="py-2.5 px-2 text-white font-bold">${escapeHtml(r.manager_name)} ${isMine ? '<span class="text-[10px] text-pao-gold">(Εσύ)</span>' : ''}</td>
-            <td class="py-2.5 px-2 text-center">${resBadge}</td>
-            <td class="py-2.5 px-2 text-center text-emerald-300 font-semibold">${gdStr}</td>
-            <td class="py-2.5 pl-2 pr-4 text-right font-black text-pao-gold text-sm">${r.points}</td>
+            <td class="py-2.5 pl-3 sm:pl-4 pr-1.5 text-center font-extrabold ${rank <= 3 ? 'text-base' : 'text-emerald-300/80'}">${medal}</td>
+            <td class="py-2.5 px-1.5 sm:px-2 text-white font-bold max-w-[120px] sm:max-w-none truncate">${escapeHtml(r.manager_name)} ${isMine ? '<span class="text-[10px] text-pao-gold">(Εσύ)</span>' : ''}</td>
+            <td class="py-2.5 px-1.5 sm:px-2 text-center">${resBadge}</td>
+            <td class="py-2.5 px-1.5 sm:px-2 text-center text-emerald-300 font-semibold">${gdStr}</td>
+            <td class="py-2.5 pl-1.5 pr-3 sm:pr-4 text-right font-black text-pao-gold text-sm">${r.points}</td>
           </tr>
         `;
       }).join('');
