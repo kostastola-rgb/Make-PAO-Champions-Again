@@ -1,4 +1,4 @@
-<!DOCTYPE htaml>
+<!DOCTYPE html>
 <html lang="el">
 <head>
   <meta charset="UTF-8" />
@@ -959,21 +959,21 @@
 
     // Clean Start (Matchday 1 — All 14 teams start with 0 pts)
     const INITIAL_TEAMS = [
-      { id: 'pao',  name: 'Παναθηναϊκός', short: 'ΠΑΟ',  ovr: 81, stadium: 'ΟΑΚΑ',           derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'oly',  name: 'Ολυμπιακός',   short: 'ΟΣΦΠ', ovr: 82, stadium: 'Καραϊσκάκη',     derby: true,  p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'aek',  name: 'ΑΕΚ',          short: 'ΑΕΚ',  ovr: 80, stadium: 'OPAP Arena',     derby: true,  p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'paok', name: 'ΠΑΟΚ',         short: 'ΠΑΟΚ', ovr: 79, stadium: 'Τούμπα',         derby: true,  p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'aris', name: 'Άρης',         short: 'ΑΡΗΣ', ovr: 76, stadium: 'Βικελίδης',      derby: true,  p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'ofi',  name: 'ΟΦΗ',          short: 'ΟΦΗ',  ovr: 74, stadium: 'Γεντί Κουλέ',    derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'kif',  name: 'Κηφισιά',      short: 'ΚΗΦ',  ovr: 71, stadium: 'Καισαριανή',     derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'ira',  name: 'Ηρακλής',      short: 'ΗΡΑ',  ovr: 71, stadium: 'Καυτανζόγλειο',  derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'kal',  name: 'Καλαμάτα',     short: 'ΚΑΛ',  ovr: 70, stadium: 'Παραλία',        derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'pan',  name: 'Παναιτωλικός', short: 'ΠΑΝ',  ovr: 70, stadium: 'Αγρίνιο',        derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'ast',  name: 'Αστέρας Τρ.',  short: 'ΑΣΤ',  ovr: 70, stadium: 'Θ. Κολοκοτρώνης',derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'atr',  name: 'Ατρόμητος',    short: 'ΑΤΡ',  ovr: 71, stadium: 'Περιστέρι',      derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'lev',  name: 'Λεβαδειακός',  short: 'ΛΕΒ',  ovr: 69, stadium: 'Λιβαδειά',       derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
-      { id: 'vol',  name: 'Βόλος',        short: 'ΒΟΛ',  ovr: 68, stadium: 'Πανθεσσαλικό',   derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] }
-    ];
+  { id: 'pao',  name: 'Παναθηναϊκός', short: 'ΠΑΟ',  ovr: 81, stadium: 'ΟΑΚΑ',           derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'oly',  name: 'Ολυμπιακός',   short: 'ΟΣΦΠ', ovr: 82, stadium: 'Γ. Καραϊσκάκης', derby: true,  p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'aek',  name: 'ΑΕΚ',          short: 'ΑΕΚ',  ovr: 80, stadium: 'OPAP Arena',     derby: true,  p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'paok', name: 'ΠΑΟΚ',         short: 'ΠΑΟΚ', ovr: 80, stadium: 'Τούμπα',         derby: true,  p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'aris', name: 'Άρης',         short: 'ΑΡΗΣ', ovr: 77, stadium: 'Κλ. Βικελίδης',  derby: true,  p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'ofi',  name: 'ΟΦΗ',          short: 'ΟΦΗ',  ovr: 75, stadium: 'Γεντί Κουλέ',    derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'atr',  name: 'Ατρόμητος',    short: 'ΑΤΡ',  ovr: 74, stadium: 'Περιστέρι',      derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'lev',  name: 'Λεβαδειακός',  short: 'ΛΕΒ',  ovr: 74, stadium: 'Λιβαδειά',       derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'kif',  name: 'Κηφισιά',      short: 'ΚΗΦ',  ovr: 73, stadium: 'Ζηρίνειο',       derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'ast',  name: 'Αστέρας Τρ.',  short: 'ΑΣΤ',  ovr: 73, stadium: 'Θ. Κολοκοτρώνης',derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'ira',  name: 'Ηρακλής',      short: 'ΗΡΑ',  ovr: 73, stadium: 'Καυτανζόγλειο',  derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'vol',  name: 'Βόλος ΝΠΣ',    short: 'ΒΟΛ',  ovr: 73, stadium: 'Πανθεσσαλικό',   derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'pan',  name: 'Παναιτωλικός', short: 'ΠΑΝ',  ovr: 72, stadium: 'Αγρίνιο',        derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] },
+  { id: 'kal',  name: 'Καλαμάτα',     short: 'ΚΑΛ',  ovr: 72, stadium: 'Παραλία',        derby: false, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, penalty: 0, form: [] }
+];
 
     function renderTeamLogo(teamId, sizeClass = 'w-6 h-6') {
       const team = INITIAL_TEAMS.find(t => t.id === teamId);
@@ -1045,206 +1045,215 @@
     // 4. OFFICIAL 2026–27 OPPONENT SQUADS (STARTING XI + REAL BENCHES)
     // =========================================================================
     const OPPONENT_SQUADS = {
-      oly: {
-        formation: '4-2-3-1',
-        xi: [
-          { name: 'Στ. Ορτέγκα', pos: 'GK', ovr: 83 }, { name: 'Ροντινέι', pos: 'RB', ovr: 80 },
-          { name: 'Ντ. Κάρμο', pos: 'CB', ovr: 81 }, { name: 'Π. Ρέτσος', pos: 'CB', ovr: 79 },
-          { name: 'Φρ. Ορτέγκα', pos: 'LB', ovr: 78 }, { name: 'Ρ. Φρόιλερ', pos: 'CDM', ovr: 81 },
-          { name: 'Σ. Έσε', pos: 'CDM', ovr: 80 }, { name: 'Λ. Μπέιλι', pos: 'RW', ovr: 82 },
-          { name: 'Κ. Φορτούνης', pos: 'CAM', ovr: 81 }, { name: 'Ζ. Σίλβα', pos: 'LW', ovr: 80 },
-          { name: 'Α. Ελ Κααμπί', pos: 'ST', ovr: 83 }
-        ],
-        bench: [
-          { name: 'Ζ. Μάρτινς', pos: 'RW', ovr: 79 }, { name: 'Γκ. Πουέρτα', pos: 'CM', ovr: 78 },
-          { name: 'Ρ. Γιάρεμτσουκ', pos: 'ST', ovr: 79 }, { name: 'Κ. Μουζακίτης', pos: 'CM', ovr: 78 },
-          { name: 'Λ. Πιρόλα', pos: 'CB', ovr: 78 }
-        ]
-      },
-      aek: {
-        formation: '4-2-3-1',
-        xi: [
-          { name: 'Θ. Στρακόσια', pos: 'GK', ovr: 79 }, { name: 'Λ. Ρότα', pos: 'RB', ovr: 77 },
-          { name: 'Αρ. Μουκουντί', pos: 'CB', ovr: 80 }, { name: 'Ντ. Βίντα', pos: 'CB', ovr: 79 },
-          { name: 'Ε. Χατζισαφί', pos: 'LB', ovr: 76 }, { name: 'Κ. Καϊρίνεν', pos: 'CDM', ovr: 79 },
-          { name: 'Κ. Αριάγκα', pos: 'CDM', ovr: 78 }, { name: 'Ολ. Ζούμπκοφ', pos: 'RW', ovr: 80 },
-          { name: 'Λ. Μάγερ', pos: 'CAM', ovr: 81 }, { name: 'Ρ. Μαρίν', pos: 'CM', ovr: 79 },
-          { name: 'Λ. Γιόβιτς', pos: 'ST', ovr: 82 }
-        ],
-        bench: [
-          { name: 'Μπ. Βάργκα', pos: 'ST', ovr: 79 }, { name: 'Ορ. Πινέδα', pos: 'CM', ovr: 80 },
-          { name: 'Ν. Ελίασον', pos: 'RW', ovr: 79 }, { name: 'Αμ. Κοϊτά', pos: 'LW', ovr: 78 },
-          { name: 'Π. Μάνταλος', pos: 'CAM', ovr: 77 }
-        ]
-      },
-      paok: {
-        formation: '4-2-3-1',
-        xi: [
-          { name: 'Γ. Παβλένκα', pos: 'GK', ovr: 79 }, { name: 'Τζ. Κένι', pos: 'RB', ovr: 78 },
-          { name: 'Π. Χατζηδιάκος', pos: 'CB', ovr: 79 }, { name: 'Γ. Μιχαηλίδης', pos: 'CB', ovr: 77 },
-          { name: 'Δ. Γιαννούλης', pos: 'LB', ovr: 79 }, { name: 'Μπ. Σανταμαρία', pos: 'CDM', ovr: 80 },
-          { name: 'Μ. Καμαρά', pos: 'CM', ovr: 79 }, { name: 'Α. Ζίβκοβιτς', pos: 'RW', ovr: 80 },
-          { name: 'Γ. Κωνσταντέλιας', pos: 'CAM', ovr: 81 }, { name: 'Τ. Αλί', pos: 'LW', ovr: 78 },
-          { name: 'Σ. Εντιαγέ', pos: 'ST', ovr: 80 }
-        ],
-        bench: [
-          { name: 'Σ. Μπανζά', pos: 'ST', ovr: 79 }, { name: 'Κ. Ντεσπόντοφ', pos: 'RW', ovr: 79 },
-          { name: 'Τάισον', pos: 'LW', ovr: 78 }, { name: 'Μ. Οζντόεφ', pos: 'CM', ovr: 78 },
-          { name: 'Τ. Κεντζιόρα', pos: 'CB', ovr: 77 }
-        ]
-      },
-      aris: {
-        formation: '4-3-3',
-        xi: [
-          { name: 'Χ. Κουέστα', pos: 'GK', ovr: 76 }, { name: 'Ούγκο Μάγιο', pos: 'RB', ovr: 76 },
-          { name: 'Μπ. Σούταλο', pos: 'CB', ovr: 77 }, { name: 'Γ. Μπράμπετς', pos: 'CB', ovr: 76 },
-          { name: 'Ομ. Ρίτσαρντς', pos: 'LB', ovr: 77 }, { name: 'Μ. Χόνγκλα', pos: 'CDM', ovr: 78 },
-          { name: 'Ουρ. Ράτσιτς', pos: 'CM', ovr: 78 }, { name: 'Μ. Γκαρθία', pos: 'CAM', ovr: 78 },
-          { name: 'Κρ. Κουαμέ', pos: 'RW', ovr: 78 }, { name: 'Κ. Σαβέριο', pos: 'LW', ovr: 75 },
-          { name: 'Ράφα Μιρ', pos: 'ST', ovr: 79 }
-        ],
-        bench: [
-          { name: 'Λ. Μορόν', pos: 'ST', ovr: 78 }, { name: 'Βλ. Νταρίντα', pos: 'CM', ovr: 76 },
-          { name: 'Κλ. Ντιαντί', pos: 'LW', ovr: 75 }, { name: 'Φ. Βέλεθ', pos: 'CB', ovr: 75 },
-          { name: 'Χ. Σιφουέντες', pos: 'CM', ovr: 76 }
-        ]
-      },
-      ofi: {
-        formation: '4-2-3-1',
-        xi: [
-          { name: 'Ν. Χριστογεώργος', pos: 'GK', ovr: 74 }, { name: 'Μπ. Γκονθάλεθ', pos: 'RB', ovr: 74 },
-          { name: 'Δ. Νικολάου', pos: 'CB', ovr: 76 }, { name: 'Β. Λαμπρόπουλος', pos: 'CB', ovr: 74 },
-          { name: 'Η. Χατζηθεοδωρίδης', pos: 'LB', ovr: 73 }, { name: 'Α. Μπουχαλάκης', pos: 'CDM', ovr: 75 },
-          { name: 'Ζ. Καραχάλιος', pos: 'CDM', ovr: 74 }, { name: 'Αϊτόρ', pos: 'RW', ovr: 76 },
-          { name: 'Τ. Φούντας', pos: 'CAM', ovr: 76 }, { name: 'Τ. Νους', pos: 'LW', ovr: 75 },
-          { name: 'Κ. Κόντρο', pos: 'ST', ovr: 75 }
-        ],
-        bench: [
-          { name: 'Ε. Σαλσέδο', pos: 'ST', ovr: 74 }, { name: 'Λ. Σενγκέλια', pos: 'RW', ovr: 74 },
-          { name: 'Μ. Μπάκιτς', pos: 'CM', ovr: 73 }, { name: 'Γ. Θεοδοσουλάκης', pos: 'ST', ovr: 71 }
-        ]
-      },
-      kif: {
-        formation: '4-2-3-1',
-        xi: [
-          { name: 'Β. Ξενόπουλος', pos: 'GK', ovr: 71 }, { name: 'Γ. Σιμόν', pos: 'RB', ovr: 71 },
-          { name: 'Αλ. Μποτία', pos: 'CB', ovr: 72 }, { name: 'Ούγκο Σόουζα', pos: 'CB', ovr: 71 },
-          { name: 'Ν. Βαφέας', pos: 'LB', ovr: 70 }, { name: 'Π. Πέρεθ', pos: 'CDM', ovr: 72 },
-          { name: 'Γ. Κυριόπουλος', pos: 'CM', ovr: 72 }, { name: 'Π. Πομπό', pos: 'RW', ovr: 72 },
-          { name: 'Λ. Βιγιαφάνιες', pos: 'CAM', ovr: 73 }, { name: 'Τ. Παντελίδης', pos: 'LW', ovr: 71 },
-          { name: 'Γ. Μάναλης', pos: 'ST', ovr: 73 }
-        ],
-        bench: [
-          { name: 'Κ. Τεττέη', pos: 'ST', ovr: 71 }, { name: 'Σ. Ντίας', pos: 'CM', ovr: 71 },
-          { name: 'Χ. Μίλερ', pos: 'LW', ovr: 70 }, { name: 'Α. Σμπώκος', pos: 'RB', ovr: 70 }
-        ]
-      },
-      ira: {
-        formation: '4-4-2',
-        xi: [
-          { name: 'Σ. Γιαννίκογλου', pos: 'GK', ovr: 71 }, { name: 'Κ. Καλουτσικίδης', pos: 'RB', ovr: 71 },
-          { name: 'Α. Σιδεράς', pos: 'CB', ovr: 71 }, { name: 'Ντ. Διαμαντής', pos: 'CB', ovr: 72 },
-          { name: 'Α. Αναστασίου', pos: 'LB', ovr: 70 }, { name: 'Χ. Χάμοντ', pos: 'CM', ovr: 72 },
-          { name: 'Σ. Πατράλης', pos: 'CM', ovr: 71 }, { name: 'Κ. Κυνηγόπουλος', pos: 'RW', ovr: 72 },
-          { name: 'Λ. Μιράντα', pos: 'LW', ovr: 72 }, { name: 'Θ. Τσιριγώτης', pos: 'ST', ovr: 73 },
-          { name: 'Κ. Κούστα', pos: 'ST', ovr: 72 }
-        ],
-        bench: [
-          { name: 'Κ. Μπερτόγλιο', pos: 'CAM', ovr: 72 }, { name: 'Γ. Χριστοδουλόπουλος', pos: 'RW', ovr: 71 },
-          { name: 'Φ. Τασιούρας', pos: 'RB', ovr: 70 }, { name: 'Α. Ντουκουρέ', pos: 'CDM', ovr: 71 }
-        ]
-      },
-      kal: {
-        formation: '4-3-3',
-        xi: [
-          { name: 'Γ. Κότσαρης', pos: 'GK', ovr: 71 }, { name: 'Ν. Βαλεριάνος', pos: 'LB', ovr: 70 },
-          { name: 'Κ. Στρούγγης', pos: 'CB', ovr: 71 }, { name: 'Τζ. Μπακαγιόκο', pos: 'CB', ovr: 71 },
-          { name: 'Θ. Βασιλαντωνόπουλος', pos: 'RB', ovr: 71 }, { name: 'Χ. Κατάλντι', pos: 'CDM', ovr: 71 },
-          { name: 'Ν. Αναστασόπουλος', pos: 'CM', ovr: 70 }, { name: 'Μ. Μορέιρα', pos: 'CAM', ovr: 72 },
-          { name: 'Π. Παμλίδης', pos: 'RW', ovr: 72 }, { name: 'Β. Μόρσεϊ', pos: 'LW', ovr: 72 },
-          { name: 'Ν. Μπαράλες', pos: 'ST', ovr: 72 }
-        ],
-        bench: [
-          { name: 'Κ. Ντιγκινί', pos: 'ST', ovr: 71 }, { name: 'Α. Γρίβας', pos: 'LW', ovr: 70 },
-          { name: 'Ν. Άλβες', pos: 'CM', ovr: 70 }, { name: 'Π. Πίρινεν', pos: 'CB', ovr: 70 }
-        ]
-      },
-      pan: {
-        formation: '5-3-2',
-        xi: [
-          { name: 'Λ. Τσάβες', pos: 'GK', ovr: 72 }, { name: 'Χ. Μαυρίας', pos: 'RB', ovr: 71 },
-          { name: 'Ε. Σιέλης', pos: 'CB', ovr: 71 }, { name: 'Μ. Παντελάκης', pos: 'CB', ovr: 71 },
-          { name: 'Σ. Μλάντεν', pos: 'CB', ovr: 70 }, { name: 'Π. Τορεχόν', pos: 'LB', ovr: 71 },
-          { name: 'Φ. Πέρες', pos: 'CDM', ovr: 72 }, { name: 'Γ. Λιάβας', pos: 'CM', ovr: 72 },
-          { name: 'Σ. Μπουζούκης', pos: 'CM', ovr: 71 }, { name: 'Μ. Λομόνακο', pos: 'ST', ovr: 72 },
-          { name: 'Δ. Ντίαζ', pos: 'ST', ovr: 71 }
-        ],
-        bench: [
-          { name: 'Μ. Μαΐντεβατς', pos: 'ST', ovr: 71 }, { name: 'Α. Ρόα', pos: 'CAM', ovr: 71 },
-          { name: 'Μ. Μπακάκης', pos: 'RB', ovr: 70 }, { name: 'Χ. Μπελεβώνης', pos: 'CM', ovr: 69 }
-        ]
-      },
-      ast: {
-        formation: '4-2-3-1',
-        xi: [
-          { name: 'Ν. Παπαδόπουλος', pos: 'GK', ovr: 72 }, { name: 'Ρ. Γκαρθία', pos: 'RB', ovr: 71 },
-          { name: 'Σ. Ντελί', pos: 'CB', ovr: 72 }, { name: 'Κ. Τριανταφυλλόπουλος', pos: 'CB', ovr: 71 },
-          { name: 'Φ. Άλβαρες', pos: 'LB', ovr: 71 }, { name: 'Ε. Γιαμπλόνσκι', pos: 'CDM', ovr: 71 },
-          { name: 'Μ. Μουνιόθ', pos: 'CDM', ovr: 71 }, { name: 'Ν. Καλτσάς', pos: 'RW', ovr: 72 },
-          { name: 'Χ. Μπαρτόλο', pos: 'CAM', ovr: 72 }, { name: 'Φρ. Ρεγκίς', pos: 'LW', ovr: 71 },
-          { name: 'Φ. Μακέντα', pos: 'ST', ovr: 73 }
-        ],
-        bench: [
-          { name: 'Μ. Άνταμ', pos: 'ST', ovr: 72 }, { name: 'Ντ. Ζουγλής', pos: 'RW', ovr: 70 },
-          { name: 'Χ. Αλάγκμπε', pos: 'CM', ovr: 70 }, { name: 'Π. Καστάνιο', pos: 'CB', ovr: 70 }
-        ]
-      },
-      atr: {
-        formation: '4-2-3-1',
-        xi: [
-          { name: 'Λ. Χουτεσιώτης', pos: 'GK', ovr: 72 }, { name: 'Κ. Κίνι', pos: 'RB', ovr: 71 },
-          { name: 'Φ. Μπρόρσον', pos: 'CB', ovr: 71 }, { name: 'Δ. Σταυρόπουλος', pos: 'CB', ovr: 71 },
-          { name: 'Ν. Αθανασίου', pos: 'LB', ovr: 71 }, { name: 'Τ. Ουεντραόγκο', pos: 'CDM', ovr: 72 },
-          { name: 'Θ. Τσιγγάρας', pos: 'CDM', ovr: 72 }, { name: 'Μ. Μπάκου', pos: 'RW', ovr: 72 },
-          { name: 'Α. Ουάρντα', pos: 'CAM', ovr: 73 }, { name: 'Ντ. Καρλίτος', pos: 'LW', ovr: 72 },
-          { name: 'Τ. Φαν Βέερτ', pos: 'ST', ovr: 73 }
-        ],
-        bench: [
-          { name: 'Ν. Καλοσκάμης', pos: 'CAM', ovr: 71 }, { name: 'Π. Μίχορλ', pos: 'CM', ovr: 72 },
-          { name: 'Μ. Μανσούρ', pos: 'CB', ovr: 71 }, { name: 'Γ. Τζοβάρας', pos: 'LW', ovr: 70 }
-        ]
-      },
-      lev: {
-        formation: '5-3-2',
-        xi: [
-          { name: 'Ρ. Γκαραβέλης', pos: 'GK', ovr: 70 }, { name: 'Μ. Βήχος', pos: 'LB', ovr: 71 },
-          { name: 'Κ. Παπαδόπουλος', pos: 'CB', ovr: 71 }, { name: 'Π. Λιάγκας', pos: 'CB', ovr: 70 },
-          { name: 'Ρ. Εραμούσπε', pos: 'CB', ovr: 70 }, { name: 'Τ. Τσάπρας', pos: 'RB', ovr: 70 },
-          { name: 'Γ. Κωστή', pos: 'CM', ovr: 71 }, { name: 'Ε. Τσόκαϊ', pos: 'CDM', ovr: 71 },
-          { name: 'Π. Συμελίδης', pos: 'CM', ovr: 70 }, { name: 'Φ. Πεντρόσο', pos: 'ST', ovr: 71 },
-          { name: 'Α. Όζμπολτ', pos: 'ST', ovr: 72 }
-        ],
-        bench: [
-          { name: 'Ζίνι', pos: 'ST', ovr: 72 }, { name: 'Λ. Ρόμο', pos: 'ST', ovr: 70 },
-          { name: 'Γ. Γιαννιώτας', pos: 'RW', ovr: 70 }, { name: 'Α. Μεχία', pos: 'CM', ovr: 70 }
-        ]
-      },
-      vol: {
-        formation: '4-4-2',
-        xi: [
-          { name: 'Ντ. Κόβατς', pos: 'GK', ovr: 69 }, { name: 'Ν. Μύγας', pos: 'RB', ovr: 69 },
-          { name: 'Α. Καλογερόπουλος', pos: 'CB', ovr: 70 }, { name: 'Ν. Μίλετιτς', pos: 'CB', ovr: 69 },
-          { name: 'Φ. Φεράρι', pos: 'LB', ovr: 69 }, { name: 'Τ. Γκλάβτσιτς', pos: 'CM', ovr: 70 },
-          { name: 'Ν. Τσοκάνης', pos: 'CDM', ovr: 69 }, { name: 'Μ. Κόμπα', pos: 'RW', ovr: 70 },
-          { name: 'Π. Άλτμαν', pos: 'LW', ovr: 70 }, { name: 'Μ. Κόσζτα', pos: 'ST', ovr: 70 },
-          { name: 'Π. Κόντε', pos: 'ST', ovr: 70 }
-        ],
-        bench: [
-          { name: 'Λ. Βιγιαφάνιες', pos: 'CAM', ovr: 70 }, { name: 'Ζ. Μεντιέτα', pos: 'LW', ovr: 69 },
-          { name: 'Χ. Ντε Καμπς', pos: 'CM', ovr: 69 }, { name: 'Κ. Ασλανίδης', pos: 'CB', ovr: 68 }
-        ]
-      }
-    };
+  oly: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Στ. Ορτέγκα', pos: 'GK', ovr: 80 }, { name: 'Μ. Πέντερσεν', pos: 'RB', ovr: 80 },
+      { name: 'Π. Ρέτσος', pos: 'CB', ovr: 81 }, { name: 'Λ. Πιρόλα', pos: 'CB', ovr: 82 },
+      { name: 'Ν. Τικνιζιάν', pos: 'LB', ovr: 81 }, { name: 'Σ. Έσε', pos: 'CDM', ovr: 83 },
+      { name: 'Γκ. Πουέρτα', pos: 'CDM', ovr: 83 }, { name: 'Λ. Μπέιλι', pos: 'RW', ovr: 82 },
+      { name: 'Γκ. Σα', pos: 'CAM', ovr: 84 }, { name: 'Ζ. Σίλβα', pos: 'LW', ovr: 82 },
+      { name: 'Α. Ελ Κααμπί', pos: 'ST', ovr: 82 }
+    ],
+    bench: [
+      { name: 'Δ. Κάρμο', pos: 'CB', ovr: 81 }, { name: 'Τσικίνιο', pos: 'CM', ovr: 80 },
+      { name: 'Ρ. Φρόιλερ', pos: 'CDM', ovr: 79 }, { name: 'Κ. Φορτούνης', pos: 'CAM', ovr: 78 },
+      { name: 'Α. Γκονζάλες', pos: 'ST', ovr: 81 }
+    ]
+  },
+  aek: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Θ. Στρακόσα', pos: 'GK', ovr: 80 }, { name: 'Λ. Ρότα', pos: 'RB', ovr: 79 },
+      { name: 'Χ. Μουκουντί', pos: 'CB', ovr: 81 }, { name: 'Φ. Ρέλβας', pos: 'CB', ovr: 80 },
+      { name: 'Στ. Πήλιος', pos: 'LB', ovr: 78 }, { name: 'Κ. Καϊρίνεν', pos: 'CDM', ovr: 80 },
+      { name: 'Ρ. Μαρίν', pos: 'CDM', ovr: 79 }, { name: 'Ολ. Ζούμπκοφ', pos: 'RW', ovr: 80 },
+      { name: 'Λ. Μάγερ', pos: 'CAM', ovr: 82 }, { name: 'Αμ. Κοϊτά', pos: 'LW', ovr: 80 },
+      { name: 'Λ. Γιόβιτς', pos: 'ST', ovr: 82 }
+    ],
+    bench: [
+      { name: 'Α. Μπρινιόλι', pos: 'GK', ovr: 76 }, { name: 'Χ. Λυκογιάννης', pos: 'LB', ovr: 76 },
+      { name: 'Μ. Γκατσίνοβιτς', pos: 'CM', ovr: 77 }, { name: 'Ντ. Κουτέσα', pos: 'LW', ovr: 78 },
+      { name: 'Μπ. Βάργκα', pos: 'ST', ovr: 79 }
+    ]
+  },
+  paok: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Α. Τσιφτσής', pos: 'GK', ovr: 77 }, { name: 'Τ. Κένι', pos: 'RB', ovr: 78 },
+      { name: 'Ντιέγκο Κόστα', pos: 'CB', ovr: 82 }, { name: 'Γ. Μιχαηλίδης', pos: 'CB', ovr: 79 },
+      { name: 'Δ. Γιαννούλης', pos: 'LB', ovr: 79 }, { name: 'Κρ. Γιάκιτς', pos: 'CDM', ovr: 80 },
+      { name: 'Χρ. Ζαφείρης', pos: 'CDM', ovr: 82 }, { name: 'Α. Ζίβκοβιτς', pos: 'RW', ovr: 81 },
+      { name: 'Ο. Ουγκρέσιτς', pos: 'CAM', ovr: 81 }, { name: 'Κ. Ντεσπόντοφ', pos: 'LW', ovr: 80 },
+      { name: 'Σ. Μπανζά', pos: 'ST', ovr: 81 }
+    ],
+    bench: [
+      { name: 'Π. Χατζηδιάκος', pos: 'CB', ovr: 78 }, { name: 'Γκ. Τέιλορ', pos: 'LB', ovr: 78 },
+      { name: 'Μ. Καμαρά', pos: 'CM', ovr: 79 }, { name: 'Δ. Πέλκας', pos: 'CAM', ovr: 77 },
+      { name: 'Σ. Εντιαγέ', pos: 'ST', ovr: 79 }
+    ]
+  },
+  aris: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Ρ. Βέλιο', pos: 'GK', ovr: 78 }, { name: 'Ν. Φαντιγκά', pos: 'RB', ovr: 77 },
+      { name: 'Μπ. Σούταλο', pos: 'CB', ovr: 77 }, { name: 'Φαμπιάνο', pos: 'CB', ovr: 76 },
+      { name: 'Ομ. Ρίτσαρντς', pos: 'LB', ovr: 77 }, { name: 'Ουρ. Ράτσιτς', pos: 'CDM', ovr: 78 },
+      { name: 'Μ. Χόνγκλα', pos: 'CDM', ovr: 76 }, { name: 'Μπ. Γκαρέ', pos: 'RW', ovr: 78 },
+      { name: 'Μ. Γκαρθία', pos: 'CAM', ovr: 79 }, { name: 'Μπρούμα', pos: 'LW', ovr: 77 },
+      { name: 'Ρ. Μιρ', pos: 'ST', ovr: 79 }
+    ],
+    bench: [
+      { name: 'Σ. Διούδης', pos: 'GK', ovr: 73 }, { name: 'Φρ. Γιένσεν', pos: 'CAM', ovr: 76 },
+      { name: 'Κ. Γαλανόπουλος', pos: 'CM', ovr: 74 }, { name: 'Κρ. Κουαμέ', pos: 'LW', ovr: 76 },
+      { name: 'Λ. Μορόν', pos: 'ST', ovr: 77 }
+    ]
+  },
+  ofi: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Ν. Χριστογεώργος', pos: 'GK', ovr: 75 }, { name: 'Λ. Ντίκμαν', pos: 'RB', ovr: 73 },
+      { name: 'Κρ. Κρίζμανιτς', pos: 'CB', ovr: 75 }, { name: 'Κ. Κωστούλας', pos: 'CB', ovr: 74 },
+      { name: 'Ν. Αθανασίου', pos: 'LB', ovr: 75 }, { name: 'Ζ. Καραχάλιος', pos: 'CDM', ovr: 74 },
+      { name: 'Θ. Ανδρούτσος', pos: 'CDM', ovr: 74 }, { name: 'Τ. Χατζηγιοβάνης', pos: 'RW', ovr: 74 },
+      { name: 'Γ. Αποστολάκης', pos: 'CAM', ovr: 76 }, { name: 'Τ. Νους', pos: 'LW', ovr: 76 },
+      { name: 'Τ. Φούντας', pos: 'ST', ovr: 76 }
+    ],
+    bench: [
+      { name: 'Κ. Λίλο', pos: 'GK', ovr: 72 }, { name: 'Δ. Νικολάου', pos: 'CB', ovr: 74 },
+      { name: 'Α. Μπουχαλάκης', pos: 'CDM', ovr: 73 }, { name: 'Αϊτόρ', pos: 'LW', ovr: 76 },
+      { name: 'Κ. Κόντρο', pos: 'ST', ovr: 73 }
+    ]
+  },
+  atr: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Σ. Ντιενγκ', pos: 'GK', ovr: 74 }, { name: 'Λ. Λύρατζης', pos: 'RB', ovr: 74 },
+      { name: 'Γ. Μήτογλου', pos: 'CB', ovr: 73 }, { name: 'Δ. Σταυρόπουλος', pos: 'CB', ovr: 73 },
+      { name: 'Γ. Ουρόνεν', pos: 'LB', ovr: 74 }, { name: 'Σ. Μουτουσαμί', pos: 'CDM', ovr: 75 },
+      { name: 'Θ. Τσιγγάρας', pos: 'CDM', ovr: 74 }, { name: 'Σερζίνιο', pos: 'RW', ovr: 72 },
+      { name: 'Στ. Πνευμονίδης', pos: 'CAM', ovr: 75 }, { name: 'Στ. Τσούμπερ', pos: 'LW', ovr: 74 },
+      { name: 'Χ. Περέα', pos: 'ST', ovr: 73 }
+    ],
+    bench: [
+      { name: 'Λ. Χουτεσιώτης', pos: 'GK', ovr: 71 }, { name: 'Χ. Μάγκνουσον', pos: 'CB', ovr: 73 },
+      { name: 'Ντ. Γκαρθία', pos: 'CDM', ovr: 73 }, { name: 'Κ. Οφόρι', pos: 'RW', ovr: 72 },
+      { name: 'Σ. Τσιλούλης', pos: 'ST', ovr: 71 }
+    ]
+  },
+  lev: {
+    formation: '4-3-3',
+    xi: [
+      { name: 'Ν. Ελιάσι', pos: 'GK', ovr: 73 }, { name: 'Αλ. Πάντεα', pos: 'RB', ovr: 73 },
+      { name: 'Τζ. Πάνζο', pos: 'CB', ovr: 75 }, { name: 'Π. Λιάγκας', pos: 'CB', ovr: 73 },
+      { name: 'Μ. Βήχος', pos: 'LB', ovr: 73 }, { name: 'Μ. Ελνένι', pos: 'CDM', ovr: 75 },
+      { name: 'Α. Σουτ', pos: 'CM', ovr: 76 }, { name: 'Γ. Κωστή', pos: 'CM', ovr: 74 },
+      { name: 'Οκτ. Ποπέσκου', pos: 'RW', ovr: 73 }, { name: 'Μ. Κόμπναν', pos: 'ST', ovr: 74 },
+      { name: 'Α. Ούρζι', pos: 'LW', ovr: 74 }
+    ],
+    bench: [
+      { name: 'Ν. Γκιόμπερ', pos: 'CB', ovr: 73 }, { name: 'Γ. Νίκας', pos: 'CM', ovr: 72 },
+      { name: 'Δ. Εμμανουηλίδης', pos: 'LW', ovr: 72 }, { name: 'Ο. Οζέγκοβιτς', pos: 'ST', ovr: 73 },
+      { name: 'Α. Μπατζί', pos: 'ST', ovr: 72 }
+    ]
+  },
+  kif: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Μ. Ραμίρες', pos: 'GK', ovr: 75 }, { name: 'Τ. Μάνσο', pos: 'RB', ovr: 72 },
+      { name: 'Αλ. Πέτκοφ', pos: 'CB', ovr: 74 }, { name: 'Ρ. φαν Έιμα', pos: 'CB', ovr: 72 },
+      { name: 'Λ. Αμπάντα', pos: 'LB', ovr: 72 }, { name: 'Ι. Κούσουλος', pos: 'CDM', ovr: 74 },
+      { name: 'Ιμ. Γιαγκνέ', pos: 'CDM', ovr: 74 }, { name: 'Τ. Αντονίσε', pos: 'RW', ovr: 73 },
+      { name: 'Χ. Πόμπο', pos: 'CAM', ovr: 74 }, { name: 'Ζ. Σόουζα', pos: 'LW', ovr: 72 },
+      { name: 'Α. Σαγκάλ', pos: 'ST', ovr: 74 }
+    ],
+    bench: [
+      { name: 'Α. Αναγνωστόπουλος', pos: 'GK', ovr: 70 }, { name: 'Ούγκο Σόουζα', pos: 'CB', ovr: 71 },
+      { name: 'Μπένι', pos: 'CM', ovr: 72 }, { name: 'Τ. Μπουλά', pos: 'RW', ovr: 72 },
+      { name: 'Α. Χριστόπουλος', pos: 'ST', ovr: 71 }
+    ]
+  },
+  ast: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Β. Χατζηεμμανουήλ', pos: 'GK', ovr: 71 }, { name: 'Γ. Κώτσιρας', pos: 'RB', ovr: 73 },
+      { name: 'Φρ. Μπρόρσον', pos: 'CB', ovr: 74 }, { name: 'Κ. Χρυσόπουλος', pos: 'CB', ovr: 72 },
+      { name: 'Π. Δεληγιαννίδης', pos: 'LB', ovr: 72 }, { name: 'Δ. Κουρμπέλης', pos: 'CDM', ovr: 74 },
+      { name: 'Εντ. Γκονζάλες', pos: 'CDM', ovr: 73 }, { name: 'Φρ. Ορόσκο', pos: 'RW', ovr: 73 },
+      { name: 'Α. Παπακανέλλος', pos: 'CAM', ovr: 72 }, { name: 'Χ. Μπαρτόλο', pos: 'LW', ovr: 74 },
+      { name: 'Ρ. Βιάνα', pos: 'ST', ovr: 72 }
+    ],
+    bench: [
+      { name: 'Ν. Παπαδόπουλος', pos: 'GK', ovr: 70 }, { name: 'Ν. Σίπτσιτς', pos: 'CB', ovr: 72 },
+      { name: 'Γ. Μπουζούκης', pos: 'CM', ovr: 72 }, { name: 'Ν. Καλτσάς', pos: 'RW', ovr: 71 },
+      { name: 'Φ. Μακέντα', pos: 'ST', ovr: 72 }
+    ]
+  },
+  ira: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Γ. Αθανασιάδης', pos: 'GK', ovr: 73 }, { name: 'Κ. Σόρια', pos: 'RB', ovr: 72 },
+      { name: 'Ρ. Λαούριτσεν', pos: 'CB', ovr: 74 }, { name: 'Γ. Ρος', pos: 'CB', ovr: 72 },
+      { name: 'Κ. Καϊμπουέ', pos: 'LB', ovr: 73 }, { name: 'Γ. Χρόμαντα', pos: 'CDM', ovr: 72 },
+      { name: 'Β. Σουρλής', pos: 'CDM', ovr: 72 }, { name: 'Ε. Μπαρσένας', pos: 'RW', ovr: 73 },
+      { name: 'Ιβί Λόπεθ', pos: 'CAM', ovr: 74 }, { name: 'Σ. Σίλβα', pos: 'LW', ovr: 73 },
+      { name: 'Π. Μάρκες', pos: 'ST', ovr: 74 }
+    ],
+    bench: [
+      { name: 'Π. Τσιντώτας', pos: 'GK', ovr: 70 }, { name: 'Πρ. Βούρος', pos: 'CB', ovr: 71 },
+      { name: 'Ν. Ραντόγια', pos: 'CDM', ovr: 72 }, { name: 'Ελ. Κόλιτς', pos: 'ST', ovr: 73 },
+      { name: 'Κρ. Κούστα', pos: 'ST', ovr: 70 }
+    ]
+  },
+  vol: {
+    formation: '4-2-3-1',
+    xi: [
+      { name: 'Μ. Σιαμπάνης', pos: 'GK', ovr: 73 }, { name: 'Ρ. Πιερ-Γκαμπριέλ', pos: 'RB', ovr: 74 },
+      { name: 'Χ. Ες-Σαουμπί', pos: 'CB', ovr: 73 }, { name: 'Γ. Κάργας', pos: 'CB', ovr: 71 },
+      { name: 'Χ. Μεντίλ', pos: 'LB', ovr: 73 }, { name: 'Ιβ. Νεγιού', pos: 'CDM', ovr: 75 },
+      { name: 'Ντ. Μπουρνίτς', pos: 'CDM', ovr: 74 }, { name: 'Γκ. Φουρτάδο', pos: 'RW', ovr: 72 },
+      { name: 'Ρ. Καμπελά', pos: 'CAM', ovr: 74 }, { name: 'Λ. Λάμπρου', pos: 'LW', ovr: 74 },
+      { name: 'Φρ. Ρέτζις', pos: 'ST', ovr: 72 }
+    ],
+    bench: [
+      { name: 'Α. Κόσελεφ', pos: 'GK', ovr: 70 }, { name: 'Γ. Μύγας', pos: 'RB', ovr: 70 },
+      { name: 'Κ. Μπάρε', pos: 'CM', ovr: 73 }, { name: 'Μ. Γκονζάλες', pos: 'CAM', ovr: 71 },
+      { name: 'Χ. Ουρτάδο', pos: 'ST', ovr: 72 }
+    ]
+  },
+  pan: {
+    formation: '5-3-2',
+    xi: [
+      { name: 'Γ. Κουτσερένκο', pos: 'GK', ovr: 71 }, { name: 'Χ. Μαυρίας', pos: 'RB', ovr: 71 },
+      { name: 'Κ. Θυμιάνης', pos: 'CB', ovr: 72 }, { name: 'Γκ. Γκράναθ', pos: 'CB', ovr: 71 },
+      { name: 'Ν. Στάγιτς', pos: 'CB', ovr: 71 }, { name: 'Απ. Αποστολόπουλος', pos: 'LB', ovr: 71 },
+      { name: 'Μ. Νακάμπα', pos: 'CDM', ovr: 73 }, { name: 'Γ. Σατσιάς', pos: 'CM', ovr: 72 },
+      { name: 'Αμ. Μπασί', pos: 'CAM', ovr: 75 }, { name: 'Μ. Τζενέπο', pos: 'ST', ovr: 73 },
+      { name: 'Σ. Σουμά', pos: 'ST', ovr: 73 }
+    ],
+    bench: [
+      { name: 'Β. Ξενόπουλος', pos: 'GK', ovr: 70 }, { name: 'Κρ. Μανρίκε', pos: 'CB', ovr: 71 },
+      { name: 'Ν. Εράκοβιτς', pos: 'CM', ovr: 71 }, { name: 'Γ. Μπατζί', pos: 'ST', ovr: 72 },
+      { name: 'Κ. Άλεξιτς', pos: 'ST', ovr: 71 }
+    ]
+  },
+  kal: {
+    formation: '4-4-2',
+    xi: [
+      { name: 'Ν. Βασίλιεβιτς', pos: 'GK', ovr: 71 }, { name: 'Ουρ. Ιγνιάτοβιτς', pos: 'RB', ovr: 72 },
+      { name: 'Α. Ολιβέιρα', pos: 'CB', ovr: 72 }, { name: 'Στ. Στρούγγης', pos: 'CB', ovr: 71 },
+      { name: 'Ηλ. Χατζηθεοδωρίδης', pos: 'LB', ovr: 72 }, { name: 'Κ. Βάργκας', pos: 'RW', ovr: 73 },
+      { name: 'Α. Μαρτίν Λουίς', pos: 'CM', ovr: 72 }, { name: 'Μ. Καρεάσο', pos: 'CM', ovr: 73 },
+      { name: 'Αρν. Σίγκουρντσον', pos: 'LW', ovr: 74 }, { name: 'Τζ. Μπολίβαρ', pos: 'ST', ovr: 73 },
+      { name: 'Ντ. Κουρμινόφσκι', pos: 'ST', ovr: 71 }
+    ],
+    bench: [
+      { name: 'Π. Γκίνης', pos: 'GK', ovr: 69 }, { name: 'Χ. Αλόνσο', pos: 'LB', ovr: 71 },
+      { name: 'Α. Λιατσικούρας', pos: 'CM', ovr: 71 }, { name: 'Χ. Κατάλντι', pos: 'CM', ovr: 70 },
+      { name: 'Α. Μορέιρα', pos: 'ST', ovr: 71 }
+    ]
+  }
+};
 
     // =========================================================================
     // 5. JANUARY TRANSFER MARKET CATALOG (4 TIERS, POSITION & RATING BASED)
