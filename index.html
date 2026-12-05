@@ -649,7 +649,96 @@
   <!-- LIVE MATCH MODAL (V2 PRO ENGINE — MOBILE-OPTIMIZED BROADCAST)       -->
   <!-- =================================================================== -->
   <div id="match-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-1.5 sm:p-4">
-    <div class="modal-pop w-full max-w-2xl bg-pao-card border border-emerald-700/70 rounded-2xl shadow-2xl flex flex-col max-h-[96dvh] sm:max-h-[94dvh] overflow-hidden">
+    <div class="modal-pop w-full max-w-2xl bg-pao-ca<div class="modal-pop relative w-full max-w-2xl bg-pao-card border border-emerald-700/70 rounded-2xl shadow-2xl flex flex-col max-h-[96dvh] sm:max-h-[94dvh] overflow-hidden">
+
+      <!-- 1. Broadcast VAR Check Overlay -->
+      <div id="mm-var-overlay" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="mm-var-card" class="modal-pop w-full max-w-sm bg-pao-deep border-2 border-pao-gold rounded-2xl p-5 text-center shadow-[0_0_40px_rgba(245,184,0,0.35)]">
+          <div id="mm-var-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pao-gold/20 border border-pao-gold text-pao-gold text-[11px] font-black uppercase tracking-widest mb-2">
+            📺 ΕΛΕΓΧΟΣ VAR
+          </div>
+          <h4 id="mm-var-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-wide">ΕΠΙΘΕΩΡΗΣΗ ΦΑΣΗΣ</h4>
+          <p id="mm-var-desc" class="text-xs text-emerald-200/85 mt-1.5 leading-snug">Ο διαιτητής επικοινωνεί με το δωμάτιο VAR...</p>
+          <div id="mm-var-spinner" class="mt-4 flex items-center justify-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-pao-gold animate-bounce" style="animation-delay:0ms"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-pao-gold animate-bounce" style="animation-delay:120ms"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-pao-gold animate-bounce" style="animation-delay:240ms"></span>
+          </div>
+          <div id="mm-var-verdict" class="hidden mt-3 py-2 px-3 rounded-xl font-display text-xl sm:text-2xl font-extrabold tracking-wide"></div>
+        </div>
+      </div>
+
+      <!-- 2. Interactive Penalty Kick Overlay (Shoot / Dive + Taker Picker) -->
+      <div id="mm-pen-overlay" class="hidden absolute inset-0 z-40 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div id="mm-pen-card" class="modal-pop w-full max-w-md bg-pao-card border-2 border-pao-gold rounded-2xl p-4 sm:p-5 text-center shadow-[0_0_40px_rgba(245,184,0,0.3)] my-auto">
+          <div id="mm-pen-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pao-gold/20 border border-pao-gold text-pao-gold text-[10px] font-black uppercase tracking-widest mb-1.5">
+            🎯 ΠΕΝΑΛΤΙ
+          </div>
+          <h4 id="mm-pen-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-wide">ΠΕΝΑΛΤΙ ΓΙΑ ΠΑΟ!</h4>
+          <p id="mm-pen-subtitle" class="text-xs text-emerald-200/85 mt-1"></p>
+
+          <!-- PAO Penalty Taker Selector (hidden when defending an opponent penalty) -->
+          <div id="mm-pen-taker-box" class="hidden mt-3 text-left">
+            <label for="mm-pen-taker-select" class="block text-[10px] font-black uppercase tracking-wider text-pao-gold mb-1">
+              ⚽ Εκτελεστής Πέναλτι (από την 11άδα)
+            </label>
+            <select id="mm-pen-taker-select"
+              class="w-full bg-pao-deep border border-emerald-600 focus:border-pao-gold rounded-xl px-3 py-2 text-base sm:text-xs font-extrabold text-white focus:outline-none">
+            </select>
+          </div>
+
+          <!-- Interactive Goalmouth (3 Big Tap Zones) -->
+          <div class="mt-3.5">
+            <div id="mm-pen-prompt" class="text-[11px] font-black uppercase tracking-wider text-emerald-300 mb-1.5">
+              👆 Διάλεξε γωνία εκτέλεσης
+            </div>
+            <div class="relative rounded-t-2xl border-t-4 border-x-4 border-white/85 bg-gradient-to-b from-emerald-950/95 via-pao-deep/95 to-emerald-900/50 p-2 sm:p-2.5 shadow-inner overflow-hidden"
+              style="background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 16px 16px;">
+              <div class="grid grid-cols-3 gap-2">
+                <button id="pen-btn-left" type="button" onclick="selectInteractivePenaltyDir('left')"
+                  class="flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-xl bg-pao-card/85 hover:bg-pao-green/45 border border-emerald-600/70 hover:border-pao-gold active:scale-95 transition cursor-pointer">
+                  <span id="pen-icon-left" class="text-2xl sm:text-3xl leading-none">⬅️</span>
+                  <span class="text-[11px] font-black text-white mt-1.5">Αριστερά</span>
+                </button>
+                <button id="pen-btn-center" type="button" onclick="selectInteractivePenaltyDir('center')"
+                  class="flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-xl bg-pao-card/85 hover:bg-pao-green/45 border border-emerald-600/70 hover:border-pao-gold active:scale-95 transition cursor-pointer">
+                  <span id="pen-icon-center" class="text-2xl sm:text-3xl leading-none">⬆️</span>
+                  <span class="text-[11px] font-black text-white mt-1.5">Κέντρο</span>
+                </button>
+                <button id="pen-btn-right" type="button" onclick="selectInteractivePenaltyDir('right')"
+                  class="flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-xl bg-pao-card/85 hover:bg-pao-green/45 border border-emerald-600/70 hover:border-pao-gold active:scale-95 transition cursor-pointer">
+                  <span id="pen-icon-right" class="text-2xl sm:text-3xl leading-none">➡️</span>
+                  <span class="text-[11px] font-black text-white mt-1.5">Δεξιά</span>
+                </button>
+              </div>
+            </div>
+            <!-- Goal Line -->
+            <div class="h-1.5 bg-white/75 rounded-b-sm"></div>
+          </div>
+
+          <!-- Instant Result Verdict Banner -->
+          <div id="mm-pen-result" class="hidden mt-3 py-2 px-3 rounded-xl font-display text-xl sm:text-2xl font-extrabold tracking-wide border"></div>
+        </div>
+      </div>
+
+      <!-- 3. Halftime Team Talk Overlay -->
+      <div id="mm-ht-talk-overlay" class="hidden absolute inset-0 z-40 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="modal-pop w-full max-w-md bg-pao-card border-2 border-pao-gold/70 rounded-2xl p-4 sm:p-5 shadow-2xl my-auto">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-pao-gold/20 border border-pao-gold/50 text-pao-gold text-[10px] font-black uppercase tracking-wider">
+              🗣️ ΑΠΟΔΥΤΗΡΙΑ • ΗΜΙΧΡΟΝΟ
+            </span>
+            <span id="mm-ht-score-pill" class="font-display text-base font-extrabold text-white px-2.5 py-0.5 rounded-lg bg-pao-deep border border-emerald-800 tabular-nums">0 - 0</span>
+          </div>
+          <h4 class="font-display text-2xl font-extrabold text-white tracking-wide">Ομιλία Ημιχρόνου</h4>
+          <p id="mm-ht-context" class="text-xs text-emerald-200/85 mt-1 leading-snug"></p>
+          <div id="mm-ht-choices" class="mt-3 space-y-2"></div>
+          <button type="button" onclick="closeHalftimeTalkOverlay()"
+            class="mt-2.5 w-full py-1.5 text-[11px] font-bold text-emerald-300/70 hover:text-white transition cursor-pointer">
+            Παράλειψη ομιλίας ➔ Στις αλλαγές
+          </button>
+        </div>
+      </div>rd border border-emerald-700/70 rounded-2xl shadow-2xl flex flex-col max-h-[96dvh] sm:max-h-[94dvh] overflow-hidden">
 
       <!-- TV Broadcast Scoreboard Header -->
       <div class="relative shrink-0 p-2.5 sm:p-4 bg-gradient-to-b from-emerald-950 via-pao-card to-pao-card border-b border-emerald-800/70">
@@ -2897,11 +2986,201 @@
     }
 
     function stopMatchLoop() {
+        let varTimeoutId = null;
+    let varCloseTimeoutId = null;
+    let penCloseTimeoutId = null;
+    let pendingVarResolveFn = null;
+
+    function clearVarTimers() {
+      if (varTimeoutId) { clearTimeout(varTimeoutId); varTimeoutId = null; }
+      if (varCloseTimeoutId) { clearTimeout(varCloseTimeoutId); varCloseTimeoutId = null; }
+      if (penCloseTimeoutId) { clearTimeout(penCloseTimeoutId); penCloseTimeoutId = null; }
+      pendingVarResolveFn = null;
+      const varOv = document.getElementById('mm-var-overlay');
+      const penOv = document.getElementById('mm-pen-overlay');
+      if (varOv) varOv.classList.add('hidden');
+      if (penOv) penOv.classList.add('hidden');
+      if (liveMatch) {
+        liveMatch.varPending = false;
+        liveMatch.penaltyPending = false;
+        liveMatch.pendingPenaltyData = null;
+      }
+    }
+
+    function flushPendingVarAndPenalty() {
+      if (varTimeoutId) { clearTimeout(varTimeoutId); varTimeoutId = null; }
+      if (varCloseTimeoutId) { clearTimeout(varCloseTimeoutId); varCloseTimeoutId = null; }
+      if (penCloseTimeoutId) { clearTimeout(penCloseTimeoutId); penCloseTimeoutId = null; }
+
+      if (pendingVarResolveFn) {
+        const fn = pendingVarResolveFn;
+        pendingVarResolveFn = null;
+        fn(true);
+      }
+
+      if (liveMatch && liveMatch.penaltyPending && liveMatch.pendingPenaltyData) {
+        const pd = liveMatch.pendingPenaltyData;
+        liveMatch.pendingPenaltyData = null;
+        liveMatch.penaltyPending = false;
+        const penOv = document.getElementById('mm-pen-overlay');
+        if (penOv) penOv.classList.add('hidden');
+        const dirs = ['left', 'center', 'right'];
+        const autoDir = dirs[Math.floor(Math.random() * 3)];
+        resolvePenaltyKick(pd.isPao, pd.defaultTaker, pd.gk, pd.minute, autoDir, true);
+      }
+
+      const varOv = document.getElementById('mm-var-overlay');
+      const penOv = document.getElementById('mm-pen-overlay');
+      if (varOv) varOv.classList.add('hidden');
+      if (penOv) penOv.classList.add('hidden');
+      if (liveMatch) {
+        liveMatch.varPending = false;
+        liveMatch.penaltyPending = false;
+      }
+    }
+
+    function startLiveMatch() {
+      const fx = getNextPaoFixture();
+      if (!fx) return;
+
+      const badPlayer = state.xi.map(id => state.squad.find(p => p.id === id)).find(p => p && (p.suspended > 0 || p.injured > 0));
+      if (badPlayer) {
+        showToast(`Ο ${badPlayer.name} δεν είναι διαθέσιμος! Κάνε αλλαγή ή πάτα "Βέλτιστη 11άδα".`);
+        if (window.innerWidth < 1024) switchMobileTab('tactics');
+        return;
+      }
+
+      clearVarTimers();
+      const htOv = document.getElementById('mm-ht-talk-overlay');
+      if (htOv) htOv.classList.add('hidden');
+
+      const isHome = fx.home === 'pao';
+      const oppId = isHome ? fx.away : fx.home;
+      const oppTeam = state.teams.find(t => t.id === oppId);
+      const oppData = OPPONENT_SQUADS[oppId];
+
+      const liveStamina = {};
+      const liveRatings = {};
+      const yellows = {};
+      const reds = {};
+      state.squad.forEach(p => {
+        liveStamina[p.id] = p.stamina;
+        liveRatings[p.id] = 6.5;
+        yellows[p.id] = 0;
+        reds[p.id] = false;
+      });
+
+      liveMatch = {
+        fx,
+        isHome,
+        oppId,
+        oppTeam,
+        minute: 0,
+        paoGoals: 0,
+        oppGoals: 0,
+        paoPossTicks: 1,
+        oppPossTicks: 1,
+        paoShots: 0,
+        paoShotsOn: 0,
+        oppShots: 0,
+        oppShotsOn: 0,
+        paused: false,
+        halftimeDone: false,
+        htTalkDone: false,
+        htAttBonus: 0,
+        htDefBonus: 0,
+        htCardMult: 1.0,
+        htStamDrainMult: 1.0,
+        varPending: false,
+        varChecksUsed: 0,
+        penaltyPending: false,
+        pendingPenaltyData: null,
+        penaltiesCount: 0,
+        finished: false,
+        speed: preferredMatchSpeed,
+        momentum: 50,
+        subsUsed: 0,
+        maxSubs: 5,
+        subbedOutIds: new Set(),
+        superSubBoost: 0,
+        xi: [...state.xi],
+        formation: state.formation,
+        mentality: state.mentality,
+        liveStamina,
+        liveRatings,
+        yellows,
+        reds,
+        matchGoalsByPlayer: {},
+        injuredInMatch: [],
+        oppFormation: oppData.formation,
+        oppMentality: 'bal',
+        oppSubsUsed: 0,
+        oppXi: oppData.xi.map(p => ({ ...p })),
+        oppBench: (oppData.bench || []).map(p => ({ ...p })),
+        oppSubBoost: 0
+      };
+
+      selectedLiveOutIdx = null;
+      liveTacticsSubTab = 'xi';
+
+      const homeTeam = state.teams.find(t => t.id === fx.home);
+      const awayTeam = state.teams.find(t => t.id === fx.away);
+      document.getElementById('mm-round-label').textContent = state.phase === 'PLAYOFFS'
+        ? `Play-offs Αγ. ${state.round}/6`
+        : `Αγωνιστική ${state.round}/26`;
+      document.getElementById('mm-home-logo').innerHTML = renderTeamLogo(homeTeam.id, 'w-11 h-11');
+      document.getElementById('mm-away-logo').innerHTML = renderTeamLogo(awayTeam.id, 'w-11 h-11');
+      document.getElementById('mm-home-name').textContent = homeTeam.name;
+      document.getElementById('mm-away-name').textContent = awayTeam.name;
+      const hBar = document.getElementById('mm-home-bar');
+      const aBar = document.getElementById('mm-away-bar');
+      if (hBar) hBar.style.background = (TEAM_BADGE_COLORS[homeTeam.id] || { bg: '#007A3D' }).bg;
+      if (aBar) aBar.style.background = (TEAM_BADGE_COLORS[awayTeam.id] || { bg: '#1D4ED8' }).bg;
+      document.getElementById('mm-score').textContent = '0 - 0';
+      document.getElementById('mm-clock').textContent = "0'";
+      document.getElementById('mm-status-text').textContent = 'Σέντρα!';
+      document.getElementById('mm-poss-home').textContent = '50%';
+      document.getElementById('mm-poss-away').textContent = '50%';
+      document.getElementById('mm-shots-home').textContent = '0 (0)';
+      document.getElementById('mm-shots-away').textContent = '0 (0)';
+      document.getElementById('mm-feed').innerHTML = '';
+      document.getElementById('mm-footer').classList.add('hidden');
+      setLivePauseLayout(false);
+      document.getElementById('mm-goal-banner').classList.add('hidden');
+      document.getElementById('mm-timeline-progress').style.width = '0%';
+      document.getElementById('mm-timeline-events').innerHTML = '';
+      const livePill = document.getElementById('mm-live-pill');
+      if (livePill) livePill.classList.remove('hidden');
+      document.getElementById('match-modal').classList.remove('hidden');
+
+      addCommentary(0, `🏟️ Σέντρα στο «${homeTeam.stadium}»! ${homeTeam.name} – ${awayTeam.name}.`, 'info');
+      if (state.ultimatumActive) {
+        addCommentary(0, `🚨 Τελεσίγραφο Διοίκησης: Η παραμονή σου στον πάγκο κρίνεται σε αυτό το 90λεπτο!`, 'danger');
+      } else if (!isHome && oppTeam.derby) {
+        addCommentary(1, `🔥 Καυτή ατμόσφαιρα στο ${homeTeam.stadium}! Οι γηπεδούχοι μπαίνουν δυνατά.`, 'warn');
+      }
+
+      updateLiveControlsUI();
+      setMatchSpeed(preferredMatchSpeed);
+      startMatchLoop();
+    }
+
+    function startMatchLoop() {
+      stopMatchLoop();
+      const delay = liveMatch.speed === 4 ? 75 : liveMatch.speed === 2 ? 160 : 320;
+      matchTimerId = setInterval(() => {
+        if (!liveMatch || liveMatch.paused || liveMatch.finished || liveMatch.varPending || liveMatch.penaltyPending) return;
+        stepMatchMinute();
+      }, delay);
+    }
+
+    function stopMatchLoop() {
       if (matchTimerId) {
         clearInterval(matchTimerId);
         matchTimerId = null;
       }
     }
+
 
     function setMatchSpeed(spd) {
       if (![1, 2, 4].includes(spd)) spd = 1;
@@ -2931,16 +3210,33 @@
     }
 
     function toggleLivePause(forcePause = null) {
+      function skipToFullTime() {
       if (!liveMatch || liveMatch.finished) return;
+      flushPendingVarAndPenalty();
+      const htOv = document.getElementById('mm-ht-talk-overlay');
+      if (htOv) htOv.classList.add('hidden');
+      liveMatch.paused = false;
+      setLivePauseLayout(false);
+      stopMatchLoop();
+      while (!liveMatch.finished) {
+        stepMatchMinute(true);
+      }
+    }
+
+    function toggleLivePause(forcePause = null) {
+      if (!liveMatch || liveMatch.finished || liveMatch.varPending || liveMatch.penaltyPending) return;
       liveMatch.paused = forcePause !== null ? forcePause : !liveMatch.paused;
-      const panel = document.getElementById('live-tactics-panel');
       if (liveMatch.paused) {
         stopMatchLoop();
-        panel.classList.remove('hidden');
+        liveTacticsSubTab = selectedLiveOutIdx !== null ? 'bench' : 'xi';
+        setLivePauseLayout(true);
         renderLiveTacticsPanel();
       } else {
-        panel.classList.add('hidden');
+        const htOv = document.getElementById('mm-ht-talk-overlay');
+        if (htOv) htOv.classList.add('hidden');
+        setLivePauseLayout(false);
         selectedLiveOutIdx = null;
+        liveTacticsSubTab = 'xi';
         startMatchLoop();
       }
       updateLiveControlsUI();
@@ -3298,10 +3594,573 @@
     }
 
     function stepMatchMinute(isSkipping = false) {
+      function refreshLiveScoreboardUI() {
+      if (!liveMatch) return;
+      const m = liveMatch.minute;
+      const homeG = liveMatch.isHome ? liveMatch.paoGoals : liveMatch.oppGoals;
+      const awayG = liveMatch.isHome ? liveMatch.oppGoals : liveMatch.paoGoals;
+      const paoPoss = Math.max(28, Math.min(72, Math.round((liveMatch.paoPossTicks / (liveMatch.paoPossTicks + liveMatch.oppPossTicks)) * 100)));
+      const oppPoss = 100 - paoPoss;
+      document.getElementById('mm-score').textContent = `${homeG} - ${awayG}`;
+      document.getElementById('mm-clock').textContent = `${m}'`;
+      document.getElementById('mm-poss-home').textContent = `${liveMatch.isHome ? paoPoss : oppPoss}%`;
+      document.getElementById('mm-poss-away').textContent = `${liveMatch.isHome ? oppPoss : paoPoss}%`;
+      document.getElementById('mm-shots-home').textContent = liveMatch.isHome
+        ? `${liveMatch.paoShots} (${liveMatch.paoShotsOn})`
+        : `${liveMatch.oppShots} (${liveMatch.oppShotsOn})`;
+      document.getElementById('mm-shots-away').textContent = liveMatch.isHome
+        ? `${liveMatch.oppShots} (${liveMatch.oppShotsOn})`
+        : `${liveMatch.paoShots} (${liveMatch.paoShotsOn})`;
+      document.getElementById('mm-timeline-progress').style.width = `${Math.min(100, (m / 90) * 100)}%`;
+      document.getElementById('mm-momentum-bar').style.width = `${Math.round(liveMatch.momentum)}%`;
+      document.getElementById('mm-momentum-label').textContent = liveMatch.momentum >= 60
+        ? 'Πιέζει ο Παναθηναϊκός ☘️'
+        : liveMatch.momentum <= 40
+          ? `Πιέζει ο ${liveMatch.oppTeam.short} ⚠️`
+          : 'Ισορροπημένο';
+      updateLiveControlsUI();
+    }
+
+    function finalizeLiveMatch() {
+      if (!liveMatch || liveMatch.finished) return;
+      liveMatch.finished = true;
+      stopMatchLoop();
+      setLivePauseLayout(false);
+      const livePill = document.getElementById('mm-live-pill');
+      if (livePill) livePill.classList.add('hidden');
+      document.getElementById('mm-status-text').textContent = 'ΛΗΞΗ ΑΓΩΝΑ';
+
+      const playedIds = Array.from(new Set([...liveMatch.xi, ...liveMatch.subbedOutIds]));
+      let bestId = liveMatch.xi[0];
+      let bestRat = -1;
+      playedIds.forEach(pid => {
+        const r = liveMatch.liveRatings[pid] ?? 6.5;
+        if (r > bestRat) {
+          bestRat = r;
+          bestId = pid;
+        }
+      });
+      liveMatch.motmId = bestId;
+      const motmP = state.squad.find(p => p.id === bestId);
+      document.getElementById('mm-motm').textContent = motmP
+        ? `⭐ MVP: ${motmP.name} (${bestRat.toFixed(1)})`
+        : '⭐ MVP: —';
+
+      const homeG = liveMatch.isHome ? liveMatch.paoGoals : liveMatch.oppGoals;
+      const awayG = liveMatch.isHome ? liveMatch.oppGoals : liveMatch.paoGoals;
+      addCommentary(90, `🏁 Τελικό σφύριγμα! Τελικό σκορ: ${homeG} - ${awayG}.`, 'info');
+      document.getElementById('mm-footer').classList.remove('hidden');
+      refreshLiveScoreboardUI();
+    }
+
+    function getSortedPaoPenaltyTakers() {
+      const active = liveMatch.xi
+        .filter(pid => !liveMatch.reds[pid])
+        .map(pid => state.squad.find(p => p.id === pid))
+        .filter(Boolean);
+      const score = p => p.ovr + (p.pos === 'ST' ? 6 : ['CAM', 'LW', 'RW'].includes(p.pos) ? 3 : p.pos === 'CM' ? 1 : p.pos === 'GK' ? -25 : -4);
+      return active.sort((a, b) => score(b) - score(a));
+    }
+
+    function pickPaoPenaltyTaker() {
+      return getSortedPaoPenaltyTakers()[0] || state.squad[0];
+    }
+
+    function commitPaoGoal(scorer, m, isPenalty = false, isSkipping = false, viaVar = false) {
+      liveMatch.paoGoals++;
+      liveMatch.matchGoalsByPlayer[scorer.id] = (liveMatch.matchGoalsByPlayer[scorer.id] || 0) + 1;
+      liveMatch.liveRatings[scorer.id] = Math.min(9.5, (liveMatch.liveRatings[scorer.id] || 6.5) + (isPenalty ? 0.9 : 1.1));
+      liveMatch.momentum = Math.min(88, liveMatch.momentum + 12);
+      const msg = isPenalty
+        ? `🎯 ΓΚΟΛ ΜΕ ΠΕΝΑΛΤΙ! Ψύχραιμος ο ${scorer.name} στέλνει την μπάλα στα δίχτυα από τα 11 βήματα!`
+        : viaVar
+          ? `✅ VAR: ΜΕΤΡΑΕΙ ΤΟ ΓΚΟΛ! Ο ${scorer.name} στέλνει το ΟΑΚΑ στα ουράνια!`
+          : `⚽ ΓΚΟΛ ΓΙΑ ΤΟΝ ΠΑΝΑΘΗΝΑΪΚΟ! Ο ${scorer.name} στέλνει την μπάλα στα δίχτυα!`;
+      addCommentary(m, msg, 'pao-goal');
+      addTimelineEvent(m, isPenalty ? '🎯' : '☘️', `${isPenalty ? 'Πέναλτι' : 'Γκολ'} ΠΑΟ: ${scorer.name} (${m}')`);
+      if (!isSkipping) triggerGoalBanner(scorer.name, m);
+    }
+
+    function commitOppGoal(oppScorer, m, isPenalty = false, viaVar = false) {
+      liveMatch.oppGoals++;
+      liveMatch.momentum = Math.max(12, liveMatch.momentum - 12);
+      const msg = isPenalty
+        ? `🎯 Γκολ με πέναλτι για ${liveMatch.oppTeam.name} από τον ${oppScorer.name}.`
+        : viaVar
+          ? `✅ VAR: Μετράει το γκολ για ${liveMatch.oppTeam.name} (${oppScorer.name}).`
+          : `⚽ Γκολ για ${liveMatch.oppTeam.name} με τον ${oppScorer.name}.`;
+      addCommentary(m, msg, 'opp-goal');
+      addTimelineEvent(m, isPenalty ? '🎯' : '⚽', `Γκολ ${liveMatch.oppTeam.short}: ${oppScorer.name} (${m}')`);
+    }
+
+    function runBroadcastVarSequence({ badge, title, desc, resolveFn, isSkipping, onAfterClose = null }) {
+      if (isSkipping) {
+        const outcome = resolveFn(true);
+        if (onAfterClose) onAfterClose(outcome, true);
+        return;
+      }
+      liveMatch.varPending = true;
+      stopMatchLoop();
+
+      const ov = document.getElementById('mm-var-overlay');
+      const card = document.getElementById('mm-var-card');
+      const badgeEl = document.getElementById('mm-var-badge');
+      const titleEl = document.getElementById('mm-var-title');
+      const descEl = document.getElementById('mm-var-desc');
+      const spinEl = document.getElementById('mm-var-spinner');
+      const verdEl = document.getElementById('mm-var-verdict');
+
+      card.className = 'modal-pop w-full max-w-sm bg-pao-deep border-2 border-pao-gold rounded-2xl p-5 text-center shadow-[0_0_40px_rgba(245,184,0,0.35)]';
+      badgeEl.textContent = badge || '📺 ΕΛΕΓΧΟΣ VAR';
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+      spinEl.classList.remove('hidden');
+      verdEl.classList.add('hidden');
+      ov.classList.remove('hidden');
+
+      const waitMs = liveMatch.speed === 4 ? 750 : 1400;
+      const closeMs = liveMatch.speed === 4 ? 650 : 1100;
+
+      const executeVerdict = (instant = false) => {
+        if (!liveMatch) return;
+        const outcome = resolveFn(instant);
+        refreshLiveScoreboardUI();
+
+        if (instant) {
+          ov.classList.add('hidden');
+          liveMatch.varPending = false;
+          if (onAfterClose) onAfterClose(outcome, true);
+          else if (liveMatch.minute >= 90) finalizeLiveMatch();
+          return;
+        }
+
+        spinEl.classList.add('hidden');
+        verdEl.textContent = outcome.bannerText;
+        verdEl.className = `mt-3 py-2 px-3 rounded-xl font-display text-xl sm:text-2xl font-extrabold tracking-wide border ${outcome.bannerCls}`;
+        verdEl.classList.remove('hidden');
+        if (outcome.cardBorder) {
+          card.className = `modal-pop w-full max-w-sm bg-pao-deep border-2 ${outcome.cardBorder} rounded-2xl p-5 text-center shadow-2xl`;
+        }
+
+        varCloseTimeoutId = setTimeout(() => {
+          varCloseTimeoutId = null;
+          ov.classList.add('hidden');
+          if (!liveMatch) return;
+          liveMatch.varPending = false;
+          if (onAfterClose) {
+            onAfterClose(outcome, false);
+          } else if (liveMatch.minute >= 90) {
+            finalizeLiveMatch();
+          } else if (!liveMatch.paused && !liveMatch.finished) {
+            startMatchLoop();
+          }
+        }, closeMs);
+      };
+
+      pendingVarResolveFn = executeVerdict;
+      varTimeoutId = setTimeout(() => {
+        varTimeoutId = null;
+        pendingVarResolveFn = null;
+        executeVerdict(false);
+      }, waitMs);
+    }
+
+    function triggerVarGoalReview(isPao, scorer, m, isSkipping) {
+      liveMatch.varChecksUsed++;
+      const reasons = ['πιθανό οφσάιντ', 'πιθανό επιθετικό φάουλ', 'πιθανό χέρι στην αρχή της φάσης'];
+      const reason = reasons[Math.floor(Math.random() * reasons.length)];
+      addCommentary(m, `📺 ΕΛΕΓΧΟΣ VAR! Ο διαιτητής ελέγχει το γκολ του ${scorer.name} για ${reason}...`, 'warn');
+
+      runBroadcastVarSequence({
+        badge: '📺 ΕΛΕΓΧΟΣ VAR • ΓΚΟΛ',
+        title: isPao ? `ΓΚΟΛ ΠΑΝΑΘΗΝΑΪΚΟΥ (${m}')` : `ΓΚΟΛ ${liveMatch.oppTeam.short} (${m}')`,
+        desc: `Εξετάζεται ${reason} στη φάση του ${scorer.name}...`,
+        isSkipping,
+        resolveFn: (instant) => {
+          const stands = Math.random() < 0.58;
+          if (stands) {
+            if (isPao) commitPaoGoal(scorer, m, false, instant, true);
+            else commitOppGoal(scorer, m, false, true);
+            return {
+              bannerText: '✅ ΤΟ ΓΚΟΛ ΜΕΤΡΑΕΙ!',
+              bannerCls: 'bg-emerald-500/20 border-emerald-400 text-emerald-300',
+              cardBorder: 'border-emerald-400'
+            };
+          } else {
+            addCommentary(m, `❌ VAR: ΑΚΥΡΩΝΕΤΑΙ ΤΟ ΓΚΟΛ του ${scorer.name} για ${reason}!`, isPao ? 'danger' : 'info');
+            addTimelineEvent(m, '📺', `VAR Ακύρωση (${m}')`);
+            return {
+              bannerText: '❌ ΑΚΥΡΩΝΕΤΑΙ ΤΟ ΓΚΟΛ!',
+              bannerCls: 'bg-red-500/25 border-red-500 text-red-200',
+              cardBorder: 'border-red-500'
+            };
+          }
+        }
+      });
+    }
+
+    function resolvePenaltyKick(isPao, taker, gk, m, userDir, isSkipping = false) {
+      const dirs = ['left', 'center', 'right'];
+      const aiDir = dirs[Math.floor(Math.random() * 3)];
+      const sameDir = userDir === aiDir;
+
+      if (isPao) {
+        liveMatch.paoShots++;
+        // Shooting away from GK dive = very high chance; same corner = depends heavily on taker OVR
+        const ovrMod = ((taker ? taker.ovr : 78) - 78) * 0.02;
+        let goalProb = sameDir
+          ? Math.max(0.18, Math.min(0.46, 0.30 + ovrMod))
+          : Math.max(0.88, Math.min(0.97, 0.93 + ovrMod * 0.4));
+        if (taker && taker.pos === 'GK') goalProb *= 0.65;
+
+        const scored = Math.random() < goalProb;
+        if (scored) {
+          liveMatch.paoShotsOn++;
+          commitPaoGoal(taker, m, true, isSkipping, false);
+          return {
+            scored: true,
+            shotDir: userDir,
+            diveDir: aiDir,
+            bannerText: sameDir ? `⚽ ΓΚΟΛ ΣΤΟ «Γ»! ${taker.name.toUpperCase()}!` : `⚽ ΓΚΟΛ! ${taker.name.toUpperCase()}!`,
+            bannerCls: 'bg-emerald-500/25 border-pao-gold text-pao-gold',
+            cardBorder: 'border-pao-gold'
+          };
+        } else {
+          if (sameDir) liveMatch.paoShotsOn++;
+          if (taker) liveMatch.liveRatings[taker.id] = Math.max(5.0, (liveMatch.liveRatings[taker.id] || 6.5) - 0.55);
+          liveMatch.momentum = Math.max(15, liveMatch.momentum - 10);
+          const missMsg = sameDir
+            ? `😱 ΑΠΕΚΡΟΥΣΤΗΚΕ! Ο αντίπαλος τερματοφύλακας μάντεψε σωστά και έπιασε το πέναλτι του ${taker.name}!`
+            : `😱 ΔΟΚΑΡΙ / ΑΟΥΤ! Ο ${taker.name} αστοχεί από τα 11 βήματα!`;
+          addCommentary(m, missMsg, 'danger');
+          addTimelineEvent(m, '🧤', `Χαμένο Πέναλτι ΠΑΟ (${m}')`);
+          return {
+            scored: false,
+            shotDir: userDir,
+            diveDir: aiDir,
+            bannerText: sameDir ? '🧤 ΑΠΕΚΡΟΥΣΤΗΚΕ!' : '😱 ΑΟΥΤ / ΔΟΚΑΡΙ!',
+            bannerCls: 'bg-red-500/25 border-red-500 text-red-200',
+            cardBorder: 'border-red-500'
+          };
+        }
+      } else {
+        liveMatch.oppShots++;
+        const gkOvr = gk ? gk.ovr : 78;
+        const gkShort = gk ? gk.name.split(' ').slice(-1)[0] : 'GK';
+        // Diving the right way = big save chance scaled by GK OVR; wrong way = rare opponent miss (~9%)
+        const saveProb = sameDir
+          ? Math.max(0.64, Math.min(0.86, 0.74 + (gkOvr - 78) * 0.02))
+          : 0.09;
+
+        const savedOrMissed = Math.random() < saveProb;
+        if (savedOrMissed) {
+          if (sameDir) liveMatch.oppShotsOn++;
+          if (gk) liveMatch.liveRatings[gk.id] = Math.min(9.5, (liveMatch.liveRatings[gk.id] || 6.5) + (sameDir ? 1.2 : 0.4));
+          liveMatch.momentum = Math.min(85, liveMatch.momentum + 14);
+          const saveMsg = sameDir
+            ? `🧤 ΤΕΡΑΣΤΙΑ ΑΠΟΚΡΟΥΣΗ ΠΕΝΑΛΤΙ! Ο ${gk ? gk.name : 'τερματοφύλακας'} πέφτει σωστά και λέει ΟΧΙ στον ${taker.name}!`
+            : `🙌 ΑΣΤΟΧΟ ΠΕΝΑΛΤΙ! Ο ${taker.name} στέλνει την μπάλα άουτ!`;
+          addCommentary(m, saveMsg, 'pao-goal');
+          addTimelineEvent(m, '🧤', `Απόκρουση Πέναλτι ${gkShort} (${m}')`);
+          return {
+            scored: false,
+            shotDir: aiDir,
+            diveDir: userDir,
+            bannerText: sameDir ? `🧤 ΤΟ ΕΠΙΑΣΕ Ο ${gkShort.toUpperCase()}!` : '🙌 ΑΣΤΟΧΗΣΕ Ο ΑΝΤΙΠΑΛΟΣ!',
+            bannerCls: 'bg-emerald-500/25 border-emerald-400 text-emerald-300',
+            cardBorder: 'border-emerald-400'
+          };
+        } else {
+          liveMatch.oppShotsOn++;
+          commitOppGoal(taker, m, true, false);
+          return {
+            scored: true,
+            shotDir: aiDir,
+            diveDir: userDir,
+            bannerText: `⚽ ΓΚΟΛ ${liveMatch.oppTeam.short} (ΠΕΝ.)`,
+            bannerCls: 'bg-red-500/25 border-red-500 text-red-200',
+            cardBorder: 'border-red-500'
+          };
+        }
+      }
+    }
+
+    function openInteractivePenalty(isPao, m, isSkipping) {
+      const gk = state.squad.find(p => p.id === liveMatch.xi[0]);
+      const defaultTaker = isPao
+        ? pickPaoPenaltyTaker()
+        : liveMatch.oppXi[liveMatch.oppXi.length - 1];
+
+      if (isSkipping) {
+        const dirs = ['left', 'center', 'right'];
+        resolvePenaltyKick(isPao, defaultTaker, gk, m, dirs[Math.floor(Math.random() * 3)], true);
+        refreshLiveScoreboardUI();
+        return;
+      }
+
+      liveMatch.penaltyPending = true;
+      liveMatch.pendingPenaltyData = { isPao, defaultTaker, gk, minute: m, resolved: false };
+      stopMatchLoop();
+
+      const ov = document.getElementById('mm-pen-overlay');
+      const card = document.getElementById('mm-pen-card');
+      const badgeEl = document.getElementById('mm-pen-badge');
+      const titleEl = document.getElementById('mm-pen-title');
+      const subEl = document.getElementById('mm-pen-subtitle');
+      const takerBox = document.getElementById('mm-pen-taker-box');
+      const takerSel = document.getElementById('mm-pen-taker-select');
+      const promptEl = document.getElementById('mm-pen-prompt');
+      const resEl = document.getElementById('mm-pen-result');
+
+      card.className = 'modal-pop w-full max-w-md bg-pao-card border-2 border-pao-gold rounded-2xl p-4 sm:p-5 text-center shadow-[0_0_40px_rgba(245,184,0,0.3)] my-auto';
+      resEl.classList.add('hidden');
+
+      // Reset 3 goalmouth zone buttons
+      const defaultIcons = { left: '⬅️', center: '⬆️', right: '➡️' };
+      ['left', 'center', 'right'].forEach(d => {
+        const btn = document.getElementById(`pen-btn-${d}`);
+        const ico = document.getElementById(`pen-icon-${d}`);
+        if (btn) {
+          btn.disabled = false;
+          btn.className = 'flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-xl bg-pao-card/85 hover:bg-pao-green/45 border border-emerald-600/70 hover:border-pao-gold active:scale-95 transition cursor-pointer';
+        }
+        if (ico) ico.textContent = defaultIcons[d];
+      });
+
+      if (isPao) {
+        badgeEl.textContent = `🎯 ΠΕΝΑΛΤΙ ΥΠΕΡ ΠΑΟ • ${m}'`;
+        titleEl.textContent = 'ΩΡΑ ΓΙΑ ΕΚΤΕΛΕΣΗ!';
+        subEl.textContent = `Επίλεξε εκτελεστή και πάτα πού θα στείλεις την μπάλα απέναντι σε ${liveMatch.oppTeam.name}.`;
+        promptEl.textContent = '👆 Πάτα γωνία για σουτ';
+
+        const takers = getSortedPaoPenaltyTakers();
+        takerSel.disabled = false;
+        takerSel.innerHTML = takers.map((p, idx) =>
+          `<option value="${p.id}">${idx === 0 ? '⭐ ' : ''}${p.name} (${p.pos} • OVR ${p.ovr})</option>`
+        ).join('');
+        takerSel.value = defaultTaker.id;
+        takerBox.classList.remove('hidden');
+      } else {
+        badgeEl.textContent = `🚨 ΠΕΝΑΛΤΙ ΥΠΕΡ ${liveMatch.oppTeam.short} • ${m}'`;
+        titleEl.textContent = 'ΩΡΑ ΓΙΑ ΑΠΟΚΡΟΥΣΗ!';
+        subEl.textContent = `Στη βούλα ο ${defaultTaker.name} (${defaultTaker.ovr}) — κάτω από τα δοκάρια ο ${gk ? gk.name : 'τερματοφύλακάς σου'} (${gk ? gk.ovr : 78})!`;
+        promptEl.textContent = '🧤 Πάτα πού θα πέσει ο τερματοφύλακας';
+        takerBox.classList.add('hidden');
+      }
+
+      ov.classList.remove('hidden');
+    }
+
+    function selectInteractivePenaltyDir(dir) {
+      if (!liveMatch || !liveMatch.penaltyPending || !liveMatch.pendingPenaltyData || liveMatch.pendingPenaltyData.resolved) return;
+      const pd = liveMatch.pendingPenaltyData;
+      pd.resolved = true;
+
+      let chosenTaker = pd.defaultTaker;
+      if (pd.isPao) {
+        const takerSel = document.getElementById('mm-pen-taker-select');
+        if (takerSel) {
+          takerSel.disabled = true;
+          const picked = state.squad.find(p => p.id === takerSel.value);
+          if (picked) chosenTaker = picked;
+        }
+      }
+
+      const outcome = resolvePenaltyKick(pd.isPao, chosenTaker, pd.gk, pd.minute, dir, false);
+      refreshLiveScoreboardUI();
+
+      // Visually reveal Ball (⚽) & Keeper Dive (🧤) inside the 3 goal zones
+      ['left', 'center', 'right'].forEach(d => {
+        const btn = document.getElementById(`pen-btn-${d}`);
+        const ico = document.getElementById(`pen-icon-${d}`);
+        if (!btn || !ico) return;
+        btn.disabled = true;
+        const isShot = outcome.shotDir === d;
+        const isDive = outcome.diveDir === d;
+        if (isShot && isDive) {
+          ico.textContent = outcome.scored ? '⚽🧤' : '🧤✋';
+          btn.className = `flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-xl border-2 ${outcome.scored ? 'bg-amber-500/25 border-pao-gold' : 'bg-sky-500/25 border-sky-400'}`;
+        } else if (isShot) {
+          ico.textContent = outcome.scored ? '⚽🔥' : '❌';
+          btn.className = `flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-xl border-2 ${outcome.scored ? 'bg-emerald-500/30 border-emerald-400' : 'bg-red-500/25 border-red-400'}`;
+        } else if (isDive) {
+          ico.textContent = '🧤';
+          btn.className = 'flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-xl bg-pao-deep/80 border border-sky-400/60 opacity-85';
+        } else {
+          ico.textContent = '·';
+          btn.className = 'flex flex-col items-center justify-center py-4 sm:py-5 px-2 rounded-xl bg-pao-deep/50 border border-emerald-950 opacity-45';
+        }
+      });
+
+      const resEl = document.getElementById('mm-pen-result');
+      const card = document.getElementById('mm-pen-card');
+      resEl.textContent = outcome.bannerText;
+      resEl.className = `mt-3 py-2 px-3 rounded-xl font-display text-xl sm:text-2xl font-extrabold tracking-wide border ${outcome.bannerCls}`;
+      resEl.classList.remove('hidden');
+      if (outcome.cardBorder) {
+        card.className = `modal-pop w-full max-w-md bg-pao-card border-2 ${outcome.cardBorder} rounded-2xl p-4 sm:p-5 text-center shadow-2xl my-auto`;
+      }
+
+      penCloseTimeoutId = setTimeout(() => {
+        penCloseTimeoutId = null;
+        const ov = document.getElementById('mm-pen-overlay');
+        if (ov) ov.classList.add('hidden');
+        if (!liveMatch) return;
+        liveMatch.penaltyPending = false;
+        liveMatch.pendingPenaltyData = null;
+        if (liveMatch.minute >= 90) {
+          finalizeLiveMatch();
+        } else if (!liveMatch.paused && !liveMatch.finished) {
+          startMatchLoop();
+        }
+      }, 1500);
+    }
+
+    function triggerPenaltyEvent(isPao, m, isSkipping) {
+      liveMatch.penaltiesCount++;
+      // Only trigger VAR before the penalty if we haven't used our 1 VAR check yet
+      const viaVar = liveMatch.varChecksUsed < 1 && Math.random() < 0.45;
+
+      if (viaVar) {
+        liveMatch.varChecksUsed++;
+        addCommentary(m, `📺 VAR CHECK! Πιθανή παράβαση για πέναλτι υπέρ ${isPao ? 'του Παναθηναϊκού' : liveMatch.oppTeam.name}...`, 'warn');
+
+        runBroadcastVarSequence({
+          badge: '📺 VAR • ΕΛΕΓΧΟΣ ΠΕΝΑΛΤΙ',
+          title: isPao ? `ΕΛΕΓΧΟΣ ΠΕΝΑΛΤΙ ΠΑΟ (${m}')` : `ΕΛΕΓΧΟΣ ΠΕΝΑΛΤΙ ${liveMatch.oppTeam.short} (${m}')`,
+          desc: 'Ο διαιτητής πηγαίνει στο μόνιτορ για πιθανή παράβαση στην περιοχή...',
+          isSkipping,
+          resolveFn: () => {
+            const awarded = Math.random() < 0.72;
+            if (awarded) {
+              addCommentary(m, `🎯 VAR: ΠΕΝΑΛΤΙ! Ο διαιτητής δείχνει την άσπρη βούλα υπέρ ${isPao ? 'του Παναθηναϊκού' : liveMatch.oppTeam.name}!`, isPao ? 'chance' : 'danger');
+              return {
+                awarded: true,
+                bannerText: '🎯 ΠΕΝΑΛΤΙ!',
+                bannerCls: 'bg-pao-gold/25 border-pao-gold text-pao-gold',
+                cardBorder: 'border-pao-gold'
+              };
+            } else {
+              addCommentary(m, `❌ VAR: Καμία παράβαση — δεν υπάρχει πέναλτι! Συνεχίζεται ο αγώνας.`, 'info');
+              addTimelineEvent(m, '📺', `VAR: Όχι Πέναλτι (${m}')`);
+              return {
+                awarded: false,
+                bannerText: '❌ ΚΑΜΙΑ ΠΑΡΑΒΑΣΗ!',
+                bannerCls: 'bg-amber-500/20 border-amber-400 text-amber-200',
+                cardBorder: 'border-amber-400'
+              };
+            }
+          },
+          onAfterClose: (outcome, instant) => {
+            if (outcome && outcome.awarded) {
+              openInteractivePenalty(isPao, m, instant);
+            } else if (liveMatch.minute >= 90) {
+              finalizeLiveMatch();
+            } else if (!instant && !liveMatch.paused && !liveMatch.finished) {
+              startMatchLoop();
+            }
+          }
+        });
+      } else {
+        addCommentary(m, `🎯 ΠΕΝΑΛΤΙ! Ο διαιτητής δείχνει την άσπρη βούλα υπέρ ${isPao ? 'του Παναθηναϊκού' : liveMatch.oppTeam.name}!`, isPao ? 'chance' : 'danger');
+        openInteractivePenalty(isPao, m, isSkipping);
+      }
+    }
+
+    function showHalftimeTalkOverlay() {
+      if (!liveMatch || liveMatch.htTalkDone) return;
+      const homeG = liveMatch.isHome ? liveMatch.paoGoals : liveMatch.oppGoals;
+      const awayG = liveMatch.isHome ? liveMatch.oppGoals : liveMatch.paoGoals;
+      const diff = liveMatch.paoGoals - liveMatch.oppGoals;
+
+      document.getElementById('mm-ht-score-pill').textContent = `${homeG} - ${awayG}`;
+      document.getElementById('mm-ht-context').textContent = diff < 0
+        ? 'Βρισκόμαστε πίσω στο σκορ! Διάλεξε τι θα πεις στους παίκτες για την ανατροπή στο β\' ημίχρονο:'
+        : diff === 0
+          ? 'Ισοπαλία στο ημίχρονο. Πώς θες να μπει η ομάδα στο δεύτερο 45λεπτο;'
+          : 'Προηγούμαστε στο σκορ! Πώς διαχειρίζεσαι τα αποδυτήρια για να κλειδώσεις τη νίκη;';
+
+      const options = [
+        {
+          id: 'fire',
+          title: '🔥 «Ξυπνήστε! Είμαστε ο Παναθηναϊκός!»',
+          pills: [
+            { txt: '+2.4 Επίθεση (Β\' Ημ.)', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '+8 Momentum', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '-5% Αντοχή 11άδας', cls: 'bg-red-500/20 text-red-300 border-red-500/45' }
+          ]
+        },
+        {
+          id: 'encourage',
+          title: '👏 «Μπράβο μάγκες, συνεχίστε έτσι!»',
+          pills: [
+            { txt: '+1.4 Άμυνα & +1.0 Επίθεση', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: 'Σταθερό Ηθικό', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/45' }
+          ]
+        },
+        {
+          id: 'calm',
+          title: '🧊 «Ψυχραιμία & απόλυτη συγκέντρωση»',
+          pills: [
+            { txt: '-50% Ρίσκο Καρτών', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '+1.8 Άμυνα', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '-18% Κόπωση Β\' Ημ.', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/45' }
+          ]
+        }
+      ];
+
+      document.getElementById('mm-ht-choices').innerHTML = options.map(o => `
+        <button type="button" onclick="selectHalftimeTalk('${o.id}')"
+          class="w-full p-3 rounded-xl bg-pao-deep hover:bg-emerald-950 border border-emerald-700/80 hover:border-pao-gold text-left transition active:scale-[0.99] cursor-pointer">
+          <div class="text-xs sm:text-sm font-extrabold text-white leading-snug">${o.title}</div>
+          <div class="mt-1.5 flex flex-wrap gap-1.5">
+            ${o.pills.map(p => `<span class="px-2 py-0.5 rounded-md border text-[10px] font-black ${p.cls}">${p.txt}</span>`).join('')}
+          </div>
+        </button>
+      `).join('');
+
+      document.getElementById('mm-ht-talk-overlay').classList.remove('hidden');
+    }
+
+    function selectHalftimeTalk(choiceId) {
+      if (!liveMatch) return;
+      liveMatch.htTalkDone = true;
+      if (choiceId === 'fire') {
+        liveMatch.htAttBonus = 2.4;
+        liveMatch.htDefBonus = -0.5;
+        liveMatch.momentum = Math.min(82, liveMatch.momentum + 8);
+        liveMatch.xi.forEach(pid => {
+          liveMatch.liveStamina[pid] = Math.max(28, (liveMatch.liveStamina[pid] ?? 80) - 5);
+        });
+        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Ξυπνήστε! Είμαστε ο Παναθηναϊκός!» — Η ομάδα μπαίνει με φουλ ένταση στο β' ημίχρονο!`, 'warn');
+      } else if (choiceId === 'encourage') {
+        liveMatch.htAttBonus = 1.0;
+        liveMatch.htDefBonus = 1.4;
+        liveMatch.momentum = Math.min(82, liveMatch.momentum + 4);
+        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Μπράβο μάγκες, συνεχίστε έτσι!» — Ανεβασμένη αυτοπεποίθηση στα αποδυτήρια.`, 'info');
+      } else {
+        liveMatch.htDefBonus = 1.8;
+        liveMatch.htCardMult = 0.5;
+        liveMatch.htStamDrainMult = 0.82;
+        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Ψυχραιμία & απόλυτη συγκέντρωση» — Πειθαρχημένη διαχείριση δυνάμεων για το β' μέρος.`, 'info');
+      }
+      document.getElementById('mm-ht-talk-overlay').classList.add('hidden');
+      renderLiveTacticsPanel();
+      refreshLiveScoreboardUI();
+    }
+
+    function closeHalftimeTalkOverlay() {
+      if (liveMatch) liveMatch.htTalkDone = true;
+      const ov = document.getElementById('mm-ht-talk-overlay');
+      if (ov) ov.classList.add('hidden');
+    }
+
+    function stepMatchMinute(isSkipping = false) {
+      if (!liveMatch || liveMatch.finished || liveMatch.varPending || liveMatch.penaltyPending) return;
       liveMatch.minute++;
       const m = liveMatch.minute;
 
-      const mentDrain = { ultra_def: 0.17, def: 0.20, bal: 0.24, att: 0.30, all_out: 0.37 }[liveMatch.mentality] || 0.24;
+      const mentDrain = ({ ultra_def: 0.17, def: 0.20, bal: 0.24, att: 0.30, all_out: 0.37 }[liveMatch.mentality] || 0.24) * (liveMatch.htStamDrainMult || 1.0);
       liveMatch.xi.forEach(pid => {
         if (liveMatch.reds[pid]) return;
         liveMatch.liveStamina[pid] = Math.max(25, (liveMatch.liveStamina[pid] ?? 90) - mentDrain * (0.85 + Math.random() * 0.35));
@@ -3313,9 +4172,11 @@
       if (m === 45 && !liveMatch.halftimeDone) {
         liveMatch.halftimeDone = true;
         addCommentary(45, `⏱️ Ημίχρονο! Σκορ: ${liveMatch.isHome ? liveMatch.paoGoals + ' - ' + liveMatch.oppGoals : liveMatch.oppGoals + ' - ' + liveMatch.paoGoals}.`, 'info');
+        refreshLiveScoreboardUI();
         if (!isSkipping) {
-          document.getElementById('mm-status-text').textContent = 'ΗΜΙΧΡΟΝΟ — Κάνε αλλαγές ή συνέχισε';
+          document.getElementById('mm-status-text').textContent = 'ΗΜΙΧΡΟΝΟ — Ομιλία & Αλλαγές';
           toggleLivePause(true);
+          showHalftimeTalkOverlay();
           return;
         }
       }
@@ -3343,8 +4204,8 @@
       const matchup = getTacticalMatchup(liveMatch.formation, liveMatch.oppFormation);
       const moraleMod = (state.morale - 70) * 0.08;
       const homeMod = liveMatch.isHome ? 2.1 : (liveMatch.oppTeam.derby ? -3.4 : -1.6);
-      const mentAtt = { ultra_def: -3.2, def: -1.6, bal: 0, att: 2.0, all_out: 3.8 }[liveMatch.mentality] || 0;
-      const mentDef = { ultra_def: 3.0, def: 1.5, bal: 0, att: -1.8, all_out: -3.6 }[liveMatch.mentality] || 0;
+      const mentAtt = ({ ultra_def: -3.2, def: -1.6, bal: 0, att: 2.0, all_out: 3.8 }[liveMatch.mentality] || 0) + (liveMatch.htAttBonus || 0);
+      const mentDef = ({ ultra_def: 3.0, def: 1.5, bal: 0, att: -1.8, all_out: -3.6 }[liveMatch.mentality] || 0) + (liveMatch.htDefBonus || 0);
 
       const paoEff = paoBase + matchup.bonus + moraleMod + homeMod + liveMatch.superSubBoost - (redCount * 6.5);
       const oppMentAtt = { def: -1.5, bal: 0, att: 1.8, all_out: 3.2 }[liveMatch.oppMentality] || 0;
@@ -3372,7 +4233,7 @@
         }
       }
 
-      const cardChance = liveMatch.oppTeam.derby ? 0.017 : 0.010;
+      const cardChance = (liveMatch.oppTeam.derby ? 0.017 : 0.010) * (liveMatch.htCardMult || 1.0);
       if (Math.random() < cardChance) {
         const activeIds = liveMatch.xi.filter(pid => !liveMatch.reds[pid]);
         const pid = activeIds[Math.floor(Math.random() * activeIds.length)];
@@ -3392,21 +4253,27 @@
         }
       }
 
+      // Penalty Check (max 2 per match) & VAR Check (hard-capped at max 1 per match)
+      const penChance = liveMatch.penaltiesCount < 2 ? (liveMatch.oppTeam.derby ? 0.0052 : 0.0038) : 0;
       const paoAttackProb = Math.max(0.008, Math.min(0.055, 0.022 + (diff + mentAtt) * 0.0022));
       const oppAttackProb = Math.max(0.006, Math.min(0.050, 0.017 + (-diff - mentDef + oppMentAtt) * 0.0021));
+      const canTriggerVar = liveMatch.varChecksUsed < 1;
+      const varGoalChance = canTriggerVar ? (liveMatch.oppTeam.derby ? 0.26 : 0.18) : 0;
 
-      if (Math.random() < paoAttackProb) {
+      if (m >= 8 && Math.random() < penChance) {
+        const paoShare = Math.max(0.35, Math.min(0.72, liveMatch.momentum / 100));
+        const isPaoPen = Math.random() < paoShare;
+        triggerPenaltyEvent(isPaoPen, m, isSkipping);
+      } else if (Math.random() < paoAttackProb) {
         const scorer = pickPaoScorer();
         liveMatch.paoShots++;
         liveMatch.paoShotsOn++;
         if (Math.random() < 0.44) {
-          liveMatch.paoGoals++;
-          liveMatch.matchGoalsByPlayer[scorer.id] = (liveMatch.matchGoalsByPlayer[scorer.id] || 0) + 1;
-          liveMatch.liveRatings[scorer.id] = Math.min(9.5, (liveMatch.liveRatings[scorer.id] || 6.5) + 1.1);
-          liveMatch.momentum = Math.min(88, liveMatch.momentum + 12);
-          addCommentary(m, `⚽ ΓΚΟΛ ΓΙΑ ΤΟΝ ΠΑΝΑΘΗΝΑΪΚΟ! Ο ${scorer.name} στέλνει την μπάλα στα δίχτυα!`, 'pao-goal');
-          addTimelineEvent(m, '☘️', `Γκολ ΠΑΟ: ${scorer.name} (${m}')`);
-          if (!isSkipping) triggerGoalBanner(scorer.name, m);
+          if (Math.random() < varGoalChance) {
+            triggerVarGoalReview(true, scorer, m, isSkipping);
+          } else {
+            commitPaoGoal(scorer, m, false, isSkipping, false);
+          }
         } else {
           liveMatch.liveRatings[scorer.id] = Math.min(9.2, (liveMatch.liveRatings[scorer.id] || 6.5) + 0.15);
           addCommentary(m, `🎯 Μεγάλη ευκαιρία με τον ${scorer.name}, δύσκολη επέμβαση του αντίπαλου τερματοφύλακα!`, 'chance');
@@ -3416,74 +4283,29 @@
         liveMatch.oppShots++;
         liveMatch.oppShotsOn++;
         if (Math.random() < 0.42) {
-          liveMatch.oppGoals++;
-          liveMatch.momentum = Math.max(12, liveMatch.momentum - 12);
-          addCommentary(m, `⚽ Γκολ για ${liveMatch.oppTeam.name} με τον ${oppScorer.name}.`, 'opp-goal');
-          addTimelineEvent(m, '⚽', `Γκολ ${liveMatch.oppTeam.short}: ${oppScorer.name} (${m}')`);
+          if (Math.random() < varGoalChance) {
+            triggerVarGoalReview(false, oppScorer, m, isSkipping);
+          } else {
+            commitOppGoal(oppScorer, m, false, false);
+          }
         } else {
           const gk = state.squad.find(p => p.id === liveMatch.xi[0]);
           if (gk) liveMatch.liveRatings[gk.id] = Math.min(9.5, (liveMatch.liveRatings[gk.id] || 6.5) + 0.35);
           addCommentary(m, `🧤 Σωτήρια επέμβαση του ${gk ? gk.name : 'τερματοφύλακα'} σε σουτ του ${oppScorer.name}!`, 'info');
         }
       } else {
-        // Occasional off-target shots for realistic match stats
         if (Math.random() < paoAttackProb * 1.45) liveMatch.paoShots++;
         if (Math.random() < oppAttackProb * 1.45) liveMatch.oppShots++;
       }
 
-      const homeG = liveMatch.isHome ? liveMatch.paoGoals : liveMatch.oppGoals;
-      const awayG = liveMatch.isHome ? liveMatch.oppGoals : liveMatch.paoGoals;
-      const paoPoss = Math.max(28, Math.min(72, Math.round((liveMatch.paoPossTicks / (liveMatch.paoPossTicks + liveMatch.oppPossTicks)) * 100)));
-      const oppPoss = 100 - paoPoss;
-      document.getElementById('mm-score').textContent = `${homeG} - ${awayG}`;
-      document.getElementById('mm-clock').textContent = `${m}'`;
-      document.getElementById('mm-poss-home').textContent = `${liveMatch.isHome ? paoPoss : oppPoss}%`;
-      document.getElementById('mm-poss-away').textContent = `${liveMatch.isHome ? oppPoss : paoPoss}%`;
-      document.getElementById('mm-shots-home').textContent = liveMatch.isHome
-        ? `${liveMatch.paoShots} (${liveMatch.paoShotsOn})`
-        : `${liveMatch.oppShots} (${liveMatch.oppShotsOn})`;
-      document.getElementById('mm-shots-away').textContent = liveMatch.isHome
-        ? `${liveMatch.oppShots} (${liveMatch.oppShotsOn})`
-        : `${liveMatch.paoShots} (${liveMatch.paoShotsOn})`;
-      document.getElementById('mm-timeline-progress').style.width = `${Math.min(100, (m / 90) * 100)}%`;
-      document.getElementById('mm-momentum-bar').style.width = `${Math.round(liveMatch.momentum)}%`;
-      document.getElementById('mm-momentum-label').textContent = liveMatch.momentum >= 60
-        ? 'Πιέζει ο Παναθηναϊκός ☘️'
-        : liveMatch.momentum <= 40
-          ? `Πιέζει ο ${liveMatch.oppTeam.short} ⚠️`
-          : 'Ισορροπημένο';
-      updateLiveControlsUI();
+      refreshLiveScoreboardUI();
 
-      if (m >= 90) {
-        liveMatch.finished = true;
-        stopMatchLoop();
-        const livePill = document.getElementById('mm-live-pill');
-        if (livePill) livePill.classList.add('hidden');
-        document.getElementById('mm-status-text').textContent = 'ΛΗΞΗ ΑΓΩΝΑ';
-        document.getElementById('live-tactics-panel').classList.add('hidden');
-
-        // Calculate Man of the Match (MVP) among players who featured
-        const playedIds = Array.from(new Set([...liveMatch.xi, ...liveMatch.subbedOutIds]));
-        let bestId = liveMatch.xi[0];
-        let bestRat = -1;
-        playedIds.forEach(pid => {
-          const r = liveMatch.liveRatings[pid] ?? 6.5;
-          if (r > bestRat) {
-            bestRat = r;
-            bestId = pid;
-          }
-        });
-        liveMatch.motmId = bestId;
-        const motmP = state.squad.find(p => p.id === bestId);
-        document.getElementById('mm-motm').textContent = motmP
-          ? `⭐ MVP: ${motmP.name} (${bestRat.toFixed(1)})`
-          : '⭐ MVP: —';
-
-        addCommentary(90, `🏁 Τελικό σφύριγμα! Τελικό σκορ: ${homeG} - ${awayG}.`, 'info');
-        document.getElementById('mm-footer').classList.remove('hidden');
-        updateLiveControlsUI();
+      // If 90' is reached during a VAR check or Penalty, finalize right after it resolves
+      if (m >= 90 && !liveMatch.varPending && !liveMatch.penaltyPending) {
+        finalizeLiveMatch();
       }
     }
+
 
     function addTimelineEvent(min, icon, title) {
       const container = document.getElementById('mm-timeline-events');
