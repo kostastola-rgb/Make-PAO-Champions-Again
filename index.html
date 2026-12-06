@@ -4186,6 +4186,7 @@
       liveMatch.liveRatings[inPlayerId] = 6.7;
       if (liveMatch.minute >= 55) {
         liveMatch.superSubBoost = Math.min(3.5, liveMatch.superSubBoost + 1.1);
+      }
       Pitch2D.syncLineups();
 
       addCommentary(liveMatch.minute,
