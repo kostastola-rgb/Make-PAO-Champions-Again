@@ -113,7 +113,7 @@
       85% { opacity: 1; transform: translateY(0) scale(1); }
       100% { opacity: 0; transform: translateY(-6px) scale(0.98); }
     }
-    .goal-banner-anim { animation: goalFlashSlide 2.6s ease-in-out forwards; }
+        .goal-banner-anim { animation: goalFlashSlide 3.4s ease-in-out forwards; }
 
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
@@ -660,10 +660,11 @@
           </div>
           <h4 id="mm-var-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-wide">ΕΠΙΘΕΩΡΗΣΗ ΦΑΣΗΣ</h4>
           <p id="mm-var-desc" class="text-xs text-emerald-200/85 mt-1.5 leading-snug">Ο διαιτητής επικοινωνεί με το δωμάτιο VAR...</p>
-          <div id="mm-var-spinner" class="mt-4 flex items-center justify-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-pao-gold animate-bounce" style="animation-delay:0ms"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-pao-gold animate-bounce" style="animation-delay:120ms"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-pao-gold animate-bounce" style="animation-delay:240ms"></span>
+          <div id="mm-var-spinner" class="mt-4 space-y-2">
+            <div class="w-full h-2 rounded-full bg-emerald-950 border border-emerald-800/80 overflow-hidden">
+              <div id="mm-var-bar" class="h-full bg-pao-gold transition-all ease-linear" style="width:0%"></div>
+            </div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-pao-gold/80">Έλεγχος γραμμών & ριπλέι...</div>
           </div>
           <div id="mm-var-verdict" class="hidden mt-3 py-2 px-3 rounded-xl font-display text-xl sm:text-2xl font-extrabold tracking-wide"></div>
         </div>
@@ -752,7 +753,15 @@
             <span id="mm-round-label" class="truncate">Αγωνιστική 1</span>
           </div>
           <span id="mm-clock" class="font-display px-2.5 sm:px-3 py-0.5 rounded-full bg-pao-deep border border-pao-gold/60 text-pao-gold font-extrabold text-xs sm:text-sm tracking-wider tabular-nums shrink-0">0'</span>
-          <span id="mm-opp-tactic-badge" class="text-[9px] sm:text-[10px] text-amber-300 font-bold truncate">4-2-3-1 (0/5)</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="mm-opp-tactic-badge" class="hidden sm:inline text-[10px] text-amber-300 font-bold truncate">4-2-3-1 (0/5)</span>
+            <button id="mm-toggle-2d-btn" type="button" onclick="toggleLive2DPitch()"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-900/90 hover:bg-emerald-800 border border-pao-gold/60 text-pao-gold text-[10px] font-black transition cursor-pointer"
+              title="Εναλλαγή 2D Γηπέδου / Μόνο Κείμενο">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><circle cx="12" cy="12" r="3"/></svg>
+              <span id="mm-toggle-2d-label">2D: ON</span>
+            </button>
+          </div>
         </div>
 
         <!-- Scorebug Box (Compact on Mobile) -->
@@ -831,7 +840,15 @@
           </div>
         </div>
       </div>
-
+<!-- Toggleable 2D Top-Down Live Match Pitch (PC & Mobile) -->
+      <div id="mm-2d-wrapper" class="hidden shrink-0 relative bg-[#061810] px-2 pt-1.5 pb-1 border-b border-emerald-900/70">
+        <div class="relative w-full h-[168px] sm:h-[224px] rounded-xl overflow-hidden border border-emerald-600/45 shadow-inner">
+          <canvas id="mm-2d-canvas" class="w-full h-full block"></canvas>
+          <div class="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15 text-[10px] font-bold text-white backdrop-blur-sm whitespace-nowrap">
+            <span id="mm-2d-carrier">Σέντρα</span>
+          </div>
+        </div>
+      </div>
       <!-- In-Match Tactics & Substitutions Panel (Full Remaining Height When Paused) -->
       <div id="live-tactics-panel" class="hidden flex-1 min-h-0 flex-col p-2.5 sm:p-4 bg-pao-deep/95 overflow-hidden">
         <!-- Compact Fixed Controls Header -->
@@ -2996,7 +3013,702 @@
       renderAll();
       showToast('Η ομάδα φρεσκαρίστηκε (+9% αντοχή)! 💆');
     }
+// =========================================================================
+    // 12B. TOGGLEABLE 2D TOP-DOWN LIVE PITCH ENGINE (REALISTIC PASSING & SPACING)
+    // =========================================================================
+    const PREF_2D_PITCH_KEY = 'pao_sim_show_2d_pitch_v1';
+    let showLive2DPitch = safeStorageGet(PREF_2D_PITCH_KEY) !== '0';
 
+    const Pitch2D = (() => {
+      const LAYOUTS = {
+        '4-2-3-1': [
+          { x: 0.055, y: 0.50, role: 'GK' },
+          { x: 0.22,  y: 0.14, role: 'DEF' }, { x: 0.19, y: 0.38, role: 'DEF' }, { x: 0.19, y: 0.62, role: 'DEF' }, { x: 0.22, y: 0.86, role: 'DEF' },
+          { x: 0.36,  y: 0.36, role: 'DM'  }, { x: 0.36, y: 0.64, role: 'DM'  },
+          { x: 0.53,  y: 0.16, role: 'WING'}, { x: 0.50, y: 0.50, role: 'MID' }, { x: 0.53, y: 0.84, role: 'WING'},
+          { x: 0.65,  y: 0.50, role: 'ATT' }
+        ],
+        '4-3-3': [
+          { x: 0.055, y: 0.50, role: 'GK' },
+          { x: 0.22,  y: 0.14, role: 'DEF' }, { x: 0.19, y: 0.38, role: 'DEF' }, { x: 0.19, y: 0.62, role: 'DEF' }, { x: 0.22, y: 0.86, role: 'DEF' },
+          { x: 0.36,  y: 0.50, role: 'DM'  }, { x: 0.45, y: 0.28, role: 'MID' }, { x: 0.45, y: 0.72, role: 'MID' },
+          { x: 0.60,  y: 0.16, role: 'WING'}, { x: 0.66, y: 0.50, role: 'ATT' }, { x: 0.60, y: 0.84, role: 'WING'}
+        ],
+        '3-5-2': [
+          { x: 0.055, y: 0.50, role: 'GK' },
+          { x: 0.19,  y: 0.24, role: 'DEF' }, { x: 0.18, y: 0.50, role: 'DEF' }, { x: 0.19, y: 0.76, role: 'DEF' },
+          { x: 0.42,  y: 0.11, role: 'WING'}, { x: 0.38, y: 0.35, role: 'DM'  }, { x: 0.49, y: 0.50, role: 'MID' }, { x: 0.38, y: 0.65, role: 'DM' }, { x: 0.42, y: 0.89, role: 'WING'},
+          { x: 0.64,  y: 0.37, role: 'ATT' }, { x: 0.64, y: 0.63, role: 'ATT' }
+        ],
+        '5-3-2': [
+          { x: 0.055, y: 0.50, role: 'GK' },
+          { x: 0.24,  y: 0.11, role: 'DEF' }, { x: 0.18, y: 0.31, role: 'DEF' }, { x: 0.17, y: 0.50, role: 'DEF' }, { x: 0.18, y: 0.69, role: 'DEF' }, { x: 0.24, y: 0.89, role: 'DEF' },
+          { x: 0.36,  y: 0.50, role: 'DM'  }, { x: 0.43, y: 0.28, role: 'MID' }, { x: 0.43, y: 0.72, role: 'MID' },
+          { x: 0.63,  y: 0.38, role: 'ATT' }, { x: 0.63, y: 0.62, role: 'ATT' }
+        ],
+        '4-4-2': [
+          { x: 0.055, y: 0.50, role: 'GK' },
+          { x: 0.22,  y: 0.14, role: 'DEF' }, { x: 0.19, y: 0.38, role: 'DEF' }, { x: 0.19, y: 0.62, role: 'DEF' }, { x: 0.22, y: 0.86, role: 'DEF' },
+          { x: 0.44,  y: 0.14, role: 'WING'}, { x: 0.42, y: 0.38, role: 'MID' }, { x: 0.42, y: 0.62, role: 'MID' }, { x: 0.44, y: 0.86, role: 'WING'},
+          { x: 0.64,  y: 0.37, role: 'ATT' }, { x: 0.64, y: 0.63, role: 'ATT' }
+        ]
+      };
+      const MENT_SHIFT = { ultra_def: -0.10, def: -0.055, bal: 0, att: 0.06, all_out: 0.11 };
+      const SHIRT_NUMS = [1, 3, 4, 6, 2, 8, 5, 11, 10, 7, 9];
+
+      let rafId = null;
+      let lastTs = 0;
+      let cw = 560, ch = 200;
+      let running = false;
+
+      let homePlayers = [];
+      let awayPlayers = [];
+      let homeColor = '#009E4F';
+      let awayColor = '#D71920';
+      let homeShort = 'ΠΑΟ';
+      let awayShort = 'ΑΝΤ';
+      let paoSide = 'home'; // 'home' attacks L->R, 'away' attacks R->L
+
+      let possession = 'home';
+      let carrierIdx = 8;
+      let dribbleTimer = 1.2;
+      let dribbleDirX = 0.025;
+      let dribbleDirY = 0.008;
+      let pass = null;
+      let highlight = null;
+      let netShakeLeft = 0;
+      let netShakeRight = 0;
+      const ball = { x: 0.5, y: 0.5, z: 0, trail: [] };
+
+      function shortSurname(fullName) {
+        if (!fullName) return '';
+        const parts = String(fullName).trim().split(' ');
+        return parts[parts.length - 1];
+      }
+
+      function getTeamPrimaryColor(teamId) {
+        if (teamId === 'pao') return '#009E4F';
+        if (typeof CLUB_KITS !== 'undefined' && CLUB_KITS[teamId]) return CLUB_KITS[teamId].primary;
+        if (TEAM_BADGE_COLORS[teamId]) return TEAM_BADGE_COLORS[teamId].bg;
+        return '#D71920';
+      }
+
+      function drawRoundedBox(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function resize() {
+        const canvas = document.getElementById('mm-2d-canvas');
+        if (!canvas || !canvas.parentElement) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 40 || rect.height < 40) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = Math.floor(rect.width);
+        ch = Math.floor(rect.height);
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function buildSidePlayers(side, formKey, names, redFlags) {
+        const layout = LAYOUTS[formKey] || LAYOUTS['4-2-3-1'];
+        return layout.map((slot, i) => {
+          const x = side === 'home' ? slot.x : (1 - slot.x);
+          const y = side === 'home' ? slot.y : (1 - slot.y);
+          return {
+            idx: i,
+            side,
+            role: slot.role,
+            name: shortSurname(names[i]) || `#${SHIRT_NUMS[i]}`,
+            num: SHIRT_NUMS[i],
+            sentOff: !!(redFlags && redFlags[i]),
+            hx: x,
+            hy: y,
+            x,
+            y,
+            phase: Math.random() * Math.PI * 2
+          };
+        });
+      }
+
+      function syncLineups() {
+        if (!liveMatch) return;
+        const paoNames = liveMatch.xi.map(pid => {
+          const p = state.squad.find(x => x.id === pid);
+          return p ? p.name : '';
+        });
+        const paoReds = liveMatch.xi.map(pid => !!liveMatch.reds[pid]);
+        const oppNames = (liveMatch.oppXi || []).map(p => p ? p.name : '');
+
+        const updateExisting = (list, side, formKey, names, reds) => {
+          const layout = LAYOUTS[formKey] || LAYOUTS['4-2-3-1'];
+          if (list.length !== 11) return buildSidePlayers(side, formKey, names, reds);
+          list.forEach((p, i) => {
+            p.hx = side === 'home' ? layout[i].x : (1 - layout[i].x);
+            p.hy = side === 'home' ? layout[i].y : (1 - layout[i].y);
+            p.role = layout[i].role;
+            p.name = shortSurname(names[i]) || p.name;
+            p.sentOff = !!(reds && reds[i]);
+          });
+          return list;
+        };
+
+        if (liveMatch.isHome) {
+          homePlayers = updateExisting(homePlayers, 'home', liveMatch.formation, paoNames, paoReds);
+          awayPlayers = updateExisting(awayPlayers, 'away', liveMatch.oppFormation, oppNames, null);
+        } else {
+          homePlayers = updateExisting(homePlayers, 'home', liveMatch.oppFormation, oppNames, null);
+          awayPlayers = updateExisting(awayPlayers, 'away', liveMatch.formation, paoNames, paoReds);
+        }
+      }
+
+      function start() {
+        stop();
+        if (!liveMatch) return;
+        paoSide = liveMatch.isHome ? 'home' : 'away';
+        const homeId = liveMatch.fx.home;
+        const awayId = liveMatch.fx.away;
+        const hTeam = state.teams.find(t => t.id === homeId);
+        const aTeam = state.teams.find(t => t.id === awayId);
+        homeColor = getTeamPrimaryColor(homeId);
+        awayColor = getTeamPrimaryColor(awayId);
+        homeShort = hTeam ? hTeam.short : 'ΕΝΤ';
+        awayShort = aTeam ? aTeam.short : 'ΕΚΤ';
+
+        homePlayers = [];
+        awayPlayers = [];
+        syncLineups();
+
+        possession = 'home';
+        carrierIdx = 8;
+        dribbleTimer = 1.1;
+        dribbleDirX = 0.025;
+        dribbleDirY = 0.006;
+        pass = null;
+        highlight = null;
+        netShakeLeft = 0;
+        netShakeRight = 0;
+        ball.x = 0.5; ball.y = 0.5; ball.z = 0; ball.trail = [];
+
+        running = true;
+        updateToggleUI();
+        requestAnimationFrame(resize);
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function stop() {
+        running = false;
+        highlight = null;
+        pass = null;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function clearHighlight() {
+        highlight = null;
+        pass = null;
+      }
+
+      function updateToggleUI() {
+        const wrap = document.getElementById('mm-2d-wrapper');
+        const btn = document.getElementById('mm-toggle-2d-btn');
+        const lbl = document.getElementById('mm-toggle-2d-label');
+        const shouldShow = showLive2DPitch && liveMatch && !liveMatch.paused && !liveMatch.finished;
+        if (wrap) wrap.classList.toggle('hidden', !shouldShow);
+        if (lbl) lbl.textContent = showLive2DPitch ? '2D: ON' : '2D: OFF';
+        if (btn) {
+          btn.className = showLive2DPitch
+            ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-900/90 hover:bg-emerald-800 border border-pao-gold/60 text-pao-gold text-[10px] font-black transition cursor-pointer'
+            : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-pao-deep hover:bg-emerald-950 border border-emerald-800 text-emerald-300/75 text-[10px] font-bold transition cursor-pointer';
+        }
+        if (shouldShow) requestAnimationFrame(resize);
+      }
+
+      function findPlayerByName(list, fullName, fallbackIdx = 10) {
+        const sn = shortSurname(fullName);
+        const found = list.find(p => !p.sentOff && sn && p.name.toLowerCase() === sn.toLowerCase());
+        return found || list.find((p, idx) => idx === fallbackIdx && !p.sentOff) || list.find(p => !p.sentOff && p.idx !== 0) || list[0];
+      }
+
+      function triggerCue(type, actorName = '') {
+        if (!running || !liveMatch) return;
+        pass = null;
+        const paoList = paoSide === 'home' ? homePlayers : awayPlayers;
+        const oppList = paoSide === 'home' ? awayPlayers : homePlayers;
+        const paoAttacksRight = paoSide === 'home';
+
+        if (type === 'pao_goal' || type === 'opp_goal') {
+          const isPao = type === 'pao_goal';
+          const attList = isPao ? paoList : oppList;
+          const defList = isPao ? oppList : paoList;
+          const attRight = isPao ? paoAttacksRight : !paoAttacksRight;
+          const shooter = findPlayerByName(attList, actorName, 10);
+          const passer = attList.find(p => !p.sentOff && p.idx !== 0 && p !== shooter && (p.role === 'WING' || p.role === 'MID')) || attList[7] || attList[8];
+          const mate = attList.find(p => !p.sentOff && p.idx !== 0 && p !== shooter && p !== passer) || attList[8];
+          possession = isPao ? paoSide : (paoSide === 'home' ? 'away' : 'home');
+          carrierIdx = passer.idx;
+          const sideY = Math.random() < 0.5 ? 0.22 : 0.78;
+          highlight = {
+            kind: 'goal',
+            step: 'pass',
+            timer: 0.55,
+            attRight,
+            passer,
+            shooter,
+            mate,
+            gk: defList[0],
+            sideY,
+            cornerY: sideY < 0.5 ? 0.14 : 0.86,
+            cutX: attRight ? 0.85 : 0.15,
+            cutY: 0.47 + (Math.random() * 0.08 - 0.04),
+            goalY: Math.random() < 0.5 ? 0.435 : 0.565,
+            teamShort: isPao ? 'ΠΑΟ' : liveMatch.oppTeam.short
+          };
+        } else if (type === 'pao_chance' || type === 'opp_save') {
+          const isPaoAtt = type === 'pao_chance';
+          const attList = isPaoAtt ? paoList : oppList;
+          const defList = isPaoAtt ? oppList : paoList;
+          const attRight = isPaoAtt ? paoAttacksRight : !paoAttacksRight;
+          const shooter = findPlayerByName(attList, actorName, 10);
+          possession = isPaoAtt ? paoSide : (paoSide === 'home' ? 'away' : 'home');
+          carrierIdx = shooter.idx;
+          highlight = {
+            kind: 'save',
+            step: 'shot',
+            timer: 0.55,
+            attRight,
+            shooter,
+            gk: defList[0],
+            defSide: isPaoAtt ? (paoSide === 'home' ? 'away' : 'home') : paoSide,
+            shootX: attRight ? 0.82 : 0.18,
+            shootY: 0.44 + Math.random() * 0.12,
+            goalY: Math.random() < 0.5 ? 0.44 : 0.56,
+            teamShort: isPaoAtt ? 'ΠΑΟ' : liveMatch.oppTeam.short
+          };
+        }
+      }
+
+      function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+      function ptSegDist(px, py, ax, ay, bx, by) {
+        const dx = bx - ax, dy = by - ay, lsq = dx * dx + dy * dy;
+        if (lsq < 0.0001) return Math.hypot(px - ax, py - ay);
+        const t = Math.max(0.12, Math.min(0.88, ((px - ax) * dx + (py - ay) * dy) / lsq));
+        return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+      }
+      function nearestPlayer(list, x, y) {
+        let best = null, bestD = 99;
+        for (const p of list) {
+          if (p.idx === 0 || p.sentOff) continue;
+          const d = Math.hypot(p.x - x, p.y - y);
+          if (d < bestD) { bestD = d; best = p; }
+        }
+        return { player: best, dist: bestD };
+      }
+
+      function pickPassTarget(attTeam, defTeam, carrier, attDir) {
+        const scored = [];
+        for (const mate of attTeam) {
+          if (mate.idx === carrier.idx || mate.sentOff) continue;
+          const d = dist(carrier, mate);
+          if (d < 0.07 || (carrier.idx !== 0 && d > 0.45)) continue;
+          const inOppHalf = attDir > 0 ? carrier.x > 0.48 : carrier.x < 0.52;
+          if (mate.idx === 0 && inOppHalf) continue;
+
+          let sc = 2.2 - Math.abs(d - 0.20) * 5.0;
+          const fwd = (mate.x - carrier.x) * attDir;
+          if (fwd > 0.04 && fwd < 0.30) sc += 2.3;
+          else if (fwd >= -0.06 && fwd <= 0.04) sc += 1.1;
+          else if (fwd < -0.18) sc -= 1.4;
+
+          if (carrier.role === 'GK') sc += mate.role === 'DEF' ? 2.5 : mate.role === 'DM' ? 1.4 : -1.2;
+          else if (carrier.role === 'DEF') sc += (mate.role === 'DM' || mate.role === 'MID' || mate.role === 'DEF') ? 1.6 : 0.4;
+          else if (carrier.role === 'DM' || carrier.role === 'MID') sc += (mate.role === 'WING' || mate.role === 'ATT' || mate.role === 'MID') ? 1.8 : 0.3;
+          else if (carrier.role === 'WING') sc += (mate.role === 'ATT' || mate.role === 'MID') ? 2.0 : 0.4;
+
+          let laneMin = 1.0, markMin = 1.0;
+          for (const opp of defTeam) {
+            if (opp.idx === 0 || opp.sentOff) continue;
+            const ld = ptSegDist(opp.x, opp.y, carrier.x, carrier.y, mate.x, mate.y);
+            if (ld < laneMin) laneMin = ld;
+            const md = dist(opp, mate);
+            if (md < markMin) markMin = md;
+          }
+          if (laneMin < 0.045) sc -= 3.8;
+          else if (laneMin < 0.075) sc -= 1.2;
+          if (markMin < 0.055) sc -= 1.8;
+
+          sc += Math.random() * 0.9;
+          scored.push({ mate, sc, laneClear: laneMin });
+        }
+        scored.sort((a, b) => b.sc - a.sc);
+        const top = scored.slice(0, 2);
+        return top[Math.floor(Math.random() * top.length)] || scored[0] || { mate: attTeam[5], laneClear: 0.2 };
+      }
+
+      function launchPass(carrier, target, laneClear, side) {
+        const d = dist(carrier, target);
+        pass = {
+          fromX: ball.x,
+          fromY: ball.y,
+          toIdx: target.idx,
+          side,
+          t: 0,
+          dur: Math.max(0.46, Math.min(1.18, d * 2.75)),
+          loft: d > 0.27 ? 1 : 0,
+          willIntercept: (laneClear < 0.065 && Math.random() < 0.26) || Math.random() < 0.03
+        };
+        carrierIdx = target.idx;
+      }
+
+      function setCarrierLabel(txt) {
+        const el = document.getElementById('mm-2d-carrier');
+        if (el) el.textContent = txt;
+      }
+
+      function update(dt) {
+        if (!liveMatch || liveMatch.paused || liveMatch.finished || liveMatch.varPending || liveMatch.penaltyPending) return;
+        const speedMult = liveMatch.speed === 4 ? 1.8 : liveMatch.speed === 2 ? 1.35 : 1.0;
+        const stepDt = dt * speedMult;
+
+        netShakeLeft = Math.max(0, netShakeLeft - dt * 1.5);
+        netShakeRight = Math.max(0, netShakeRight - dt * 1.5);
+
+        const attTeam = possession === 'home' ? homePlayers : awayPlayers;
+        const defTeam = possession === 'home' ? awayPlayers : homePlayers;
+        const attDir = possession === 'home' ? 1 : -1;
+        const attShort = possession === 'home' ? homeShort : awayShort;
+
+        if (highlight) {
+          const h = highlight;
+          h.timer -= dt;
+          if (h.kind === 'goal') {
+            const goalX = h.attRight ? 1.024 : -0.024;
+            if (h.step === 'pass') {
+              h.shooter.x += (h.cutX - h.shooter.x) * Math.min(1, dt * 3.5);
+              h.shooter.y += (h.cutY - h.shooter.y) * Math.min(1, dt * 3.5);
+              ball.x += (h.shooter.x - ball.x) * Math.min(1, dt * 6.5);
+              ball.y += (h.shooter.y - ball.y) * Math.min(1, dt * 6.5);
+              setCarrierLabel(`${h.passer.name} ➔ ${h.shooter.name} (${h.teamShort})`);
+              if (h.timer <= 0) { h.step = 'shoot'; h.timer = 0.55; carrierIdx = h.shooter.idx; }
+            } else if (h.step === 'shoot') {
+              ball.x += (goalX - ball.x) * Math.min(1, dt * 7.5);
+              ball.y += (h.goalY - ball.y) * Math.min(1, dt * 7.5);
+              ball.z = Math.sin(Math.max(0, h.timer / 0.55) * Math.PI) * 5;
+              if (h.gk) h.gk.y += ((h.goalY > 0.5 ? 0.43 : 0.57) - h.gk.y) * Math.min(1, dt * 4.5);
+              setCarrierLabel(`⚽ ${h.shooter.name} (${h.teamShort})`);
+              if (h.timer <= 0) {
+                ball.z = 0;
+                if (h.attRight) netShakeRight = 1.0; else netShakeLeft = 1.0;
+                h.step = 'celebrate';
+                h.timer = 1.85;
+              }
+            } else if (h.step === 'celebrate') {
+              const cx = h.attRight ? 0.93 : 0.07;
+              h.shooter.x += (cx - h.shooter.x) * Math.min(1, dt * 2.3);
+              h.shooter.y += (h.cornerY - h.shooter.y) * Math.min(1, dt * 2.3);
+              if (h.mate) {
+                h.mate.x += ((cx + h.cutX) / 2 - h.mate.x) * Math.min(1, dt * 1.8);
+                h.mate.y += (h.cornerY - h.mate.y) * Math.min(1, dt * 1.8);
+              }
+              if (h.timer <= 0) {
+                highlight = null;
+                possession = possession === 'home' ? 'away' : 'home';
+                carrierIdx = 8;
+                ball.x = 0.5; ball.y = 0.5;
+                dribbleTimer = 1.1;
+              }
+            }
+          } else if (h.kind === 'save') {
+            const gkX = h.attRight ? 0.955 : 0.045;
+            if (h.step === 'shot') {
+              h.shooter.x += (h.shootX - h.shooter.x) * Math.min(1, dt * 3.4);
+              h.shooter.y += (h.shootY - h.shooter.y) * Math.min(1, dt * 3.4);
+              ball.x += (gkX - ball.x) * Math.min(1, dt * 6.8);
+              ball.y += (h.goalY - ball.y) * Math.min(1, dt * 6.8);
+              if (h.gk) h.gk.y += (h.goalY - h.gk.y) * Math.min(1, dt * 7.2);
+              setCarrierLabel(`Σουτ: ${h.shooter.name} (${h.teamShort})`);
+              if (h.timer <= 0) { h.step = 'parry'; h.timer = 0.85; }
+            } else if (h.step === 'parry') {
+              const px = h.attRight ? 0.78 : 0.22;
+              const py = h.goalY > 0.5 ? 0.76 : 0.24;
+              ball.x += (px - ball.x) * Math.min(1, dt * 4.0);
+              ball.y += (py - ball.y) * Math.min(1, dt * 4.0);
+              setCarrierLabel(`🧤 Επέμβαση ${h.gk ? h.gk.name : 'GK'}`);
+              if (h.timer <= 0) {
+                highlight = null;
+                possession = h.defSide;
+                carrierIdx = h.goalY > 0.5 ? 4 : 1;
+                dribbleTimer = 1.0;
+              }
+            }
+          }
+        } else if (pass) {
+          pass.t += stepDt / pass.dur;
+          const target = attTeam[pass.toIdx] || attTeam[8];
+          const prog = Math.min(1, pass.t);
+          ball.x = pass.fromX + (target.x - pass.fromX) * prog;
+          ball.y = pass.fromY + (target.y - pass.fromY) * prog;
+          ball.z = pass.loft ? Math.sin(prog * Math.PI) * 7 : 0;
+
+          if (pass.willIntercept && prog > 0.35 && prog < 0.85) {
+            const nd = nearestPlayer(defTeam, ball.x, ball.y);
+            if (nd.player && nd.dist < 0.056) {
+              pass = null;
+              ball.z = 0;
+              possession = possession === 'home' ? 'away' : 'home';
+              carrierIdx = nd.player.idx;
+              dribbleTimer = 1.15;
+            }
+          }
+          if (pass && prog >= 1) {
+            pass = null;
+            ball.z = 0;
+            const nd = nearestPlayer(defTeam, target.x, target.y);
+            const awayY = nd.player ? (target.y >= nd.player.y ? 1 : -1) : (Math.random() < 0.5 ? 1 : -1);
+            dribbleDirX = target.idx === 0 ? 0 : attDir * (0.026 + Math.random() * 0.022);
+            dribbleDirY = target.idx === 0 ? 0 : awayY * (0.010 + Math.random() * 0.018);
+            dribbleTimer = target.idx === 0 ? 0.85 : (1.1 + Math.random() * 0.9);
+          }
+        } else {
+          let carrier = attTeam[carrierIdx];
+          if (!carrier || carrier.sentOff) {
+            carrier = attTeam.find(p => !p.sentOff && p.idx !== 0) || attTeam[0];
+            carrierIdx = carrier.idx;
+          }
+          const nd = nearestPlayer(defTeam, carrier.x, carrier.y);
+          if (carrier.idx !== 0) {
+            carrier.x = Math.max(0.08, Math.min(0.92, carrier.x + dribbleDirX * stepDt));
+            carrier.y = Math.max(0.08, Math.min(0.92, carrier.y + dribbleDirY * stepDt));
+          }
+          ball.x += (carrier.x + attDir * 0.013 - ball.x) * Math.min(1, stepDt * 9);
+          ball.y += (carrier.y - ball.y) * Math.min(1, stepDt * 9);
+          ball.z = 0;
+          setCarrierLabel(`${carrier.name} (${attShort})`);
+
+          // Gently bias possession toward whichever team has live Momentum
+          const paoHasBall = possession === paoSide;
+          const oppMomFactor = paoHasBall ? (100 - liveMatch.momentum) / 100 : liveMatch.momentum / 100;
+
+          if (carrier.idx !== 0 && nd.player && nd.dist < 0.032) {
+            if (Math.random() < (0.28 + oppMomFactor * 0.30)) {
+              possession = possession === 'home' ? 'away' : 'home';
+              carrierIdx = nd.player.idx;
+              dribbleTimer = 1.1;
+            } else {
+              const pick = pickPassTarget(attTeam, defTeam, carrier, attDir);
+              launchPass(carrier, pick.mate, pick.laneClear, possession);
+            }
+          } else {
+            dribbleTimer -= stepDt;
+            if (dribbleTimer <= 0 || (carrier.idx !== 0 && nd.dist < 0.068 && dribbleTimer < 0.6)) {
+              const pick = pickPassTarget(attTeam, defTeam, carrier, attDir);
+              launchPass(carrier, pick.mate, pick.laneClear, possession);
+            }
+          }
+        }
+
+        ball.trail.push({ x: ball.x, y: ball.y });
+        if (ball.trail.length > 8) ball.trail.shift();
+
+        // Cohesive 1-man press + compact zonal shifting + soft teammate separation
+        const t = performance.now() * 0.0011;
+        const ballBiasX = (ball.x - 0.5) * 0.34;
+        const ballBiasY = (ball.y - 0.5) * 0.24;
+        const presser = !highlight ? nearestPlayer(defTeam, ball.x, ball.y).player : null;
+        const moveDt = highlight ? dt : stepDt;
+
+        const moveSide = (players, side) => {
+          const isPao = side === paoSide;
+          const hasBall = possession === side;
+          const dir = side === 'home' ? 1 : -1;
+          const ment = isPao ? (MENT_SHIFT[liveMatch.mentality] || 0) * dir : (MENT_SHIFT[liveMatch.oppMentality] || 0) * dir;
+
+          for (const p of players) {
+            if (p.sentOff) continue;
+            if (highlight && (p === highlight.shooter || p === highlight.passer || p === highlight.mate || p === highlight.gk)) continue;
+            if (!highlight && !pass && hasBall && p.idx === carrierIdx) continue;
+
+            let tx = p.hx, ty = p.hy;
+            if (p.idx === 0) {
+              const baseGx = side === 'home' ? 0.048 : 0.952;
+              const stepOut = side === 'home' ? Math.max(0, ball.x - 0.35) * 0.055 : -Math.max(0, 0.65 - ball.x) * 0.055;
+              tx = baseGx + stepOut;
+              ty = 0.5 + (ball.y - 0.5) * 0.22;
+            } else if (!hasBall && presser && p.idx === presser.idx) {
+              tx = ball.x - dir * 0.025;
+              ty = ball.y + (0.5 - ball.y) * 0.08;
+            } else {
+              const possShift = hasBall ? dir * 0.055 : -dir * 0.045;
+              const runFwd = (hasBall && (p.role === 'ATT' || p.role === 'WING')) ? dir * 0.05 : 0;
+              const compactY = 0.5 + (p.hy - 0.5) * (hasBall ? 1.05 : 0.84);
+              tx = Math.max(0.11, Math.min(0.89, p.hx + ballBiasX + ment + possShift + runFwd + Math.sin(t + p.phase) * 0.009));
+              ty = Math.max(0.07, Math.min(0.93, compactY + ballBiasY + Math.cos(t * 1.1 + p.phase) * 0.011));
+            }
+            const spd = (!hasBall && presser && p.idx === presser.idx) ? 2.1 : 1.45;
+            p.x += (tx - p.x) * Math.min(1, moveDt * spd);
+            p.y += (ty - p.y) * Math.min(1, moveDt * spd);
+          }
+
+          for (let i = 1; i < players.length; i++) {
+            if (players[i].sentOff) continue;
+            for (let j = i + 1; j < players.length; j++) {
+              if (players[j].sentOff) continue;
+              const a = players[i], b = players[j];
+              const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+              if (d > 0.001 && d < 0.055) {
+                const push = (0.055 - d) * 0.25;
+                a.x -= (dx / d) * push; a.y -= (dy / d) * push;
+                b.x += (dx / d) * push; b.y += (dy / d) * push;
+              }
+            }
+          }
+        };
+
+        moveSide(homePlayers, 'home');
+        moveSide(awayPlayers, 'away');
+      }
+
+      function render() {
+        const canvas = document.getElementById('mm-2d-canvas');
+        if (!canvas || cw < 40) return;
+        const ctx = canvas.getContext('2d');
+        const padX = cw * 0.055, padY = ch * 0.08;
+        const b = { x: padX, y: padY, w: cw - padX * 2, h: ch - padY * 2 };
+        const toPx = (nx, ny) => ({ px: b.x + nx * b.w, py: b.y + ny * b.h });
+
+        // Pitch surround + LED strip
+        ctx.fillStyle = '#071F14';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.fillStyle = '#04120B';
+        ctx.fillRect(b.x, b.y - 7, b.w, 4);
+        ctx.fillStyle = 'rgba(0, 168, 84, 0.55)';
+        ctx.fillRect(b.x + b.w * 0.08, b.y - 6, b.w * 0.24, 2.5);
+        ctx.fillStyle = 'rgba(245, 184, 0, 0.55)';
+        ctx.fillRect(b.x + b.w * 0.38, b.y - 6, b.w * 0.24, 2.5);
+        ctx.fillStyle = 'rgba(0, 168, 84, 0.55)';
+        ctx.fillRect(b.x + b.w * 0.68, b.y - 6, b.w * 0.24, 2.5);
+
+        // Mowed grass stripes
+        const bands = 10, bw = b.w / bands;
+        for (let i = 0; i < bands; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#145C36' : '#11512F';
+          ctx.fillRect(b.x + i * bw, b.y, bw + 0.5, b.h);
+        }
+
+        // Markings
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+        ctx.beginPath(); ctx.moveTo(b.x + b.w / 2, b.y); ctx.lineTo(b.x + b.w / 2, b.y + b.h); ctx.stroke();
+        ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.h * 0.16, 0, Math.PI * 2); ctx.stroke();
+        const penW = b.w * 0.155, penH = b.h * 0.56, sixW = b.w * 0.052, sixH = b.h * 0.26;
+        ctx.strokeRect(b.x, b.y + (b.h - penH) / 2, penW, penH);
+        ctx.strokeRect(b.x, b.y + (b.h - sixH) / 2, sixW, sixH);
+        ctx.strokeRect(b.x + b.w - penW, b.y + (b.h - penH) / 2, penW, penH);
+        ctx.strokeRect(b.x + b.w - sixW, b.y + (b.h - sixH) / 2, sixW, sixH);
+
+        // Goals
+        const goalH = b.h * 0.20, goalD = Math.max(8, b.w * 0.022), gy = b.y + (b.h - goalH) / 2;
+        const shL = Math.sin(performance.now() * 0.045) * netShakeLeft * 3.5;
+        const shR = Math.sin(performance.now() * 0.045) * netShakeRight * 3.5;
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.7;
+        ctx.fillRect(b.x - goalD + shL, gy, goalD, goalH);
+        ctx.strokeRect(b.x - goalD + shL, gy, goalD, goalH);
+        ctx.fillRect(b.x + b.w + shR, gy, goalD, goalH);
+        ctx.strokeRect(b.x + b.w + shR, gy, goalD, goalH);
+
+        // Players
+        const r = Math.max(6.2, Math.min(8.8, cw * 0.0155));
+        const activeIdx = pass ? pass.toIdx : carrierIdx;
+
+        const drawDot = (p, col, isGkPao, isAct) => {
+          if (p.sentOff) return;
+          const { px, py } = toPx(p.x, p.y);
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath(); ctx.ellipse(px, py + r * 0.72, r * 0.85, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+          if (isAct) {
+            ctx.strokeStyle = '#F5B800';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(px, py, r + 2.8, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fillStyle = p.idx === 0 ? (isGkPao ? '#1E2723' : '#EA580C') : col;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = (p.idx === 0 && isGkPao) ? '#F5B800' : '#FFFFFF';
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `800 ${Math.round(r * 0.95)}px "Barlow Condensed", Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(p.num), px, py + 0.5);
+
+          if (isAct) {
+            ctx.font = '700 9.5px Inter, sans-serif';
+            const tw = ctx.measureText(p.name).width + 8;
+            ctx.fillStyle = 'rgba(4, 21, 14, 0.9)';
+            drawRoundedBox(ctx, px - tw / 2, py - r - 15, tw, 12.5, 3.5);
+            ctx.fill();
+            ctx.fillStyle = '#F5B800';
+            ctx.fillText(p.name, px, py - r - 8.5);
+          }
+        };
+
+        homePlayers.forEach(p => drawDot(p, homeColor, paoSide === 'home', possession === 'home' && activeIdx === p.idx));
+        awayPlayers.forEach(p => drawDot(p, awayColor, paoSide === 'away', possession === 'away' && activeIdx === p.idx));
+
+        // Ball trail & ball
+        for (let i = 0; i < ball.trail.length - 1; i++) {
+          const pt = toPx(ball.trail[i].x, ball.trail[i].y);
+          ctx.fillStyle = `rgba(255,255,255,${(i / ball.trail.length) * 0.3})`;
+          ctx.beginPath(); ctx.arc(pt.px, pt.py, 1.8 + (i / ball.trail.length) * 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+        const bp = toPx(ball.x, ball.y);
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.beginPath(); ctx.ellipse(bp.px, bp.py + 2.5, 3.8, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(bp.px, bp.py - ball.z, 3.8 + ball.z * 0.14, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      function tick(now) {
+        if (!running) return;
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        update(dt);
+        if (showLive2DPitch && liveMatch && !liveMatch.paused) {
+          render();
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', () => {
+        if (running && showLive2DPitch) resize();
+      });
+
+      return { start, stop, resize, syncLineups, triggerCue, clearHighlight, updateToggleUI };
+    })();
+
+    function toggleLive2DPitch() {
+      showLive2DPitch = !showLive2DPitch;
+      safeStorageSet(PREF_2D_PITCH_KEY, showLive2DPitch ? '1' : '0');
+      Pitch2D.updateToggleUI();
+    }
 // =========================================================================
     // 13. V2 PRO LIVE MATCH ENGINE (MOBILE + VAR + INTERACTIVE PENALTIES + HT TALKS)
     // =========================================================================
@@ -3005,8 +3717,30 @@
     let varCloseTimeoutId = null;
     let penCloseTimeoutId = null;
     let pendingVarResolveFn = null;
+    let dramaPauseTimeoutId = null;
+
+    function clearDramaTimer() {
+      if (dramaPauseTimeoutId) { clearTimeout(dramaPauseTimeoutId); dramaPauseTimeoutId = null; }
+      if (liveMatch) liveMatch.dramaPaused = false;
+    }
+
+    function pauseMatchForDrama(ms, isSkipping = false) {
+      if (!liveMatch || isSkipping || liveMatch.finished) return;
+      clearDramaTimer();
+      const adjMs = liveMatch.speed === 4 ? Math.round(ms * 0.65) : ms;
+      liveMatch.dramaPaused = true;
+      dramaPauseTimeoutId = setTimeout(() => {
+        dramaPauseTimeoutId = null;
+        if (!liveMatch) return;
+        liveMatch.dramaPaused = false;
+        if (liveMatch.minute >= 90 && !liveMatch.varPending && !liveMatch.penaltyPending) {
+          finalizeLiveMatch();
+        }
+      }, adjMs);
+    }
 
     function clearVarTimers() {
+      clearDramaTimer();
       if (varTimeoutId) { clearTimeout(varTimeoutId); varTimeoutId = null; }
       if (varCloseTimeoutId) { clearTimeout(varCloseTimeoutId); varCloseTimeoutId = null; }
       if (penCloseTimeoutId) { clearTimeout(penCloseTimeoutId); penCloseTimeoutId = null; }
@@ -3023,6 +3757,8 @@
     }
 
     function flushPendingVarAndPenalty() {
+      clearDramaTimer();
+      Pitch2D.clearHighlight();
       if (varTimeoutId) { clearTimeout(varTimeoutId); varTimeoutId = null; }
       if (varCloseTimeoutId) { clearTimeout(varCloseTimeoutId); varCloseTimeoutId = null; }
       if (penCloseTimeoutId) { clearTimeout(penCloseTimeoutId); penCloseTimeoutId = null; }
@@ -3069,8 +3805,8 @@
         if (isPaused) extras.classList.add('hidden', 'sm:block');
         else extras.classList.remove('hidden', 'sm:block');
       }
+      Pitch2D.updateToggleUI();
     }
-
     function switchLiveTacticsSubTab(tab) {
       liveTacticsSubTab = tab === 'bench' ? 'bench' : 'xi';
       renderLiveTacticsPanel();
@@ -3205,14 +3941,15 @@
 
       updateLiveControlsUI();
       setMatchSpeed(preferredMatchSpeed);
+      Pitch2D.start();
       startMatchLoop();
     }
 
     function startMatchLoop() {
       stopMatchLoop();
-      const delay = liveMatch.speed === 4 ? 75 : liveMatch.speed === 2 ? 160 : 320;
+      const delay = liveMatch.speed === 4 ? 115 : liveMatch.speed === 2 ? 230 : 460;
       matchTimerId = setInterval(() => {
-        if (!liveMatch || liveMatch.paused || liveMatch.finished || liveMatch.varPending || liveMatch.penaltyPending) return;
+        if (!liveMatch || liveMatch.paused || liveMatch.finished || liveMatch.varPending || liveMatch.penaltyPending || liveMatch.dramaPaused) return;
         stepMatchMinute();
       }, delay);
     }
@@ -3260,6 +3997,7 @@
       if (!liveMatch || liveMatch.finished || liveMatch.varPending || liveMatch.penaltyPending) return;
       liveMatch.paused = forcePause !== null ? forcePause : !liveMatch.paused;
       if (liveMatch.paused) {
+        clearDramaTimer();
         stopMatchLoop();
         liveTacticsSubTab = selectedLiveOutIdx !== null ? 'bench' : 'xi';
         setLivePauseLayout(true);
@@ -3448,6 +4186,7 @@
       liveMatch.liveRatings[inPlayerId] = 6.7;
       if (liveMatch.minute >= 55) {
         liveMatch.superSubBoost = Math.min(3.5, liveMatch.superSubBoost + 1.1);
+        Pitch2D.syncLineups();
       }
 
       addCommentary(liveMatch.minute, `🔁 Αλλαγή για Παναθηναϊκό: Μέσα ο ${inP.name} (${inP.ovr}), έξω ο ${outP.name}${liveMatch.minute >= 55 ? ' ⚡ (Super-Sub ενέργεια!)' : ''}.`, 'sub');
@@ -3464,6 +4203,7 @@
       liveMatch.formation = val;
       addCommentary(liveMatch.minute, `📋 Αλλαγή συστήματος Παναθηναϊκού σε ${val}.`, 'info');
       renderLiveTacticsPanel();
+      Pitch2D.syncLineups();
     }
 
     function changeLiveMentality(val) {
@@ -3471,6 +4211,7 @@
       liveMatch.mentality = val;
       const labels = { ultra_def: 'Πολύ Αμυντική', def: 'Αμυντική', bal: 'Ισορροπημένη', att: 'Επιθετική', all_out: 'Φουλ Επίθεση' };
       addCommentary(liveMatch.minute, `🧠 Αλλαγή νοοτροπίας σε «${labels[val]}».`, 'info');
+      Pitch2D.syncLineups();
     }
 
     function refreshLiveScoreboardUI() {
@@ -3504,6 +4245,7 @@
       if (!liveMatch || liveMatch.finished) return;
       liveMatch.finished = true;
       stopMatchLoop();
+      Pitch2D.stop();
       setLivePauseLayout(false);
       const livePill = document.getElementById('mm-live-pill');
       if (livePill) livePill.classList.add('hidden');
@@ -3557,10 +4299,16 @@
           : `⚽ ΓΚΟΛ ΓΙΑ ΤΟΝ ΠΑΝΑΘΗΝΑΪΚΟ! Ο ${scorer.name} στέλνει την μπάλα στα δίχτυα!`;
       addCommentary(m, msg, 'pao-goal');
       addTimelineEvent(m, isPenalty ? '🎯' : '☘️', `${isPenalty ? 'Πέναλτι' : 'Γκολ'} ΠΑΟ: ${scorer.name} (${m}')`);
-      if (!isSkipping) triggerGoalBanner(scorer.name, m);
+      if (!isSkipping) {
+        triggerGoalBanner(scorer.name, m);
+        if (!isPenalty && !viaVar) {
+          Pitch2D.triggerCue('pao_goal', scorer.name);
+          pauseMatchForDrama(2500, false);
+        }
+      }
     }
 
-    function commitOppGoal(oppScorer, m, isPenalty = false, viaVar = false) {
+    function commitOppGoal(oppScorer, m, isPenalty = false, viaVar = false, isSkipping = false) {
       liveMatch.oppGoals++;
       liveMatch.momentum = Math.max(12, liveMatch.momentum - 12);
       const msg = isPenalty
@@ -3570,7 +4318,12 @@
           : `⚽ Γκολ για ${liveMatch.oppTeam.name} με τον ${oppScorer.name}.`;
       addCommentary(m, msg, 'opp-goal');
       addTimelineEvent(m, isPenalty ? '🎯' : '⚽', `Γκολ ${liveMatch.oppTeam.short}: ${oppScorer.name} (${m}')`);
+      if (!isSkipping && !isPenalty && !viaVar) {
+        Pitch2D.triggerCue('opp_goal', oppScorer.name);
+        pauseMatchForDrama(2100, false);
+      }
     }
+
 
     function runBroadcastVarSequence({ badge, title, desc, resolveFn, isSkipping, onAfterClose = null }) {
       if (isSkipping) {
@@ -3597,8 +4350,16 @@
       verdEl.classList.add('hidden');
       ov.classList.remove('hidden');
 
-      const waitMs = liveMatch.speed === 4 ? 750 : 1400;
-      const closeMs = liveMatch.speed === 4 ? 650 : 1100;
+      const waitMs = liveMatch.speed === 4 ? 1700 : 2500;
+      const closeMs = liveMatch.speed === 4 ? 1500 : 2150;
+      const varBar = document.getElementById('mm-var-bar');
+      if (varBar) {
+        varBar.style.transitionDuration = '0ms';
+        varBar.style.width = '0%';
+        void varBar.offsetWidth;
+        varBar.style.transitionDuration = `${waitMs}ms`;
+        varBar.style.width = '100%';
+      }
 
       const executeVerdict = (instant = false) => {
         if (!liveMatch) return;
@@ -3888,7 +4649,7 @@
         } else if (!liveMatch.paused && !liveMatch.finished) {
           startMatchLoop();
         }
-      }, 1500);
+      }, 2300);
     }
 
     function triggerPenaltyEvent(isPao, m, isSkipping) {
@@ -4118,7 +4879,8 @@
             liveMatch.reds[pid] = true;
             liveMatch.liveRatings[pid] = Math.max(4.8, liveMatch.liveRatings[pid] - 1.3);
             addCommentary(m, `🟥 Δεύτερη κίτρινη και ΑΠΟΒΟΛΗ για τον ${p.name}! Ο Παναθηναϊκός μένει με 10 παίκτες!`, 'danger');
-            addTimelineEvent(m, '🟥', `Αποβολή: ${p.name}`);
+            addTimelineEvent(m, '🟥', `Αποβολή: ${p.name}`);Pitch2D.syncLineups();
+pauseMatchForDrama(1600, isSkipping);
           } else {
             liveMatch.liveRatings[pid] = Math.max(5.2, liveMatch.liveRatings[pid] - 0.25);
             addCommentary(m, `🟨 Κίτρινη κάρτα στον ${p.name} για σκληρό μαρκάρισμα.`, 'warn');
@@ -4151,6 +4913,7 @@
         } else {
           liveMatch.liveRatings[scorer.id] = Math.min(9.2, (liveMatch.liveRatings[scorer.id] || 6.5) + 0.15);
           addCommentary(m, `🎯 Μεγάλη ευκαιρία με τον ${scorer.name}, δύσκολη επέμβαση του αντίπαλου τερματοφύλακα!`, 'chance');
+          if (!isSkipping) Pitch2D.triggerCue('pao_chance', scorer.name);
         }
       } else if (Math.random() < oppAttackProb) {
         const oppScorer = liveMatch.oppXi[Math.min(liveMatch.oppXi.length - 1, 6 + Math.floor(Math.random() * 5))];
@@ -4160,12 +4923,13 @@
           if (Math.random() < varGoalChance) {
             triggerVarGoalReview(false, oppScorer, m, isSkipping);
           } else {
-            commitOppGoal(oppScorer, m, false, false);
+            commitOppGoal(oppScorer, m, false, false, isSkipping);
           }
         } else {
           const gk = state.squad.find(p => p.id === liveMatch.xi[0]);
           if (gk) liveMatch.liveRatings[gk.id] = Math.min(9.5, (liveMatch.liveRatings[gk.id] || 6.5) + 0.35);
           addCommentary(m, `🧤 Σωτήρια επέμβαση του ${gk ? gk.name : 'τερματοφύλακα'} σε σουτ του ${oppScorer.name}!`, 'info');
+          if (!isSkipping) Pitch2D.triggerCue('opp_save', oppScorer.name);
         }
       } else {
         if (Math.random() < paoAttackProb * 1.45) liveMatch.paoShots++;
@@ -4174,7 +4938,7 @@
 
       refreshLiveScoreboardUI();
 
-      if (m >= 90 && !liveMatch.varPending && !liveMatch.penaltyPending) {
+      if (m >= 90 && !liveMatch.varPending if (m >= 90 && !liveMatch.varPending && !liveMatch.penaltyPending && !liveMatch.dramaPaused) && !liveMatch.penaltyPending) {
         finalizeLiveMatch();
       }
     }
@@ -4201,7 +4965,7 @@
       banner.classList.add('goal-banner-anim');
       setTimeout(() => {
         banner.classList.add('hidden');
-      }, 2650);
+      }, 3450);
     }
 
     function pickPaoScorer() {
@@ -4288,6 +5052,7 @@
     function finishMatchAndClose() {
       if (!liveMatch) return;
       stopMatchLoop();
+      Pitch2D.stop();
       document.getElementById('match-modal').classList.add('hidden');
 
       const m = liveMatch;
@@ -5178,6 +5943,7 @@
 
     function executeResetCareer() {
       stopMatchLoop();
+      clearVarTimers(); Pitch2D.stop();
       clearSavedCareer();
       document.getElementById('reset-modal').classList.add('hidden');
       document.getElementById('finale-modal').classList.add('hidden');
