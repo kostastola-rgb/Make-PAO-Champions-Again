@@ -1104,7 +1104,129 @@
         '<img src="' + src + '" alt="' + shortLabel + '" class="opacity-0 absolute inset-0 w-full h-full object-contain rounded-sm" onload="this.classList.remove(\'opacity-0\');if(this.previousElementSibling)this.previousElementSibling.style.display=\'none\';" onerror="this.remove();" />' +
         '</span>';
     }
+// =========================================================================
+    // 2B. AUTHENTIC SUPER LEAGUE 2026–27 VECTOR KIT SVGs (14 CLUBS + GK)
+    // =========================================================================
+    const CLUB_KITS = {
+      pao:    { name: 'Παναθηναϊκός', pattern: 'tonal-stripes', primary: '#009248', secondary: '#00753A', trim: '#FFFFFF', collar: '#FFFFFF', num: '#FFFFFF', shamrock: true },
+      pao_gk: { name: 'ΠΑΟ (GK)',     pattern: 'solid',         primary: '#1E2723', secondary: '#141B18', trim: '#F5B800', collar: '#F5B800', num: '#F7F3E8', shamrock: true },
+      opp_gk: { name: 'GK',           pattern: 'solid',         primary: '#EA580C', secondary: '#C2410C', trim: '#111827', collar: '#111827', num: '#FFFFFF' },
+      oly:    { name: 'Ολυμπιακός',   pattern: 'stripes',       primary: '#D71920', secondary: '#FFFFFF', trim: '#D71920', collar: '#FFFFFF', num: '#111111', numBg: true },
+      aek:    { name: 'ΑΕΚ',          pattern: 'stripes',       primary: '#F5B800', secondary: '#161616', trim: '#161616', collar: '#161616', num: '#111111', numBg: true },
+      paok:   { name: 'ΠΑΟΚ',         pattern: 'stripes',       primary: '#161616', secondary: '#FFFFFF', trim: '#161616', collar: '#FFFFFF', num: '#111111', numBg: true },
+      aris:   { name: 'Άρης',         pattern: 'stripes',       primary: '#F5C400', secondary: '#181818', trim: '#181818', collar: '#181818', num: '#111111', numBg: true },
+      ofi:    { name: 'ΟΦΗ',          pattern: 'pinstripe',     primary: '#18181B', secondary: '#E5E7EB', trim: '#FFFFFF', collar: '#FFFFFF', num: '#FFFFFF' },
+      atr:    { name: 'Ατρόμητος',    pattern: 'stripes',       primary: '#1D4ED8', secondary: '#FFFFFF', trim: '#1D4ED8', collar: '#FFFFFF', num: '#111111', numBg: true },
+      lev:    { name: 'Λεβαδειακός',  pattern: 'halves',        primary: '#15803D', secondary: '#1D4ED8', trim: '#FFFFFF', collar: '#FFFFFF', num: '#FFFFFF' },
+      kif:    { name: 'Κηφισιά',      pattern: 'sleeves',       primary: '#1E40AF', secondary: '#FFFFFF', trim: '#1E40AF', collar: '#FFFFFF', num: '#FFFFFF' },
+      ast:    { name: 'Αστέρας Τρ.',  pattern: 'stripes',       primary: '#1E3A8A', secondary: '#FACC15', trim: '#FACC15', collar: '#FACC15', num: '#111111', numBg: true },
+      ira:    { name: 'Ηρακλής',      pattern: 'solid',         primary: '#2563EB', secondary: '#1D4ED8', trim: '#FFFFFF', collar: '#FFFFFF', num: '#FFFFFF' },
+      vol:    { name: 'Βόλος ΝΠΣ',    pattern: 'stripes',       primary: '#C81E1E', secondary: '#1E3A8A', trim: '#FFFFFF', collar: '#FFFFFF', num: '#111111', numBg: true },
+      pan:    { name: 'Παναιτωλικός', pattern: 'sleeves',       primary: '#EAB308', secondary: '#1E3A8A', trim: '#1E3A8A', collar: '#1E3A8A', num: '#1E3A8A' },
+      kal:    { name: 'Καλαμάτα',     pattern: 'sash',          primary: '#18181B', secondary: '#F4F4F5', trim: '#F4F4F5', collar: '#F4F4F5', num: '#FFFFFF' }
+    };
 
+    let kitSvgUid = 0;
+
+    function renderKitSvg(clubId, ovr = '', sizeClass = 'w-11 h-11', posLabel = '', numColorOverride = null) {
+      const k = CLUB_KITS[clubId] || CLUB_KITS.pao;
+      const cid = `kit-clip-${++kitSvgUid}`;
+      const gid = `kit-shade-${kitSvgUid}`;
+      const shirtPath = 'M 22 10 L 42 10 L 58 20 L 53 33 L 45 29 L 45 56 L 19 56 L 19 29 L 11 33 L 6 20 Z';
+
+      let patternMarkup = '';
+      if (k.pattern === 'tonal-stripes') {
+        patternMarkup = `
+          <rect x="0" y="0" width="64" height="64" fill="${k.primary}"/>
+          <rect x="22" y="0" width="5" height="64" fill="${k.secondary}" opacity="0.65"/>
+          <rect x="30" y="0" width="4" height="64" fill="${k.secondary}" opacity="0.65"/>
+          <rect x="37" y="0" width="5" height="64" fill="${k.secondary}" opacity="0.65"/>
+        `;
+      } else if (k.pattern === 'stripes') {
+        patternMarkup = `
+          <rect x="0" y="0" width="64" height="64" fill="${k.primary}"/>
+          <rect x="20" y="0" width="6" height="64" fill="${k.secondary}"/>
+          <rect x="30" y="0" width="4" height="64" fill="${k.secondary}"/>
+          <rect x="38" y="0" width="6" height="64" fill="${k.secondary}"/>
+        `;
+      } else if (k.pattern === 'halves') {
+        patternMarkup = `
+          <rect x="0" y="0" width="32" height="64" fill="${k.primary}"/>
+          <rect x="32" y="0" width="32" height="64" fill="${k.secondary}"/>
+        `;
+      } else if (k.pattern === 'sleeves') {
+        patternMarkup = `
+          <rect x="0" y="0" width="64" height="64" fill="${k.primary}"/>
+          <polygon points="0,8 20,10 19,36 0,36" fill="${k.secondary}"/>
+          <polygon points="64,8 44,10 45,36 64,36" fill="${k.secondary}"/>
+        `;
+      } else if (k.pattern === 'sash') {
+        patternMarkup = `
+          <rect x="0" y="0" width="64" height="64" fill="${k.primary}"/>
+          <polygon points="16,8 26,8 48,56 38,56" fill="${k.secondary}" opacity="0.92"/>
+        `;
+      } else if (k.pattern === 'pinstripe') {
+        patternMarkup = `
+          <rect x="0" y="0" width="64" height="64" fill="${k.primary}"/>
+          <line x1="23" y1="0" x2="23" y2="64" stroke="${k.secondary}" stroke-width="1.2" opacity="0.55"/>
+          <line x1="29" y1="0" x2="29" y2="64" stroke="${k.secondary}" stroke-width="1.2" opacity="0.55"/>
+          <line x1="35" y1="0" x2="35" y2="64" stroke="${k.secondary}" stroke-width="1.2" opacity="0.55"/>
+          <line x1="41" y1="0" x2="41" y2="64" stroke="${k.secondary}" stroke-width="1.2" opacity="0.55"/>
+        `;
+      } else {
+        patternMarkup = `<rect x="0" y="0" width="64" height="64" fill="${k.primary}"/>`;
+      }
+
+      const shamrockMarkup = k.shamrock
+        ? `<g transform="translate(40, 21.5) scale(0.35)" opacity="0.92">
+             <circle cx="0" cy="-3.5" r="3.4" fill="${k.trim}"/>
+             <circle cx="-3.3" cy="1.8" r="3.4" fill="${k.trim}"/>
+             <circle cx="3.3" cy="1.8" r="3.4" fill="${k.trim}"/>
+             <line x1="0" y1="2" x2="0" y2="8.5" stroke="${k.trim}" stroke-width="2" stroke-linecap="round"/>
+           </g>`
+        : '';
+
+      const numFill = numColorOverride || k.num;
+      let textMarkup = '';
+      if (ovr !== '' && ovr !== null) {
+        if (k.numBg) {
+          textMarkup = `
+            <rect x="21" y="${posLabel ? '25' : '28'}" width="22" height="${posLabel ? '24' : '16'}" rx="3.5" fill="rgba(255,255,255,0.93)"/>
+            <text x="32" y="${posLabel ? '38.5' : '40.5'}" text-anchor="middle" fill="#111111" font-family="'Barlow Condensed',Inter,sans-serif" font-weight="800" font-size="14.5">${ovr}</text>
+            ${posLabel ? `<text x="32" y="46.5" text-anchor="middle" fill="#374151" font-family="Inter,sans-serif" font-weight="900" font-size="7.2">${posLabel}</text>` : ''}
+          `;
+        } else {
+          textMarkup = `
+            <text x="32" y="${posLabel ? '38.5' : '41.5'}" text-anchor="middle" fill="${numFill}" font-family="'Barlow Condensed',Inter,sans-serif" font-weight="800" font-size="15.5" style="paint-order:stroke;stroke:rgba(0,0,0,0.45);stroke-width:2.2px;">${ovr}</text>
+            ${posLabel ? `<text x="32" y="48.5" text-anchor="middle" fill="${k.num}" opacity="0.92" font-family="Inter,sans-serif" font-weight="900" font-size="7.2" style="paint-order:stroke;stroke:rgba(0,0,0,0.5);stroke-width:1.6px;">${posLabel}</text>` : ''}
+          `;
+        }
+      }
+
+      return `
+        <svg viewBox="0 0 64 64" class="${sizeClass} drop-shadow-md select-none shrink-0" aria-label="${k.name}">
+          <defs>
+            <clipPath id="${cid}"><path d="${shirtPath}"/></clipPath>
+            <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+              <stop offset="50%" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#${cid})">
+            ${patternMarkup}
+            <path d="M 6 28 L 13 34" stroke="${k.trim}" stroke-width="3.2"/>
+            <path d="M 58 28 L 51 34" stroke="${k.trim}" stroke-width="3.2"/>
+            <rect x="0" y="0" width="64" height="64" fill="url(#${gid})"/>
+          </g>
+          <path d="${shirtPath}" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M 24 10 Q 32 18 40 10" fill="none" stroke="${k.collar}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M 25.5 10 Q 32 15.5 38.5 10 Z" fill="#04150E" opacity="0.88"/>
+          ${shamrockMarkup}
+          ${textMarkup}
+        </svg>
+      `;
+    }
     // =========================================================================
     // 3. OFFICIAL 2026–27 PANATHINAIKOS SQUAD (35 PLAYERS - PAO.GR)
     // =========================================================================
@@ -2541,20 +2663,37 @@
             const fitDot = fit === 'primary' ? 'bg-emerald-400' : fit === 'secondary' ? 'bg-sky-400' : 'bg-amber-400';
             const stamColor = p.stamina >= 75 ? 'bg-emerald-400' : p.stamina >= 55 ? 'bg-amber-400' : 'bg-red-500';
             const isSel = selectedPitchSlot === slotIndex;
-            const isStar = p.ovr >= 82;
+            const formVal = p.formState || 0;
+            const dispOvr = p.ovr + formVal * 2;
+            const isStar = dispOvr >= 82;
+            const isGk = posLabel === 'GK';
+            const isCap = state.captainId && p.id === state.captainId;
+            const isPen = state.penTakerId && p.id === state.penTakerId;
             const statusIcon = p.suspended > 0 ? '🟥' : p.injured > 0 ? '🚑' : '';
+            const formBadge = formVal > 0
+              ? '<span title="Σε φόρμα (+2 OVR)" class="absolute -top-1 -left-1 text-[11px] leading-none drop-shadow">🔥</span>'
+              : formVal < 0
+                ? '<span title="Ντεφορμέ (-2 OVR)" class="absolute -top-1 -left-1 text-[11px] leading-none drop-shadow">❄️</span>'
+                : '';
+            const roleBadge = isCap
+              ? '<span title="Αρχηγός" class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-pao-gold text-pao-deep text-[9px] font-black flex items-center justify-center border border-pao-deep shadow">C</span>'
+              : isPen
+                ? '<span title="Εκτελεστής Πέναλτι" class="absolute -bottom-0.5 -right-0.5 text-[10px] leading-none drop-shadow">🎯</span>'
+                : '';
+            const numColor = formVal > 0 ? '#FDE047' : formVal < 0 ? '#7DD3FC' : null;
             const shortName = p.name.split(' ').slice(-1)[0];
 
             return `
               <button type="button" onclick="handlePitchPlayerClick(${slotIndex})"
                 class="group flex flex-col items-center ${dense ? 'w-[58px] sm:w-[70px]' : 'w-[68px] sm:w-[78px]'} p-1 rounded-xl transition duration-150 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${isSel ? 'bg-pao-gold/25 ring-2 ring-pao-gold shadow-lg' : 'hover:bg-white/10'}">
-                <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-b from-pao-bright via-pao-green to-emerald-900 border-2 ${isSel ? 'border-pao-gold' : isStar ? 'border-pao-gold/90 shadow-[0_0_12px_rgba(245,184,0,0.45)]' : 'border-white/80'} flex flex-col items-center justify-center shadow-lg">
-                  <span class="font-display text-base leading-none font-extrabold text-white tabular-nums">${p.ovr}</span>
-                  <span class="text-[8px] font-black leading-none text-emerald-100/90 mt-0.5">${posLabel}</span>
-                  <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ${fitDot} border border-pao-deep shadow"></span>
-                  ${statusIcon ? `<span class="absolute -bottom-1 -left-1 text-[11px]">${statusIcon}</span>` : ''}
+                <div class="relative flex items-center justify-center ${isStar ? 'drop-shadow-[0_0_8px_rgba(245,184,0,0.55)]' : ''}">
+                  ${renderKitSvg(isGk ? 'pao_gk' : 'pao', dispOvr, 'w-11 h-11 sm:w-12 sm:h-12', posLabel, numColor)}
+                  ${formBadge}
+                  <span class="absolute top-0 right-0 w-2.5 h-2.5 rounded-full ${fitDot} border border-pao-deep shadow"></span>
+                  ${statusIcon ? `<span class="absolute -bottom-0.5 -left-1 text-[11px]">${statusIcon}</span>` : ''}
+                  ${roleBadge}
                 </div>
-                <div class="mt-1 px-1.5 py-0.5 rounded-md bg-pao-deep/95 border ${isStar ? 'border-pao-gold/60' : 'border-emerald-800/80'} text-[10px] font-extrabold text-white truncate max-w-full shadow">
+                <div class="mt-0.5 px-1.5 py-0.5 rounded-md bg-pao-deep/95 border ${isStar ? 'border-pao-gold/60' : 'border-emerald-800/80'} text-[10px] font-extrabold text-white truncate max-w-full shadow">
                   ${shortName}
                 </div>
                 <div class="w-10 h-1 bg-black/70 rounded-full overflow-hidden mt-0.5">
@@ -2675,7 +2814,7 @@
       const slotIndicesByRow = revRows.map(row => row.map(() => idx++));
       slotIndicesByRow.reverse();
 
-      const scoutRowsEl = document.getElementById('scout-pitch-rows');
+            const scoutRowsEl = document.getElementById('scout-pitch-rows');
       if (scoutRowsEl) {
         scoutRowsEl.innerHTML = formDef.rows.map((row, rIdx) => {
           const dense = row.length >= 5;
@@ -2685,19 +2824,15 @@
               const p = assignedBySlot[slotIndex];
               if (!p) return '';
               const isDanger = starPlayer && p.name === starPlayer.name;
+              const isGk = posLabel === 'GK';
               const shortName = p.name.split(' ').slice(-1)[0];
               return `
                 <div class="flex flex-col items-center ${dense ? 'w-[58px] sm:w-[70px]' : 'w-[68px] sm:w-[78px]'} p-1">
-                  <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border-2 flex flex-col items-center justify-center shadow-lg ${
-                    isDanger
-                      ? 'border-pao-gold shadow-[0_0_16px_rgba(245,184,0,0.65)]'
-                      : 'border-white/75'
-                  }" style="background: linear-gradient(180deg, ${oppColors.bg}ee 0%, #111827 100%);">
-                    <span class="font-display text-base leading-none font-extrabold text-white tabular-nums drop-shadow">${p.ovr}</span>
-                    <span class="text-[8px] font-black leading-none text-white/90 mt-0.5">${posLabel}</span>
-                    ${isDanger ? '<span class="absolute -top-1.5 -right-1.5 text-[11px] drop-shadow">🔥</span>' : ''}
+                  <div class="relative flex items-center justify-center ${isDanger ? 'drop-shadow-[0_0_10px_rgba(245,184,0,0.75)]' : ''}">
+                    ${renderKitSvg(isGk ? 'opp_gk' : opp.id, p.ovr, 'w-11 h-11 sm:w-12 sm:h-12', posLabel)}
+                    ${isDanger ? '<span class="absolute -top-1 -right-1 text-[11px] drop-shadow">🔥</span>' : ''}
                   </div>
-                  <div class="mt-1 px-1.5 py-0.5 rounded-md bg-black/85 border ${isDanger ? 'border-pao-gold/80 text-pao-gold' : 'border-red-900/80 text-white'} text-[10px] font-extrabold truncate max-w-full shadow">
+                  <div class="mt-0.5 px-1.5 py-0.5 rounded-md bg-black/85 border ${isDanger ? 'border-pao-gold/80 text-pao-gold' : 'border-red-900/80 text-white'} text-[10px] font-extrabold truncate max-w-full shadow">
                     ${shortName}
                   </div>
                 </div>
@@ -2706,6 +2841,7 @@
           </div>`;
         }).join('');
       }
+
 
       document.getElementById('scout-bench').innerHTML = (sq.bench || []).map(p => `
         <div class="flex items-center justify-between p-2 rounded-xl bg-pao-deep/60 border border-amber-900/40 text-xs">
