@@ -4186,7 +4186,8 @@
       liveMatch.liveRatings[inPlayerId] = 6.7;
       if (liveMatch.minute >= 55) {
         liveMatch.superSubBoost = Math.min(3.5, liveMatch.superSubBoost + 1.1);
-        Pitch2D.syncLineups();
+      }
+      Pitch2D.syncLineups();
       }
 
       addCommentary(liveMatch.minute, `🔁 Αλλαγή για Παναθηναϊκό: Μέσα ο ${inP.name} (${inP.ovr}), έξω ο ${outP.name}${liveMatch.minute >= 55 ? ' ⚡ (Super-Sub ενέργεια!)' : ''}.`, 'sub');
@@ -4938,7 +4939,7 @@ pauseMatchForDrama(1600, isSkipping);
 
       refreshLiveScoreboardUI();
 
-      if (m >= 90 && !liveMatch.varPending if (m >= 90 && !liveMatch.varPending && !liveMatch.penaltyPending && !liveMatch.dramaPaused) && !liveMatch.penaltyPending) {
+      if (m >= 90 && !liveMatch.varPending && !liveMatch.penaltyPending && !liveMatch.dramaPaused) {
         finalizeLiveMatch();
       }
     }
