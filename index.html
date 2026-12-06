@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#04150E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Παναθηναϊκός 2026–27 | Title Simulator (V2 Pro)</title>
+  <title>Παναθηναϊκός 2026–27 | Super League Simulator</title>
+
 
   <!-- Fonts & Tailwind CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -140,7 +141,7 @@
         <div id="welcome-pao-logo" class="w-16 h-16 flex items-center justify-center"></div>
       </div>
       <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-pao-gold/40 text-pao-gold text-[11px] font-extrabold uppercase tracking-wider mb-2">
-        ☘️ V2 Pro Engine • Full Season 2026–27
+        ☘️ Super League 1 • Σεζόν 2026–27
       </div>
       <h1 class="text-2xl font-black text-white tracking-tight">Παναθηναϊκός Title Simulator</h1>
       <p class="text-xs text-emerald-200/80 mt-1.5 leading-relaxed">
@@ -200,7 +201,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h2 class="text-sm sm:text-base font-black text-white truncate">ΠΑΝΑΘΗΝΑΪΚΟΣ</h2>
-            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-black rounded bg-pao-gold/15 text-pao-gold border border-pao-gold/30">V2 PRO</span>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-black rounded bg-pao-gold/15 text-pao-gold border border-pao-gold/30">2026–27</span>
           </div>
           <div class="text-[11px] text-emerald-300/80 font-semibold truncate">
             <span id="hdr-manager">Προπονητής</span> • <span id="hdr-round" class="text-pao-gold font-bold">Αγ. 1/26</span>
@@ -327,7 +328,7 @@
         <div class="mt-3.5 space-y-2">
           <button id="play-match-btn" type="button" onclick="startLiveMatch()"
             class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pao-green to-pao-bright hover:from-emerald-600 hover:to-emerald-500 active:scale-[0.98] text-white font-black text-sm sm:text-base shadow-lg transition cursor-pointer">
-            ⚽ Έναρξη Αγώνα (Live V2)
+            ⚽ Σέντρα Αγώνα
           </button>
 
           <div class="grid grid-cols-2 gap-2">
@@ -472,7 +473,7 @@
           </div>
 
           <div>
-            <h4 class="text-[11px] font-black uppercase tracking-wider text-amber-300 mb-1.5">🪑 Πάγκος Αντιπάλου (AI Αλλαγές)</h4>
+            <h4 class="text-[11px] font-black uppercase tracking-wider text-amber-300 mb-1.5">🪑 Πάγκος Αντιπάλου</h4>
             <div id="scout-bench" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
           </div>
         </div>
@@ -751,7 +752,7 @@
             <span id="mm-round-label" class="truncate">Αγωνιστική 1</span>
           </div>
           <span id="mm-clock" class="font-display px-2.5 sm:px-3 py-0.5 rounded-full bg-pao-deep border border-pao-gold/60 text-pao-gold font-extrabold text-xs sm:text-sm tracking-wider tabular-nums shrink-0">0'</span>
-          <span id="mm-opp-tactic-badge" class="text-[9px] sm:text-[10px] text-amber-300 font-bold truncate">AI: 4-2-3-1 (0/5)</span>
+          <span id="mm-opp-tactic-badge" class="text-[9px] sm:text-[10px] text-amber-300 font-bold truncate">4-2-3-1 (0/5)</span>
         </div>
 
         <!-- Scorebug Box (Compact on Mobile) -->
@@ -777,7 +778,7 @@
           <!-- Live Momentum Bar -->
           <div class="mt-2">
             <div class="flex items-center justify-between text-[10px] font-bold text-emerald-300/80 mb-0.5 sm:mb-1">
-              <span>⚡ Momentum</span>
+              <span>⚡ Ρυθμός Αγώνα</span>
               <span id="mm-momentum-label" class="text-pao-gold">Ισορροπημένο</span>
             </div>
             <div class="w-full h-1.5 sm:h-2 rounded-full bg-red-500/40 overflow-hidden flex">
@@ -3153,7 +3154,7 @@
           : 'flex-1 sm:flex-none px-2.5 sm:px-3.5 py-2 rounded-xl bg-pao-gold hover:bg-amber-400 text-pao-deep font-black text-[11px] sm:text-xs shadow transition cursor-pointer truncate';
       }
       const mentShort = { ultra_def: '🛡️', def: '🧱', bal: '⚖️', att: '⚔️', all_out: '🔥' }[liveMatch.oppMentality] || '⚖️';
-      document.getElementById('mm-opp-tactic-badge').textContent = `AI: ${liveMatch.oppFormation} ${mentShort} (${liveMatch.oppSubsUsed}/5)`;
+      document.getElementById('mm-opp-tactic-badge').textContent = `${liveMatch.oppTeam.short}: ${liveMatch.oppFormation} ${mentShort} (${liveMatch.oppSubsUsed}/5)`;
     }
 
     function renderLiveTacticsPanel() {
@@ -4738,7 +4739,7 @@
 
       ctx.fillStyle = 'rgba(209, 250, 229, 0.78)';
       ctx.font = '700 15px Inter, sans-serif';
-      ctx.fillText('STOIXIMAN SUPER LEAGUE 2026–27 • V3 PRO', 142, 110);
+      ctx.fillText('STOIXIMAN SUPER LEAGUE • ΣΕΖΟΝ 2026–27', 142, 110);
 
       // Manager Nameplate Pill (Top Right)
       drawCanvasRoundRect(ctx, 816, 56, 326, 62, 16);
@@ -4953,7 +4954,7 @@
       modal.classList.remove('hidden');
 
       if (supabaseClient) {
-        badge.textContent = 'Live Cloud';
+        badge.textContent = 'Live';
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         body.innerHTML = '<div class="py-8 text-center text-emerald-300/80 font-bold">Φόρτωση κατάταξης...</div>';
         try {
