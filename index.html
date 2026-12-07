@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#04150E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Παναθηναϊκός 2026–27 | Super League Simulator</title>
+  <title>Make PAO Champs Again | Παναθηναϊκός 2026–27</title>
 
 
   <!-- Fonts & Tailwind CSS -->
@@ -174,6 +174,35 @@
             onkeydown="if(event.key==='Enter'){event.preventDefault();submitWelcomeName(event);}"
             class="w-full bg-pao-deep border border-emerald-700/80 focus:border-pao-gold rounded-xl px-4 py-3 text-base sm:text-sm font-bold text-white placeholder-emerald-400/50 focus:outline-none transition" />
           <div id="welcome-name-error" class="hidden mt-1.5 text-xs text-amber-300 font-semibold"></div>
+        </div>
+
+        <!-- Manager Archetype Selector -->
+        <div>
+          <label class="block text-xs font-extrabold text-emerald-200 uppercase tracking-wider mb-1.5">
+            🧠 Στυλ Προπονητή
+          </label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="arch-tactician" type="button" onclick="selectWelcomeArchetype('tactician')"
+              class="p-2 rounded-xl border text-left transition cursor-pointer bg-emerald-950/90 border-pao-gold ring-1 ring-pao-gold">
+              <div class="text-xs font-black text-white">📋 Τακτικιστής</div>
+              <div class="text-[10px] text-emerald-300/85 leading-tight mt-0.5">+1.5 έξτρα τακτικό πλεονέκτημα</div>
+            </button>
+            <button id="arch-motivator" type="button" onclick="selectWelcomeArchetype('motivator')"
+              class="p-2 rounded-xl border text-left transition cursor-pointer bg-pao-deep/80 border-emerald-800/80 hover:border-emerald-600">
+              <div class="text-xs font-black text-white">🔥 Εμψυχωτής</div>
+              <div class="text-[10px] text-emerald-300/85 leading-tight mt-0.5">Δυνατές ομιλίες & πάθος ντέρμπι</div>
+            </button>
+            <button id="arch-fitness" type="button" onclick="selectWelcomeArchetype('fitness')"
+              class="p-2 rounded-xl border text-left transition cursor-pointer bg-pao-deep/80 border-emerald-800/80 hover:border-emerald-600">
+              <div class="text-xs font-black text-white">💪 Γυμναστής</div>
+              <div class="text-[10px] text-emerald-300/85 leading-tight mt-0.5">-20% κόπωση & +13% αποκατάσταση</div>
+            </button>
+            <button id="arch-transfers" type="button" onclick="selectWelcomeArchetype('transfers')"
+              class="p-2 rounded-xl border text-left transition cursor-pointer bg-pao-deep/80 border-emerald-800/80 hover:border-emerald-600">
+              <div class="text-xs font-black text-white">💼 Μεταγραφές</div>
+              <div class="text-[10px] text-emerald-300/85 leading-tight mt-0.5">+€4M μπάτζετ Ιαν. & +€1M πωλήσεις</div>
+            </button>
+          </div>
         </div>
 
         <button id="welcome-start-btn" type="button" onclick="submitWelcomeName(event)"
@@ -378,7 +407,7 @@
         <!-- MY TEAM VIEW -->
         <div id="view-myteam">
           <!-- Formation & Mentality Controls -->
-          <div class="grid grid-cols-2 gap-2 mb-3">
+          <div class="grid grid-cols-2 gap-2 mb-2">
             <div>
               <label class="block text-[10px] font-bold uppercase text-emerald-300/70 mb-1">Σύστημα</label>
               <select id="formation-select" onchange="changeFormation(this.value)"
@@ -402,6 +431,23 @@
               </select>
             </div>
           </div>
+
+          <!-- Captain & Penalty Taker Controls -->
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-pao-gold/85 mb-1">©️ Αρχηγός</label>
+              <select id="captain-select" onchange="changeCaptain(this.value)"
+                class="w-full bg-pao-deep border border-emerald-700/80 rounded-xl px-2.5 py-1.5 text-base sm:text-xs font-extrabold text-white focus:outline-none focus:border-pao-gold">
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-emerald-300/85 mb-1">🎯 Πέναλτι</label>
+              <select id="pentaker-select" onchange="changePenTaker(this.value)"
+                class="w-full bg-pao-deep border border-emerald-700/80 rounded-xl px-2.5 py-1.5 text-base sm:text-xs font-extrabold text-white focus:outline-none focus:border-pao-gold">
+              </select>
+            </div>
+          </div>
+
 
           <div class="text-[11px] text-emerald-300/80 mb-2 flex items-center justify-between">
             <span>👆 Πάτα παίκτη στο γήπεδο για αλλαγή</span>
@@ -1817,9 +1863,17 @@
     ];
 
     // =========================================================================
-    // 8. GAME STATE & SAFE AUTO-SAVE
+    // 8. GAME STATE, ARCHETYPES, SEASON BADGES & SAFE AUTO-SAVE
     // =========================================================================
+    const MANAGER_ARCHETYPES = {
+      tactician: { id: 'tactician', icon: '📋', name: 'Τακτικιστής', desc: '+1.5 έξτρα τακτικό πλεονέκτημα' },
+      motivator: { id: 'motivator', icon: '🔥', name: 'Εμψυχωτής',  desc: 'Δυνατές ομιλίες & πάθος ντέρμπι' },
+      fitness:   { id: 'fitness',   icon: '💪', name: 'Γυμναστής',   desc: '-20% κόπωση & +13% αποκατάσταση' },
+      transfers: { id: 'transfers', icon: '💼', name: 'Μεταγραφές',  desc: '+€4M μπάτζετ Ιαν. & +€1M πωλήσεις' }
+    };
+
     let state = null;
+    let selectedWelcomeArchetype = 'tactician';
     let selectedPitchSlot = null;
     let liveMatch = null;
     let matchTimerId = null;
@@ -1830,6 +1884,52 @@
     let transferPosFilter = 'ALL';
     let preferredMatchSpeed = 1;
     let activeEventObj = null;
+
+    function selectWelcomeArchetype(id) {
+      if (!MANAGER_ARCHETYPES[id]) return;
+      selectedWelcomeArchetype = id;
+      Object.keys(MANAGER_ARCHETYPES).forEach(k => {
+        const btn = document.getElementById(`arch-${k}`);
+        if (!btn) return;
+        btn.className = k === id
+          ? 'p-2 rounded-xl border text-left transition cursor-pointer bg-emerald-950/90 border-pao-gold ring-1 ring-pao-gold'
+          : 'p-2 rounded-xl border text-left transition cursor-pointer bg-pao-deep/80 border-emerald-800/80 hover:border-emerald-600';
+      });
+    }
+
+    function createDefaultRunStats() {
+      return {
+        bigDerbyPlayed: 0,
+        bigDerbyLosses: 0,
+        cleanSheetStreak: 0,
+        maxCleanSheetStreak: 0,
+        superSubWins: 0,
+        comebackWins: 0
+      };
+    }
+
+    function getUnlockedSeasonBadges() {
+      if (!state) return [];
+      const pao = state.teams.find(t => t.id === 'pao');
+      const rs = state.runStats || createDefaultRunStats();
+      const badges = [];
+      if (pao && pao.p >= 20 && pao.l === 0) {
+        badges.push({ id: 'invincible', icon: '🏆', label: 'Αήττητος' });
+      }
+      if (rs.bigDerbyPlayed >= 4 && rs.bigDerbyLosses === 0) {
+        badges.push({ id: 'derby_king', icon: '🏟️', label: 'Βασιλιάς Ντέρμπι' });
+      }
+      if (rs.maxCleanSheetStreak >= 5) {
+        badges.push({ id: 'wall', icon: '🧱', label: 'Τείχος' });
+      }
+      if (rs.superSubWins >= 3) {
+        badges.push({ id: 'supersub', icon: '⚡', label: 'Μάγος Πάγκου' });
+      }
+      if (rs.comebackWins >= 2) {
+        badges.push({ id: 'comeback', icon: '🔥', label: 'Ανατροπή' });
+      }
+      return badges;
+    }
 
     function safeStorageGet(key) {
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -1899,6 +1999,18 @@
       if (typeof state.ultimatumActive === 'undefined') state.ultimatumActive = false;
       if (typeof state.sackedReason === 'undefined') state.sackedReason = '';
       if (!Array.isArray(state.recentEventIds)) state.recentEventIds = [];
+      if (!state.archetype || !MANAGER_ARCHETYPES[state.archetype]) state.archetype = 'tactician';
+      if (!state.runStats) state.runStats = createDefaultRunStats();
+      if (!state.captainId || !state.squad.some(p => p.id === state.captainId)) {
+        state.captainId = state.squad.some(p => p.id === 'devrij') ? 'devrij' : (state.xi[2] || state.xi[0]);
+      }
+      if (!state.penTakerId || !state.squad.some(p => p.id === state.penTakerId)) {
+        state.penTakerId = state.squad.some(p => p.id === 'levigarcia') ? 'levigarcia' : (state.xi[state.xi.length - 1] || state.xi[0]);
+      }
+      state.squad.forEach(p => {
+        if (typeof p.formState === 'undefined') p.formState = 0;
+        if (typeof p.formGamesLeft === 'undefined') p.formGamesLeft = 0;
+      });
       document.getElementById('welcome-modal').classList.add('hidden');
       renderAll();
       if (state.januaryOpen && !state.januaryDone) {
@@ -1920,24 +2032,33 @@
       }
       err.classList.add('hidden');
       clearSavedCareer();
-      initNewGame(clean);
+      initNewGame(clean, selectedWelcomeArchetype);
       document.getElementById('welcome-modal').classList.add('hidden');
       saveCareer();
-      showToast(`Καλή επιτυχία στο Τριφύλλι, κόουτς ${clean}! ☘️`);
+      const arch = MANAGER_ARCHETYPES[state.archetype];
+      showToast(`Καλή επιτυχία κόουτς ${clean} (${arch.icon} ${arch.name})! ☘️`);
     }
 
-    function initNewGame(managerName) {
+    function initNewGame(managerName, archetypeId = 'tactician') {
       const squad = INITIAL_PAO_SQUAD.map(p => ({
         ...p,
         stamina: 98,
         goals: 0,
         motm: 0,
         suspended: 0,
-        injured: 0
+        injured: 0,
+        formState: 0,
+        formGamesLeft: 0
       }));
+
+      const arch = MANAGER_ARCHETYPES[archetypeId] || MANAGER_ARCHETYPES.tactician;
 
       state = {
         managerName: managerName || 'Προπονητής',
+        archetype: arch.id,
+        captainId: 'devrij',
+        penTakerId: 'levigarcia',
+        runStats: createDefaultRunStats(),
         phase: 'REGULAR', // REGULAR | PLAYOFFS
         round: 1,
         playoffSchedule: [],
@@ -1969,7 +2090,7 @@
         seasonOver: false,
         scoreSubmitted: false,
         news: [
-          { tag: 'ΕΝΑΡΞΗ', text: 'Πρεμιέρα της Stoiximan Super League 2026–27! 26 αγωνιστικές + Χειμερινές Μεταγραφές + Play-offs για το 21ο!' }
+          { tag: 'ΕΝΑΡΞΗ', text: `Πρεμιέρα Super League 2026–27! Προφίλ κόουτς: ${arch.icon} ${arch.name} (${arch.desc}).` }
         ]
       };
 
@@ -1978,14 +2099,16 @@
     }
 
     // =========================================================================
-    // 9. JANUARY TRANSFER WINDOW ENGINE (BUDGET BONUS, BUY, SELL, AI RIVAL BOOST)
+    // 9. JANUARY TRANSFER WINDOW ENGINE (BUDGET BONUS, BUY, SELL, RIVAL BOOST)
     // =========================================================================
     function getPlayerSalePrice(ovr) {
-      if (ovr >= 81) return 4.0;
-      if (ovr >= 78) return 3.0;
-      if (ovr >= 75) return 2.0;
-      if (ovr >= 71) return 1.5;
-      return 1.0;
+      let base = 1.0;
+      if (ovr >= 81) base = 4.0;
+      else if (ovr >= 78) base = 3.0;
+      else if (ovr >= 75) base = 2.0;
+      else if (ovr >= 71) base = 1.5;
+      if (state && state.archetype === 'transfers') base += 1.0;
+      return base;
     }
 
     function openJanuaryTransferWindow() {
@@ -2002,6 +2125,10 @@
         budget += 2.0;
         parts.push('Διοίκηση ≥80% (+€2M)');
       }
+      if (state.archetype === 'transfers') {
+        budget += 4.0;
+        parts.push('💼 Μεταγραφές (+€4M)');
+      }
 
       state.januaryBudget = budget;
       state.januaryBudgetBreakdown = parts.join(' • ');
@@ -2016,6 +2143,7 @@
       renderTransferModal();
       document.getElementById('transfer-modal').classList.remove('hidden');
     }
+
 
     function switchTransferTab(tab) {
       transferTab = tab;
@@ -2304,6 +2432,20 @@
       return 'out';
     }
 
+    // Realistic workload multiplier per role (GK barely drains; CMs/CDMs/Wingers work hardest)
+    const POS_STAMINA_DRAIN = {
+      GK:  0.18,
+      CB:  0.72,
+      ST:  0.90,
+      CAM: 1.05,
+      LB:  1.15,
+      RB:  1.15,
+      CDM: 1.22,
+      CM:  1.22,
+      LW:  1.22,
+      RW:  1.22
+    };
+
     function getEffectivePlayerOvr(player, slotPos, staminaOverride = null) {
       const stam = staminaOverride !== null ? staminaOverride : player.stamina;
       const fit = getPositionFit(player, slotPos);
@@ -2311,8 +2453,20 @@
       if (fit === 'secondary') mult = 0.96;
       else if (fit === 'related') mult = 0.88;
       else if (fit === 'out') mult = 0.72;
-      const stamFactor = stam >= 75 ? 1.0 : (0.72 + (stam / 75) * 0.28);
-      return player.ovr * mult * stamFactor;
+
+      // High-impact realistic fatigue curve:
+      // >=78% = full sharpness | 60-77% = clear drop (down to 0.86x) | <60% = heavy exhaustion (down to 0.62x)
+      let stamFactor = 1.0;
+      if (stam < 78) {
+        if (stam >= 60) {
+          stamFactor = 0.86 + ((stam - 60) / 18) * 0.14;
+        } else {
+          stamFactor = 0.62 + (Math.max(0, stam) / 60) * 0.24;
+        }
+      }
+
+      const formBonus = (player.formState || 0) * 2;
+      return (player.ovr + formBonus) * mult * stamFactor;
     }
 
     function autoPickBestXI(silent = false) {
@@ -2336,7 +2490,7 @@
       if (!silent) {
         saveCareer();
         renderAll();
-        showToast('Επιλέχθηκε αυτόματα η βέλτιστη 11άδα! ⚡');
+        showToast('Επιλέχθηκε αυτόματα η βέλτιστη 11άδα (με βάση φόρμα & αντοχή)! ⚡');
       }
     }
 
@@ -2363,10 +2517,18 @@
         '4-4-2':   { beats: ['5-3-2'],          weakTo: ['4-3-3', '3-5-2'] }
       };
       const c = counters[paoForm] || { beats: [], weakTo: [] };
-      if (c.beats.includes(oppForm)) return { bonus: +2.0, label: '+Πλεονέκτημα Τακτικής', cls: 'text-emerald-400' };
-      if (c.weakTo.includes(oppForm)) return { bonus: -1.8, label: '−Δύσκολο Matchup', cls: 'text-amber-400' };
+      const isTactician = state && state.archetype === 'tactician';
+      if (c.beats.includes(oppForm)) {
+        return isTactician
+          ? { bonus: +3.5, label: '+Πλεονέκτημα Τακτικής 📋', cls: 'text-emerald-400' }
+          : { bonus: +2.0, label: '+Πλεονέκτημα Τακτικής', cls: 'text-emerald-400' };
+      }
+      if (c.weakTo.includes(oppForm)) {
+        return { bonus: isTactician ? -1.2 : -1.8, label: '−Δύσκολο Matchup', cls: 'text-amber-400' };
+      }
       return { bonus: 0, label: 'Ισορροπημένο', cls: 'text-pao-gold' };
     }
+
 
     function getSortedTable(teams = state.teams) {
       return [...teams].sort((a, b) => {
@@ -2402,11 +2564,12 @@
       renderNewsFeed();
     }
 
-    function renderHeader() {
+function renderHeader() {
       const sorted = getSortedTable();
       const pos = sorted.findIndex(t => t.id === 'pao') + 1;
       const pao = state.teams.find(t => t.id === 'pao');
-      document.getElementById('hdr-manager').textContent = state.managerName;
+      const arch = MANAGER_ARCHETYPES[state.archetype] || MANAGER_ARCHETYPES.tactician;
+      document.getElementById('hdr-manager').textContent = `${arch.icon} ${state.managerName}`;
       document.getElementById('hdr-round').textContent = state.phase === 'PLAYOFFS'
         ? `Play-offs ${state.round}/6`
         : `Αγ. ${state.round}/26`;
@@ -2461,7 +2624,6 @@
       document.getElementById('nm-home-ovr').textContent = `OVR ${homeOvr}`;
       document.getElementById('nm-away-ovr').textContent = `OVR ${awayOvr}`;
 
-      // Club-colored ambient glows & derby card border
       const hc = TEAM_BADGE_COLORS[home.id] || { bg: '#007A3D' };
       const ac = TEAM_BADGE_COLORS[away.id] || { bg: '#1D4ED8' };
       const hGlow = document.getElementById('nm-home-glow');
@@ -2476,8 +2638,6 @@
           : 'glass-card border border-emerald-800/70 rounded-2xl p-4 relative overflow-hidden';
       }
 
-      // OVR Power Comparison Bar
-      const totalOvr = Math.max(1, homeOvr + awayOvr);
       const homePct = Math.max(20, Math.min(80, 50 + (homeOvr - awayOvr) * 2.5));
       const ovrBar = document.getElementById('nm-ovr-bar');
       const ovrDiffLbl = document.getElementById('nm-ovr-diff-label');
@@ -2493,10 +2653,11 @@
       mb.textContent = `${matchup.label} (vs ${oppSquad ? oppSquad.formation : '4-2-3-1'})`;
       mb.className = 'font-black ' + matchup.cls;
 
+      const recGain = state.archetype === 'fitness' ? 13 : 9;
       const recBtn = document.getElementById('recovery-btn');
       recBtn.disabled = state.recoveryUsedThisRound;
       recBtn.classList.toggle('opacity-45', state.recoveryUsedThisRound);
-      recBtn.textContent = state.recoveryUsedThisRound ? '✅ Έγινε Αποκατάσταση' : '💆 Αποκατάσταση (+9%)';
+      recBtn.textContent = state.recoveryUsedThisRound ? '✅ Έγινε Αποκατάσταση' : `💆 Αποκατάσταση (+${recGain}%)`;
     }
 
     function renderLeagueTable() {
@@ -2655,10 +2816,67 @@
         : 'flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-emerald-300 hover:text-white transition cursor-pointer';
     }
 
+    function changeCaptain(playerId) {
+      if (!state || !state.squad.some(p => p.id === playerId)) return;
+      state.captainId = playerId;
+      const cap = state.squad.find(p => p.id === playerId);
+      saveCareer();
+      renderAll();
+      if (cap) showToast(`©️ Νέος αρχηγός: ${cap.name}`);
+    }
+
+    function changePenTaker(playerId) {
+      if (!state || !state.squad.some(p => p.id === playerId)) return;
+      state.penTakerId = playerId;
+      const pt = state.squad.find(p => p.id === playerId);
+      saveCareer();
+      renderAll();
+      if (pt) showToast(`🎯 Εκτελεστής πέναλτι: ${pt.name} (+6% ευστοχία)`);
+    }
+
     function renderPitchAndBench() {
       document.getElementById('formation-select').value = state.formation;
       document.getElementById('mentality-select').value = state.mentality;
       document.getElementById('xi-power-val').textContent = calculateXIPower().toFixed(1);
+
+      // Populate Captain & Penalty Taker selectors
+      const xiPlayers = state.xi.map(id => state.squad.find(p => p.id === id)).filter(Boolean);
+      const capSel = document.getElementById('captain-select');
+      const penSel = document.getElementById('pentaker-select');
+
+      if (!state.squad.some(p => p.id === state.captainId)) {
+        state.captainId = (xiPlayers[2] || xiPlayers[0] || state.squad[0]).id;
+      }
+      if (!state.squad.some(p => p.id === state.penTakerId)) {
+        state.penTakerId = (xiPlayers[xiPlayers.length - 1] || state.squad[0]).id;
+      }
+
+      if (capSel) {
+        const capList = [...xiPlayers];
+        if (!capList.some(p => p.id === state.captainId)) {
+          const curCap = state.squad.find(p => p.id === state.captainId);
+          if (curCap) capList.unshift(curCap);
+        }
+        capSel.innerHTML = capList.map(p => {
+          const onBench = !state.xi.includes(p.id);
+          return `<option value="${p.id}">${p.name} (${p.pos}${onBench ? ' • Πάγκος' : ''})</option>`;
+        }).join('');
+        capSel.value = state.captainId;
+      }
+
+      if (penSel) {
+        const penScore = p => p.ovr + (p.pos === 'ST' ? 6 : ['CAM', 'LW', 'RW'].includes(p.pos) ? 3 : p.pos === 'CM' ? 1 : p.pos === 'GK' ? -25 : -4);
+        const penList = [...xiPlayers].sort((a, b) => penScore(b) - penScore(a));
+        if (!penList.some(p => p.id === state.penTakerId)) {
+          const curPen = state.squad.find(p => p.id === state.penTakerId);
+          if (curPen) penList.unshift(curPen);
+        }
+        penSel.innerHTML = penList.map(p => {
+          const onBench = !state.xi.includes(p.id);
+          return `<option value="${p.id}">${p.name} (${p.ovr}${onBench ? ' • Πάγκος' : ''})</option>`;
+        }).join('');
+        penSel.value = state.penTakerId;
+      }
 
       const form = FORMATIONS[state.formation];
       const pitchRows = document.getElementById('pitch-rows');
@@ -2678,7 +2896,7 @@
             if (!p) return '';
             const fit = getPositionFit(p, posLabel);
             const fitDot = fit === 'primary' ? 'bg-emerald-400' : fit === 'secondary' ? 'bg-sky-400' : 'bg-amber-400';
-            const stamColor = p.stamina >= 75 ? 'bg-emerald-400' : p.stamina >= 55 ? 'bg-amber-400' : 'bg-red-500';
+            const stamColor = p.stamina >= 75 ? 'bg-emerald-400' : p.stamina >= 58 ? 'bg-amber-400' : 'bg-red-500';
             const isSel = selectedPitchSlot === slotIndex;
             const formVal = p.formState || 0;
             const dispOvr = p.ovr + formVal * 2;
@@ -2739,7 +2957,7 @@
             const diff = getEffectivePlayerOvr(b, targetPos) - getEffectivePlayerOvr(a, targetPos);
             if (Math.abs(diff) > 0.2) return diff;
           }
-          return b.ovr - a.ovr;
+          return (b.ovr + (b.formState || 0) * 2) - (a.ovr + (a.formState || 0) * 2);
         });
 
       const benchEl = document.getElementById('bench-list');
@@ -2751,11 +2969,16 @@
           : fit === 'secondary'
             ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9px] font-black">🔵 2η</span>'
             : '';
+        const formTag = (p.formState || 0) > 0
+          ? '<span class="px-1 py-0.5 rounded bg-amber-500/20 text-pao-gold text-[9px] font-black">🔥 +2</span>'
+          : (p.formState || 0) < 0
+            ? '<span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9px] font-black">❄️ -2</span>'
+            : '';
         const statusTag = p.suspended > 0
           ? `<span class="text-[10px] text-red-400 font-black">🟥 Τιμωρ. (${p.suspended})</span>`
           : p.injured > 0
             ? `<span class="text-[10px] text-amber-400 font-black">🚑 Τραυμ. (${p.injured})</span>`
-            : `<span class="text-[10px] font-bold ${p.stamina >= 75 ? 'text-emerald-300' : 'text-amber-300'}">${Math.round(p.stamina)}%</span>`;
+            : `<span class="text-[10px] font-bold ${p.stamina >= 75 ? 'text-emerald-300' : p.stamina >= 58 ? 'text-amber-300' : 'text-red-400'}">${Math.round(p.stamina)}%</span>`;
 
         return `
           <button type="button" onclick="handleBenchPlayerClick('${p.id}')" ${unavailable ? 'disabled' : ''}
@@ -2772,7 +2995,8 @@
                 <span class="text-xs font-bold text-white truncate">${p.name}</span>
               </div>
               <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-emerald-300/70">
-                <span>OVR ${p.ovr}</span>
+                <span>OVR ${p.ovr + (p.formState || 0) * 2}</span>
+                ${formTag}
                 ${p.secPos ? `<span>• 2η: ${p.secPos}</span>` : ''}
                 ${fitBadge}
               </div>
@@ -2978,14 +3202,15 @@
       document.getElementById('drawer-sub-list').innerHTML = subs.map(p => {
         const fit = getPositionFit(p, slotPos);
         const badge = fit === 'primary' ? '🟢 1η Θέση' : fit === 'secondary' ? '🔵 2η Θέση' : '⚪ Άλλη';
+        const formTxt = (p.formState || 0) > 0 ? ' • 🔥 +2' : (p.formState || 0) < 0 ? ' • ❄️ -2' : '';
         return `
           <button type="button" onclick="handleBenchPlayerClick('${p.id}')"
             class="w-full flex items-center justify-between p-3 rounded-xl bg-pao-deep border ${fit === 'primary' ? 'border-emerald-500/60' : 'border-emerald-900'} active:scale-[0.99] text-left cursor-pointer">
             <div>
               <div class="text-xs font-black text-white">${p.name} <span class="text-pao-gold">(${p.pos})</span></div>
-              <div class="text-[11px] text-emerald-300/80">OVR ${p.ovr} • ${badge}</div>
+              <div class="text-[11px] text-emerald-300/80">OVR ${p.ovr + (p.formState || 0) * 2}${formTxt} • ${badge}</div>
             </div>
-            <span class="text-xs font-black ${p.stamina >= 75 ? 'text-emerald-400' : 'text-amber-400'}">${Math.round(p.stamina)}%</span>
+            <span class="text-xs font-black ${p.stamina >= 75 ? 'text-emerald-400' : p.stamina >= 58 ? 'text-amber-400' : 'text-red-400'}">${Math.round(p.stamina)}%</span>
           </button>
         `;
       }).join('');
@@ -3006,12 +3231,16 @@
     function doRecoverySession() {
       if (state.recoveryUsedThisRound) return;
       state.recoveryUsedThisRound = true;
-      adjustSquadStamina(9);
+      const gain = state.archetype === 'fitness' ? 13 : 9;
+      adjustSquadStamina(gain);
       state.morale = Math.min(100, state.morale + 2);
-      state.news.unshift({ tag: 'ΚΟΡΩΠΙ', text: 'Πραγματοποιήθηκε πρόγραμμα αποκατάστασης (+9% αντοχή σε όλο το ρόστερ).' });
+      state.news.unshift({
+        tag: 'ΚΟΡΩΠΙ',
+        text: `Πραγματοποιήθηκε πρόγραμμα αποκατάστασης (+${gain}% αντοχή σε όλο το ρόστερ${state.archetype === 'fitness' ? ' — 💪 Γυμναστής' : ''}).`
+      });
       saveCareer();
       renderAll();
-      showToast('Η ομάδα φρεσκαρίστηκε (+9% αντοχή)! 💆');
+      showToast(`Η ομάδα φρεσκαρίστηκε (+${gain}% αντοχή)! 💆`);
     }
 // =========================================================================
     // 12B. TOGGLEABLE 2D TOP-DOWN LIVE PITCH ENGINE (REALISTIC PASSING & SPACING)
@@ -4040,7 +4269,6 @@
 
       const slots = FORMATIONS[liveMatch.formation].slots;
 
-      // Mobile Sub-Tab Switcher & Column Visibility
       const colXi = document.getElementById('live-col-xi');
       const colBench = document.getElementById('live-col-bench');
       const tabXi = document.getElementById('live-tab-xi');
@@ -4065,7 +4293,6 @@
               : 'py-1.5 rounded-lg text-emerald-300 text-xs font-extrabold transition cursor-pointer');
       }
 
-      // Active Sub Selection Banner
       const selBanner = document.getElementById('live-selected-banner');
       const selBannerText = document.getElementById('live-selected-banner-text');
       if (selBanner && selBannerText) {
@@ -4081,7 +4308,6 @@
         }
       }
 
-      // Render Starting XI List
       document.getElementById('live-pitch-players').innerHTML = liveMatch.xi.map((pid, idx) => {
         const p = state.squad.find(x => x.id === pid);
         const stam = Math.round(liveMatch.liveStamina[pid] ?? p.stamina);
@@ -4089,8 +4315,10 @@
         const isRed = liveMatch.reds[pid];
         const yCount = liveMatch.yellows[pid] || 0;
         const isSel = selectedLiveOutIdx === idx;
+        const isCap = p.id === state.captainId;
+        const formIcon = (p.formState || 0) > 0 ? '🔥' : (p.formState || 0) < 0 ? '❄️' : '';
         const ratColor = rat >= 7.4 ? 'text-emerald-400' : rat < 6.0 ? 'text-red-400' : 'text-pao-gold';
-        const stamBarColor = stam < 58 ? 'bg-red-500' : stam < 72 ? 'bg-amber-400' : 'bg-emerald-400';
+        const stamBarColor = stam < 58 ? 'bg-red-500' : stam < 74 ? 'bg-amber-400' : 'bg-emerald-400';
 
         return `
           <button type="button" onclick="selectLiveSubOut(${idx})" ${isRed ? 'disabled' : ''}
@@ -4101,14 +4329,16 @@
             }">
             <div class="min-w-0 flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-pao-deep text-[10px] font-black text-emerald-300 shrink-0">${slots[idx]}</span>
+              ${isCap ? '<span class="px-1 rounded bg-pao-gold text-pao-deep text-[9px] font-black shrink-0">C</span>' : ''}
               <span class="font-bold text-white truncate">${p.name}</span>
+              ${formIcon ? `<span class="shrink-0">${formIcon}</span>` : ''}
               ${yCount === 1 ? '<span class="shrink-0">🟨</span>' : ''}
               ${isRed ? '<span class="shrink-0">🟥</span>' : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="px-1.5 py-0.5 rounded bg-pao-deep/90 font-black tabular-nums ${ratColor}">${rat}</span>
               <div class="w-11 text-right">
-                <div class="text-[10px] font-extrabold leading-none tabular-nums ${stam < 58 ? 'text-red-400' : stam < 72 ? 'text-amber-300' : 'text-emerald-300'}">${stam}%</div>
+                <div class="text-[10px] font-extrabold leading-none tabular-nums ${stam < 58 ? 'text-red-400' : stam < 74 ? 'text-amber-300' : 'text-emerald-300'}">${stam}%</div>
                 <div class="w-full h-1 bg-black/60 rounded-full overflow-hidden mt-0.5">
                   <div class="h-full ${stamBarColor}" style="width:${stam}%"></div>
                 </div>
@@ -4118,7 +4348,6 @@
         `;
       }).join('');
 
-      // Render Bench List
       const targetPos = selectedLiveOutIdx !== null ? slots[selectedLiveOutIdx] : null;
       const benchHeader = document.getElementById('live-bench-header');
       if (benchHeader) {
@@ -4129,7 +4358,7 @@
 
       const bench = state.squad
         .filter(p => !liveMatch.xi.includes(p.id) && !liveMatch.subbedOutIds.has(p.id) && p.suspended === 0 && p.injured === 0)
-        .sort((a, b) => targetPos ? (getEffectivePlayerOvr(b, targetPos) - getEffectivePlayerOvr(a, targetPos)) : (b.ovr - a.ovr));
+        .sort((a, b) => targetPos ? (getEffectivePlayerOvr(b, targetPos) - getEffectivePlayerOvr(a, targetPos)) : ((b.ovr + (b.formState || 0) * 2) - (a.ovr + (a.formState || 0) * 2)));
 
       const helperNotice = selectedLiveOutIdx === null
         ? `<div class="sm:hidden p-2 rounded-xl bg-emerald-950/80 border border-emerald-800/80 text-[11px] text-emerald-200 font-semibold text-center mb-1">👆 Πάτα πρώτα έναν παίκτη στην <strong>Ενδεκάδα</strong> για να κάνεις αλλαγή.</div>`
@@ -4138,6 +4367,7 @@
       document.getElementById('live-bench-players').innerHTML = helperNotice + bench.map(p => {
         const fit = targetPos ? getPositionFit(p, targetPos) : null;
         const badge = fit === 'primary' ? '🟢' : fit === 'secondary' ? '🔵' : '';
+        const formIcon = (p.formState || 0) > 0 ? '🔥' : (p.formState || 0) < 0 ? '❄️' : '';
         const disabled = selectedLiveOutIdx === null || liveMatch.subsUsed >= liveMatch.maxSubs;
         return `
           <button type="button" onclick="executeLiveSub('${p.id}')" ${disabled ? 'disabled' : ''}
@@ -4151,10 +4381,11 @@
             <div class="min-w-0 flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-pao-deep text-[10px] font-black text-pao-gold shrink-0">${p.pos}</span>
               <span class="font-bold text-white truncate">${p.name}</span>
+              ${formIcon ? `<span class="shrink-0">${formIcon}</span>` : ''}
               ${badge ? `<span class="shrink-0">${badge}</span>` : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="px-1.5 py-0.5 rounded bg-pao-deep/90 font-black text-emerald-200 tabular-nums">${p.ovr}</span>
+              <span class="px-1.5 py-0.5 rounded bg-pao-deep/90 font-black text-emerald-200 tabular-nums">${p.ovr + (p.formState || 0) * 2}</span>
               <span class="text-[11px] font-bold text-emerald-400 tabular-nums">${Math.round(p.stamina)}%</span>
             </div>
           </button>
@@ -4182,13 +4413,16 @@
 
       liveMatch.xi[selectedLiveOutIdx] = inPlayerId;
       liveMatch.subbedOutIds.add(outId);
+      if (!liveMatch.subbedInIds) liveMatch.subbedInIds = new Set();
+      liveMatch.subbedInIds.add(inPlayerId);
       liveMatch.subsUsed++;
       liveMatch.liveRatings[inPlayerId] = 6.7;
       if (liveMatch.minute >= 55) {
         liveMatch.superSubBoost = Math.min(3.5, liveMatch.superSubBoost + 1.1);
       }
       Pitch2D.syncLineups();
-      addCommentary(liveMatch.minute, `🔁 Αλλαγή για Παναθηναϊκό: Μέσα ο ${inP.name} (${inP.ovr}), έξω ο ${outP.name}${liveMatch.minute >= 55 ? ' ⚡ (Super-Sub ενέργεια!)' : ''}.`, 'sub');
+
+      addCommentary(liveMatch.minute, `🔁 Αλλαγή για Παναθηναϊκό: Μέσα ο ${inP.name} (${inP.pos}), έξω ο ${outP.name}${liveMatch.minute >= 55 ? ' ⚡ (Super-Sub ενέργεια!)' : ''}.`, 'sub');
       addTimelineEvent(liveMatch.minute, '🔁', `Αλλαγή ΠΑΟ: ${inP.name}`);
       selectedLiveOutIdx = null;
       liveTacticsSubTab = 'xi';
@@ -4278,8 +4512,12 @@
         .filter(pid => !liveMatch.reds[pid])
         .map(pid => state.squad.find(p => p.id === pid))
         .filter(Boolean);
-      const score = p => p.ovr + (p.pos === 'ST' ? 6 : ['CAM', 'LW', 'RW'].includes(p.pos) ? 3 : p.pos === 'CM' ? 1 : p.pos === 'GK' ? -25 : -4);
-      return active.sort((a, b) => score(b) - score(a));
+      const score = p => p.ovr + (p.formState || 0) * 2 + (p.pos === 'ST' ? 6 : ['CAM', 'LW', 'RW'].includes(p.pos) ? 3 : p.pos === 'CM' ? 1 : p.pos === 'GK' ? -25 : -4);
+      return active.sort((a, b) => {
+        if (a.id === state.penTakerId) return -1;
+        if (b.id === state.penTakerId) return 1;
+        return score(b) - score(a);
+      });
     }
 
     function pickPaoPenaltyTaker() {
@@ -4445,10 +4683,12 @@
 
       if (isPao) {
         liveMatch.paoShots++;
-        const ovrMod = ((taker ? taker.ovr : 78) - 78) * 0.02;
+        const effOvr = (taker ? taker.ovr : 78) + (taker ? (taker.formState || 0) * 2 : 0);
+        const ovrMod = (effOvr - 78) * 0.02;
+        const desigBonus = (taker && taker.id === state.penTakerId) ? 0.06 : 0;
         let goalProb = sameDir
-          ? Math.max(0.18, Math.min(0.46, 0.30 + ovrMod))
-          : Math.max(0.88, Math.min(0.97, 0.93 + ovrMod * 0.4));
+          ? Math.max(0.18, Math.min(0.54, 0.30 + ovrMod + desigBonus))
+          : Math.max(0.88, Math.min(0.98, 0.93 + ovrMod * 0.4 + desigBonus * 0.5));
         if (taker && taker.pos === 'GK') goalProb *= 0.65;
 
         const scored = Math.random() < goalProb;
@@ -4483,10 +4723,10 @@
         }
       } else {
         liveMatch.oppShots++;
-        const gkOvr = gk ? gk.ovr : 78;
+        const gkOvr = (gk ? gk.ovr : 78) + (gk ? (gk.formState || 0) * 2 : 0);
         const gkShort = gk ? gk.name.split(' ').slice(-1)[0] : 'GK';
         const saveProb = sameDir
-          ? Math.max(0.64, Math.min(0.86, 0.74 + (gkOvr - 78) * 0.02))
+          ? Math.max(0.64, Math.min(0.88, 0.74 + (gkOvr - 78) * 0.02))
           : 0.09;
 
         const savedOrMissed = Math.random() < saveProb;
@@ -4509,7 +4749,7 @@
           };
         } else {
           liveMatch.oppShotsOn++;
-          commitOppGoal(taker, m, true, false);
+          commitOppGoal(taker, m, true, false, isSkipping);
           return {
             scored: true,
             shotDir: aiDir,
@@ -4701,6 +4941,79 @@
       }
     }
 
+    function getPosGroup(pos) {
+      if (pos === 'GK') return 'GK';
+      if (['CB', 'LB', 'RB'].includes(pos)) return 'DEF';
+      if (['CDM', 'CM', 'CAM'].includes(pos)) return 'MID';
+      return 'ATT';
+    }
+
+    function performSmartOpponentSub(m) {
+      if (!liveMatch || liveMatch.oppSubsUsed >= 5) return;
+      const outfieldBench = (liveMatch.oppBench || []).filter(p => p && p.pos !== 'GK');
+      if (outfieldBench.length === 0) return;
+
+      const oppTrailing = liveMatch.oppGoals < liveMatch.paoGoals;
+      const oppLeading = liveMatch.oppGoals > liveMatch.paoGoals;
+      if (oppTrailing) liveMatch.oppMentality = m >= 75 ? 'all_out' : 'att';
+      else if (oppLeading && m >= 70) liveMatch.oppMentality = 'def';
+      else liveMatch.oppMentality = 'bal';
+
+      // Pick the most tactically sensible outfield sub from the bench (NEVER a GK!)
+      let preferredGroups = ['MID', 'ATT', 'DEF'];
+      if (oppTrailing) preferredGroups = ['ATT', 'MID', 'DEF'];
+      else if (oppLeading && m >= 70) preferredGroups = ['DEF', 'MID', 'ATT'];
+
+      let subIn = null;
+      for (const grp of preferredGroups) {
+        const matches = outfieldBench.filter(p => getPosGroup(p.pos) === grp).sort((a, b) => b.ovr - a.ovr);
+        if (matches.length > 0) {
+          subIn = matches[0];
+          break;
+        }
+      }
+      if (!subIn) subIn = outfieldBench.sort((a, b) => b.ovr - a.ovr)[0];
+      if (!subIn) return;
+
+      // Remove chosen player from bench
+      const bIdx = liveMatch.oppBench.indexOf(subIn);
+      if (bIdx !== -1) liveMatch.oppBench.splice(bIdx, 1);
+
+      const inGrp = getPosGroup(subIn.pos);
+      const outfieldXi = liveMatch.oppXi
+        .map((p, idx) => ({ p, idx }))
+        .filter(item => item.idx > 0 && item.p && item.p.pos !== 'GK');
+
+      // Prefer replacing an original starter (not already subbed in) in the same position/group
+      let candidates = outfieldXi.filter(item => !item.p._subbedIn && item.p.pos === subIn.pos);
+      if (candidates.length === 0) {
+        candidates = outfieldXi.filter(item => !item.p._subbedIn && getPosGroup(item.p.pos) === inGrp);
+      }
+      // Late tactical shape shift if trailing (pull DM/DEF for extra attacker) or leading (pull ATT for DEF)
+      if (candidates.length === 0 && oppTrailing && m >= 75 && inGrp === 'ATT') {
+        candidates = outfieldXi.filter(item => !item.p._subbedIn && ['CDM', 'CM', 'LB', 'RB'].includes(item.p.pos));
+      } else if (candidates.length === 0 && oppLeading && m >= 70 && inGrp === 'DEF') {
+        candidates = outfieldXi.filter(item => !item.p._subbedIn && ['ST', 'LW', 'RW', 'CAM'].includes(item.p.pos));
+      }
+      if (candidates.length === 0) {
+        candidates = outfieldXi.filter(item => !item.p._subbedIn);
+      }
+      if (candidates.length === 0) candidates = outfieldXi;
+      if (candidates.length === 0) return;
+
+      // Replace the lowest-rated eligible outfield player in that group
+      candidates.sort((a, b) => a.p.ovr - b.p.ovr);
+      const outItem = candidates[0];
+      const subOut = outItem.p;
+
+      subIn._subbedIn = true;
+      liveMatch.oppXi[outItem.idx] = subIn;
+      liveMatch.oppSubsUsed++;
+      liveMatch.oppSubBoost = Math.min(2.5, liveMatch.oppSubBoost + 0.65);
+      Pitch2D.syncLineups();
+      addCommentary(m, `🔁 Αλλαγή για ${liveMatch.oppTeam.name}: Μέσα ο ${subIn.name} (${subIn.pos}), έξω ο ${subOut.name} (${subOut.pos}).`, 'info');
+    }
+
     function showHalftimeTalkOverlay() {
       if (!liveMatch || liveMatch.htTalkDone) return;
       const homeG = liveMatch.isHome ? liveMatch.paoGoals : liveMatch.oppGoals;
@@ -4709,46 +5022,64 @@
 
       document.getElementById('mm-ht-score-pill').textContent = `${homeG} - ${awayG}`;
       document.getElementById('mm-ht-context').textContent = diff < 0
-        ? 'Βρισκόμαστε πίσω στο σκορ! Διάλεξε τι θα πεις στους παίκτες για την ανατροπή στο β\' ημίχρονο:'
+        ? 'Πίσω στο σκορ στο ημίχρονο! Κάθε ομιλία έχει κέρδος αλλά και ρίσκο:'
         : diff === 0
-          ? 'Ισοπαλία στο ημίχρονο. Πώς θες να μπει η ομάδα στο δεύτερο 45λεπτο;'
-          : 'Προηγούμαστε στο σκορ! Πώς διαχειρίζεσαι τα αποδυτήρια για να κλειδώσεις τη νίκη;';
+          ? 'Ισοπαλία στο 45\'. Διάλεξε προσέγγιση για το β\' ημίχρονο (κάθε επιλογή έχει κόστος):'
+          : 'Προηγούμαστε στο σκορ! Διάλεξε πώς θα διαχειριστείς το β\' ημίχρονο:';
 
       const options = [
         {
           id: 'fire',
-          title: '🔥 «Ξυπνήστε! Είμαστε ο Παναθηναϊκός!»',
+          title: '🔥 «Δεν είναι εικόνα Παναθηναϊκού αυτή!»',
           pills: [
-            { txt: '+2.4 Επίθεση (Β\' Ημ.)', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
-            { txt: '+8 Momentum', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
-            { txt: '-5% Αντοχή 11άδας', cls: 'bg-red-500/20 text-red-300 border-red-500/45' }
+            { txt: '+2.8 Επίθεση', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '+10 Ρυθμός', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '-1.2 Άμυνα', cls: 'bg-red-500/20 text-red-300 border-red-500/45' },
+            { txt: '-7% Αντοχή & +35% Κάρτες', cls: 'bg-red-500/20 text-red-300 border-red-500/45' }
           ]
         },
         {
-          id: 'encourage',
-          title: '👏 «Μπράβο μάγκες, συνεχίστε έτσι!»',
+          id: 'press',
+          title: '⚡ «Πίεση ψηλά από το 46\' — τους πνίγουμε!»',
           pills: [
-            { txt: '+1.4 Άμυνα & +1.0 Επίθεση', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
-            { txt: 'Σταθερό Ηθικό', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/45' }
+            { txt: '+1.8 Επίθεση & +1.2 Άμυνα', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '+8 Ρυθμός', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '+40% Κόπωση Β\' Ημ.', cls: 'bg-red-500/20 text-red-300 border-red-500/45' }
+          ]
+        },
+        {
+          id: 'counter',
+          title: '📋 «Κλείνουμε χώρους — χτυπάμε στην κόντρα»',
+          pills: [
+            { txt: '+2.2 Άμυνα & +1.0 Επίθεση', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '-9 Ρυθμός / Κατοχή', cls: 'bg-red-500/20 text-red-300 border-red-500/45' }
           ]
         },
         {
           id: 'calm',
-          title: '🧊 «Ψυχραιμία & απόλυτη συγκέντρωση»',
+          title: '🧊 «Κρατάμε μπάλα, σβήνουμε τον ρυθμό»',
           pills: [
-            { txt: '-50% Ρίσκο Καρτών', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
-            { txt: '+1.8 Άμυνα', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
-            { txt: '-18% Κόπωση Β\' Ημ.', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/45' }
+            { txt: '+2.4 Άμυνα', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '-45% Κάρτες & -20% Κόπωση', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/45' },
+            { txt: '-2.0 Επίθεση', cls: 'bg-red-500/20 text-red-300 border-red-500/45' }
+          ]
+        },
+        {
+          id: 'risk',
+          title: '🎯 «Παίξτε ελεύθερα, πάρτε ρίσκα!»',
+          pills: [
+            { txt: '+2.2 Επίθεση & +3% Ηθικό', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' },
+            { txt: '-1.6 Άμυνα', cls: 'bg-red-500/20 text-red-300 border-red-500/45' }
           ]
         }
       ];
 
       document.getElementById('mm-ht-choices').innerHTML = options.map(o => `
         <button type="button" onclick="selectHalftimeTalk('${o.id}')"
-          class="w-full p-3 rounded-xl bg-pao-deep hover:bg-emerald-950 border border-emerald-700/80 hover:border-pao-gold text-left transition active:scale-[0.99] cursor-pointer">
-          <div class="text-xs sm:text-sm font-extrabold text-white leading-snug">${o.title}</div>
-          <div class="mt-1.5 flex flex-wrap gap-1.5">
-            ${o.pills.map(p => `<span class="px-2 py-0.5 rounded-md border text-[10px] font-black ${p.cls}">${p.txt}</span>`).join('')}
+          class="w-full p-2.5 rounded-xl bg-pao-deep hover:bg-emerald-950 border border-emerald-700/80 hover:border-pao-gold text-left transition active:scale-[0.99] cursor-pointer">
+          <div class="text-xs font-extrabold text-white leading-snug">${o.title}</div>
+          <div class="mt-1 flex flex-wrap gap-1">
+            ${o.pills.map(p => `<span class="px-1.5 py-0.5 rounded-md border text-[9px] sm:text-[10px] font-black ${p.cls}">${p.txt}</span>`).join('')}
           </div>
         </button>
       `).join('');
@@ -4759,25 +5090,55 @@
     function selectHalftimeTalk(choiceId) {
       if (!liveMatch) return;
       liveMatch.htTalkDone = true;
+      const diff = liveMatch.paoGoals - liveMatch.oppGoals;
+      const isMotivator = state.archetype === 'motivator';
+      const motBoost = isMotivator ? 0.7 : 0;
+      const motTag = isMotivator ? ' (🔥 Μπόνους Εμψυχωτή!)' : '';
+
       if (choiceId === 'fire') {
-        liveMatch.htAttBonus = 2.4;
-        liveMatch.htDefBonus = -0.5;
-        liveMatch.momentum = Math.min(82, liveMatch.momentum + 8);
-        liveMatch.xi.forEach(pid => {
-          liveMatch.liveStamina[pid] = Math.max(28, (liveMatch.liveStamina[pid] ?? 80) - 5);
+        liveMatch.htAttBonus = 2.8 + motBoost;
+        liveMatch.htDefBonus = -1.2;
+        liveMatch.htCardMult = 1.35;
+        liveMatch.momentum = Math.min(85, liveMatch.momentum + (isMotivator ? 12 : 10));
+        liveMatch.xi.forEach((pid, idx) => {
+          const drain = idx === 0 ? 1 : 7;
+          liveMatch.liveStamina[pid] = Math.max(25, (liveMatch.liveStamina[pid] ?? 80) - drain);
         });
-        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Ξυπνήστε! Είμαστε ο Παναθηναϊκός!» — Η ομάδα μπαίνει με φουλ ένταση στο β' ημίχρονο!`, 'warn');
-      } else if (choiceId === 'encourage') {
-        liveMatch.htAttBonus = 1.0;
-        liveMatch.htDefBonus = 1.4;
-        liveMatch.momentum = Math.min(82, liveMatch.momentum + 4);
-        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Μπράβο μάγκες, συνεχίστε έτσι!» — Ανεβασμένη αυτοπεποίθηση στα αποδυτήρια.`, 'info');
+        if (diff >= 2) {
+          state.morale = Math.max(0, state.morale - 4);
+          addCommentary(45, `🗣️ Φωνές στα αποδυτήρια ενώ προηγούμαστε με ${diff} γκολ! Κάποιοι παίκτες εκνευρίστηκαν (-4% Ηθικό).`, 'warn');
+        } else {
+          addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Δεν είναι εικόνα Παναθηναϊκού αυτή!»${motTag} — Φουλ ένταση, αλλά ανοιχτή άμυνα & νεύρα!`, 'warn');
+        }
+      } else if (choiceId === 'press') {
+        liveMatch.htAttBonus = 1.8 + motBoost * 0.6;
+        liveMatch.htDefBonus = 1.2 + motBoost * 0.5;
+        liveMatch.htStamDrainMult = 1.40;
+        liveMatch.momentum = Math.min(84, liveMatch.momentum + (isMotivator ? 10 : 8));
+        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Πίεση ψηλά από το 46'!»${motTag} — Ασφυκτικό πρέσινγκ (προσοχή στην κόπωση, έχε έτοιμες αλλαγές!).`, 'warn');
+      } else if (choiceId === 'counter') {
+        liveMatch.htDefBonus = 2.2 + motBoost * 0.7;
+        liveMatch.htAttBonus = 1.0 + motBoost * 0.4;
+        liveMatch.momentum = Math.max(20, liveMatch.momentum - 9);
+        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Κλείνουμε χώρους — χτυπάμε στην κόντρα»${motTag} — Δίνουμε μπάλα στον αντίπαλο για αντεπιθέσεις.`, 'info');
+      } else if (choiceId === 'calm') {
+        liveMatch.htDefBonus = 2.4 + motBoost;
+        liveMatch.htAttBonus = -2.0;
+        liveMatch.htCardMult = 0.55;
+        liveMatch.htStamDrainMult = 0.80;
+        if (diff < 0) {
+          state.fans = Math.max(0, state.fans - 4);
+          addCommentary(45, `🗣️ Παθητική εντολή ενώ χάνουμε! Ο κόσμος αποδοκιμάζει (-4% Θύρα 13), αλλά κρατάμε δυνάμεις.`, 'warn');
+        } else {
+          addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Κρατάμε μπάλα, σβήνουμε τον ρυθμό»${motTag} — Σφιχτή άμυνα & εξοικονόμηση αντοχής.`, 'info');
+        }
       } else {
-        liveMatch.htDefBonus = 1.8;
-        liveMatch.htCardMult = 0.5;
-        liveMatch.htStamDrainMult = 0.82;
-        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Ψυχραιμία & απόλυτη συγκέντρωση» — Πειθαρχημένη διαχείριση δυνάμεων για το β' μέρος.`, 'info');
+        liveMatch.htAttBonus = 2.2 + motBoost;
+        liveMatch.htDefBonus = -1.6;
+        state.morale = Math.min(100, state.morale + 3);
+        addCommentary(45, `🗣️ Ομιλία Ημιχρόνου: «Παίξτε ελεύθερα, πάρτε ρίσκα!»${motTag} — Ανοιχτό παιχνίδι με μεγάλους χώρους και στις δύο εστίες!`, 'info');
       }
+
       document.getElementById('mm-ht-talk-overlay').classList.add('hidden');
       renderLiveTacticsPanel();
       refreshLiveScoreboardUI();
@@ -4794,17 +5155,25 @@
       liveMatch.minute++;
       const m = liveMatch.minute;
 
-      const mentDrain = ({ ultra_def: 0.17, def: 0.20, bal: 0.24, att: 0.30, all_out: 0.37 }[liveMatch.mentality] || 0.24) * (liveMatch.htStamDrainMult || 1.0);
-      liveMatch.xi.forEach(pid => {
+      // Realistic Position-Based Stamina Drain (GK ~0.18x, CB ~0.72x, CM/CDM/LW/RW ~1.22x)
+      const slots = FORMATIONS[liveMatch.formation].slots;
+      const fitnessMult = state.archetype === 'fitness' ? 0.80 : 1.0;
+      const baseMentDrain = ({ ultra_def: 0.19, def: 0.22, bal: 0.27, att: 0.34, all_out: 0.42 }[liveMatch.mentality] || 0.27) * (liveMatch.htStamDrainMult || 1.0) * fitnessMult;
+
+      liveMatch.xi.forEach((pid, idx) => {
         if (liveMatch.reds[pid]) return;
-        liveMatch.liveStamina[pid] = Math.max(25, (liveMatch.liveStamina[pid] ?? 90) - mentDrain * (0.85 + Math.random() * 0.35));
-        if (liveMatch.liveStamina[pid] < 58) {
-          liveMatch.liveRatings[pid] = Math.max(5.0, liveMatch.liveRatings[pid] - 0.015);
+        const slotPos = slots[idx] || 'CM';
+        const roleMult = POS_STAMINA_DRAIN[slotPos] ?? 1.0;
+        const drain = baseMentDrain * roleMult * (0.88 + Math.random() * 0.26);
+        liveMatch.liveStamina[pid] = Math.max(22, (liveMatch.liveStamina[pid] ?? 90) - drain);
+        if (idx > 0 && liveMatch.liveStamina[pid] < 60) {
+          liveMatch.liveRatings[pid] = Math.max(4.8, liveMatch.liveRatings[pid] - 0.022);
         }
       });
 
       if (m === 45 && !liveMatch.halftimeDone) {
         liveMatch.halftimeDone = true;
+        liveMatch.halftimeTrailing = liveMatch.paoGoals < liveMatch.oppGoals;
         addCommentary(45, `⏱️ Ημίχρονο! Σκορ: ${liveMatch.isHome ? liveMatch.paoGoals + ' - ' + liveMatch.oppGoals : liveMatch.oppGoals + ' - ' + liveMatch.paoGoals}.`, 'info');
         refreshLiveScoreboardUI();
         if (!isSkipping) {
@@ -4815,50 +5184,46 @@
         }
       }
 
-      if ((m === 60 || m === 68 || m === 76 || m === 83) && liveMatch.oppSubsUsed < 5 && liveMatch.oppBench.length > 0) {
-        const oppTrailing = liveMatch.oppGoals < liveMatch.paoGoals;
-        const oppLeading = liveMatch.oppGoals > liveMatch.paoGoals;
-        if (oppTrailing) liveMatch.oppMentality = m >= 75 ? 'all_out' : 'att';
-        else if (oppLeading && m >= 70) liveMatch.oppMentality = 'def';
-        else liveMatch.oppMentality = 'bal';
-
-        const subIn = liveMatch.oppBench.shift();
-        if (subIn) {
-          liveMatch.oppSubsUsed++;
-          liveMatch.oppSubBoost = Math.min(2.5, liveMatch.oppSubBoost + 0.7);
-          const idx = Math.min(liveMatch.oppXi.length - 1, 5 + (liveMatch.oppSubsUsed % 5));
-          const subOut = liveMatch.oppXi[idx];
-          liveMatch.oppXi[idx] = subIn;
-          addCommentary(m, `🔁 Αλλαγή για ${liveMatch.oppTeam.name}: Μέσα ο ${subIn.name}, έξω ο ${subOut ? subOut.name : 'βασικός'}.`, 'info');
-        }
+      if (m === 60 || m === 68 || m === 76 || m === 83) {
+        performSmartOpponentSub(m);
       }
 
       const redCount = liveMatch.xi.filter(pid => liveMatch.reds[pid]).length;
+      const captainOnPitch = state.captainId && liveMatch.xi.includes(state.captainId) && !liveMatch.reds[state.captainId];
+      const captainBonus = captainOnPitch
+        ? ((!liveMatch.isHome && liveMatch.oppTeam.derby) ? 1.5 : (!liveMatch.isHome || liveMatch.oppTeam.derby) ? 1.0 : 0.5)
+        : 0;
+      const motivatorDerbyBonus = (state.archetype === 'motivator' && liveMatch.oppTeam.derby) ? 1.2 : 0;
+
       const paoBase = calculateXIPower(liveMatch.xi, liveMatch.formation, liveMatch.liveStamina);
       const matchup = getTacticalMatchup(liveMatch.formation, liveMatch.oppFormation);
       const moraleMod = (state.morale - 70) * 0.08;
       const homeMod = liveMatch.isHome ? 2.1 : (liveMatch.oppTeam.derby ? -3.4 : -1.6);
       const mentAtt = ({ ultra_def: -3.2, def: -1.6, bal: 0, att: 2.0, all_out: 3.8 }[liveMatch.mentality] || 0) + (liveMatch.htAttBonus || 0);
-      const mentDef = ({ ultra_def: 3.0, def: 1.5, bal: 0, att: -1.8, all_out: -3.6 }[liveMatch.mentality] || 0) + (liveMatch.htDefBonus || 0);
+      const mentDef = ({ ultra_def: 3.0, def: 1.5, bal: 0, att: -1.8, all_out: -3.6 }[liveMatch.mentality] || 0) + (liveMatch.htDefBonus || 0) + (captainOnPitch && m >= 75 ? 0.8 : 0);
 
-      const paoEff = paoBase + matchup.bonus + moraleMod + homeMod + liveMatch.superSubBoost - (redCount * 6.5);
+      const paoEff = paoBase + matchup.bonus + moraleMod + homeMod + captainBonus + motivatorDerbyBonus + liveMatch.superSubBoost - (redCount * 6.5);
       const oppMentAtt = { def: -1.5, bal: 0, att: 1.8, all_out: 3.2 }[liveMatch.oppMentality] || 0;
       const oppEff = liveMatch.oppTeam.ovr + liveMatch.oppSubBoost + (m > 65 ? -1.2 : 0);
 
       const diff = paoEff - oppEff;
-      const targetMom = Math.max(18, Math.min(82, 50 + diff * 3.1 + (Math.random() * 14 - 7)));
+      const lateCaptainSteadiness = (captainOnPitch && m >= 75 && liveMatch.paoGoals >= liveMatch.oppGoals) ? 2.5 : 0;
+      const targetMom = Math.max(18, Math.min(82, 50 + diff * 3.1 + lateCaptainSteadiness + (Math.random() * 14 - 7)));
       liveMatch.momentum = liveMatch.momentum * 0.75 + targetMom * 0.25;
       liveMatch.paoPossTicks += liveMatch.momentum;
       liveMatch.oppPossTicks += (100 - liveMatch.momentum);
 
-      if (m > 55 && Math.random() < 0.012) {
-        const tiredIdx = liveMatch.xi.findIndex(pid => !liveMatch.reds[pid] && (liveMatch.liveStamina[pid] ?? 90) < 53);
+      // Realistic exhaustion injury check (outfield players only; higher risk if pushed below 52% stamina)
+      if (m > 55) {
+        const tiredIdx = liveMatch.xi.findIndex((pid, idx) => idx > 0 && !liveMatch.reds[pid] && (liveMatch.liveStamina[pid] ?? 90) < 52);
         if (tiredIdx !== -1) {
           const tp = state.squad.find(p => p.id === liveMatch.xi[tiredIdx]);
-          if (tp && !liveMatch.injuredInMatch.includes(tp.id)) {
+          const tStam = liveMatch.liveStamina[tp.id] ?? 50;
+          const injProb = tStam < 44 ? 0.024 : 0.014;
+          if (tp && !liveMatch.injuredInMatch.includes(tp.id) && Math.random() < injProb) {
             liveMatch.injuredInMatch.push(tp.id);
-            liveMatch.liveStamina[tp.id] = 30;
-            addCommentary(m, `🚑 Μυϊκή ενόχληση για τον εξαντλημένο ${tp.name}! Χρειάζεται αλλαγή!`, 'warn');
+            liveMatch.liveStamina[tp.id] = 28;
+            addCommentary(m, `🚑 Μυϊκή ενόχληση για τον εξαντλημένο ${tp.name} (${Math.round(tStam)}%)! Χρειάζεται άμεσα αλλαγή!`, 'warn');
             if (!isSkipping && liveMatch.subsUsed < liveMatch.maxSubs) {
               selectedLiveOutIdx = tiredIdx;
               toggleLivePause(true);
@@ -4867,9 +5232,9 @@
         }
       }
 
-      const cardChance = (liveMatch.oppTeam.derby ? 0.017 : 0.010) * (liveMatch.htCardMult || 1.0);
+      const cardChance = (liveMatch.oppTeam.derby ? 0.017 : 0.010) * (liveMatch.htCardMult || 1.0) * (captainOnPitch ? 0.90 : 1.0);
       if (Math.random() < cardChance) {
-        const activeIds = liveMatch.xi.filter(pid => !liveMatch.reds[pid]);
+        const activeIds = liveMatch.xi.filter((pid, idx) => idx > 0 && !liveMatch.reds[pid]);
         const pid = activeIds[Math.floor(Math.random() * activeIds.length)];
         const p = state.squad.find(x => x.id === pid);
         if (p) {
@@ -4878,8 +5243,9 @@
             liveMatch.reds[pid] = true;
             liveMatch.liveRatings[pid] = Math.max(4.8, liveMatch.liveRatings[pid] - 1.3);
             addCommentary(m, `🟥 Δεύτερη κίτρινη και ΑΠΟΒΟΛΗ για τον ${p.name}! Ο Παναθηναϊκός μένει με 10 παίκτες!`, 'danger');
-            addTimelineEvent(m, '🟥', `Αποβολή: ${p.name}`);Pitch2D.syncLineups();
-pauseMatchForDrama(1600, isSkipping);
+            addTimelineEvent(m, '🟥', `Αποβολή: ${p.name}`);
+            Pitch2D.syncLineups();
+            pauseMatchForDrama(1600, isSkipping);
           } else {
             liveMatch.liveRatings[pid] = Math.max(5.2, liveMatch.liveRatings[pid] - 0.25);
             addCommentary(m, `🟨 Κίτρινη κάρτα στον ${p.name} για σκληρό μαρκάρισμα.`, 'warn');
@@ -4915,7 +5281,10 @@ pauseMatchForDrama(1600, isSkipping);
           if (!isSkipping) Pitch2D.triggerCue('pao_chance', scorer.name);
         }
       } else if (Math.random() < oppAttackProb) {
-        const oppScorer = liveMatch.oppXi[Math.min(liveMatch.oppXi.length - 1, 6 + Math.floor(Math.random() * 5))];
+        const oppOutfield = liveMatch.oppXi.filter((p, idx) => idx > 0 && p && p.pos !== 'GK');
+        const oppAttackers = oppOutfield.filter(p => ['ST', 'LW', 'RW', 'CAM'].includes(p.pos));
+        const oppPool = oppAttackers.length > 0 && Math.random() < 0.78 ? oppAttackers : oppOutfield;
+        const oppScorer = oppPool[Math.floor(Math.random() * oppPool.length)] || liveMatch.oppXi[liveMatch.oppXi.length - 1];
         liveMatch.oppShots++;
         liveMatch.oppShotsOn++;
         if (Math.random() < 0.42) {
@@ -5051,6 +5420,7 @@ pauseMatchForDrama(1600, isSkipping);
     function finishMatchAndClose() {
       if (!liveMatch) return;
       stopMatchLoop();
+      clearVarTimers();
       Pitch2D.stop();
       document.getElementById('match-modal').classList.add('hidden');
 
@@ -5058,16 +5428,38 @@ pauseMatchForDrama(1600, isSkipping);
       const homeG = m.isHome ? m.paoGoals : m.oppGoals;
       const awayG = m.isHome ? m.oppGoals : m.paoGoals;
 
-      // 1. Decrement previous suspensions/injuries & update squad stamina/stats
+      // 1. Decrement previous suspensions/injuries & update squad stamina, stats & Hot/Cold Form
       const playedSet = new Set([...m.xi, ...m.subbedOutIds]);
+      const restGain = state.archetype === 'fitness' ? 15 : 12;
+      const hotNames = [];
       state.squad.forEach(p => {
         if (p.suspended > 0) p.suspended--;
         if (p.injured > 0) p.injured--;
+        if (typeof p.formState === 'undefined') p.formState = 0;
+        if (typeof p.formGamesLeft === 'undefined') p.formGamesLeft = 0;
+
+        if (p.formGamesLeft > 0) {
+          p.formGamesLeft--;
+          if (p.formGamesLeft === 0) p.formState = 0;
+        }
 
         if (playedSet.has(p.id)) {
-          p.stamina = Math.max(35, Math.min(100, Math.round(m.liveStamina[p.id] ?? p.stamina)));
+          // Natural weekly recovery between matchdays (+4% for outfield, GK stays near full)
+          const postMatch = Math.round(m.liveStamina[p.id] ?? p.stamina);
+          const weeklyRebound = p.pos === 'GK' ? 5 : (state.archetype === 'fitness' ? 6 : 4);
+          p.stamina = Math.max(35, Math.min(100, postMatch + weeklyRebound));
+          const rat = m.liveRatings[p.id] ?? 6.5;
+          const scored = (m.matchGoalsByPlayer[p.id] || 0) > 0;
+          if (scored || rat >= 7.5 || m.motmId === p.id) {
+            p.formState = 1;
+            p.formGamesLeft = 2;
+            hotNames.push(p.name.split(' ').slice(-1)[0]);
+          } else if (rat < 6.0 || m.reds[p.id]) {
+            p.formState = -1;
+            p.formGamesLeft = 2;
+          }
         } else {
-          p.stamina = Math.min(100, p.stamina + 11);
+          p.stamina = Math.min(100, p.stamina + restGain);
         }
 
         if (m.matchGoalsByPlayer[p.id]) {
@@ -5086,6 +5478,13 @@ pauseMatchForDrama(1600, isSkipping);
         if (motmP) motmP.motm++;
       }
 
+      if (hotNames.length > 0) {
+        state.news.unshift({
+          tag: 'ΦΟΡΜΑ 🔥',
+          text: `Σε δαιμονιώδη φόρμα (+2 OVR για 2 αγ.): ${hotNames.slice(0, 3).join(', ')}.`
+        });
+      }
+
       // 2. Apply PAO result & simulate all other fixtures this round
       applyMatchResultToTable(m.fx.home, m.fx.away, homeG, awayG);
       getCurrentRoundFixtures().forEach(fx => {
@@ -5094,11 +5493,32 @@ pauseMatchForDrama(1600, isSkipping);
         }
       });
 
-      // 3. Streaks, Board, Fans & Morale
+      // 3. Streaks, Badges, Board, Fans & Morale
       const won = m.paoGoals > m.oppGoals;
       const drew = m.paoGoals === m.oppGoals;
       const lost = m.paoGoals < m.oppGoals;
       const isDerby = !!m.oppTeam.derby;
+      const isMotivator = state.archetype === 'motivator';
+
+      // Track Season Achievement Badges
+      if (!state.runStats) state.runStats = createDefaultRunStats();
+      const rs = state.runStats;
+      if (['oly', 'aek', 'paok'].includes(m.oppId)) {
+        rs.bigDerbyPlayed++;
+        if (lost) rs.bigDerbyLosses++;
+      }
+      if (m.oppGoals === 0) {
+        rs.cleanSheetStreak++;
+        if (rs.cleanSheetStreak > rs.maxCleanSheetStreak) rs.maxCleanSheetStreak = rs.cleanSheetStreak;
+      } else {
+        rs.cleanSheetStreak = 0;
+      }
+      if (won && m.halftimeTrailing) {
+        rs.comebackWins++;
+      }
+      if (won && m.subbedInIds && Array.from(m.subbedInIds).some(id => (m.matchGoalsByPlayer[id] || 0) > 0)) {
+        rs.superSubWins++;
+      }
 
       state.lastResult = won ? 'W' : drew ? 'D' : 'L';
       state.lastOppDerby = isDerby;
@@ -5108,8 +5528,8 @@ pauseMatchForDrama(1600, isSkipping);
         state.winStreak = (state.winStreak || 0) + 1;
         state.lossStreak = 0;
         state.winlessStreak = 0;
-        state.morale += isDerby ? 8 : 5;
-        state.fans += isDerby ? 8 : 4;
+        state.morale += isDerby ? (isMotivator ? 11 : 8) : 5;
+        state.fans += isDerby ? (isMotivator ? 11 : 8) : 4;
         state.board += isDerby ? 7 : 4;
         state.news.unshift({
           tag: 'ΝΙΚΗ ☘️',
@@ -5399,7 +5819,7 @@ pauseMatchForDrama(1600, isSkipping);
     }
 
     // =========================================================================
-    // 16. FINALE SCREEN, SHAREABLE RESULT CARD, CONFETTI & GLOBAL LEADERBOARD
+    // 16. FINALE SCREEN, SEASON BADGES, SHAREABLE RESULT CARD & LEADERBOARD
     // =========================================================================
     let lastFinaleCardData = null;
 
@@ -5408,6 +5828,8 @@ pauseMatchForDrama(1600, isSkipping);
       const pos = sorted.findIndex(t => t.id === 'pao') + 1;
       const pao = state.teams.find(t => t.id === 'pao');
       const gd = pao.gf - pao.ga;
+      const badges = getUnlockedSeasonBadges();
+      const arch = MANAGER_ARCHETYPES[state.archetype] || MANAGER_ARCHETYPES.tactician;
 
       const confettiEl = document.getElementById('confetti-layer');
       confettiEl.innerHTML = '';
@@ -5441,11 +5863,20 @@ pauseMatchForDrama(1600, isSkipping);
       const topMvp = [...state.squad].sort((a, b) => b.motm - a.motm)[0];
       const topScorerTxt = topScorer && topScorer.goals > 0 ? `${topScorer.name} (${topScorer.goals} γκολ)` : '—';
       const topMvpTxt = topMvp && topMvp.motm > 0 ? `${topMvp.name} (${topMvp.motm}x MVP)` : '—';
+
+      const badgesHtml = badges.length
+        ? `<div class="pt-2 mt-2 border-t border-emerald-800/80 flex flex-wrap gap-1.5">
+            ${badges.map(b => `<span class="px-2 py-0.5 rounded-full bg-pao-gold/15 border border-pao-gold/55 text-pao-gold text-[10px] font-black">${b.icon} ${b.label}</span>`).join('')}
+           </div>`
+        : '';
+
       const awardsBox = document.getElementById('finale-awards');
       awardsBox.innerHTML = `
         <div class="flex items-center justify-between"><span class="text-emerald-300/80">⚽ Πρώτος Σκόρερ:</span><strong class="text-white">${topScorerTxt}</strong></div>
         <div class="flex items-center justify-between"><span class="text-emerald-300/80">⭐ MVP Σεζόν:</span><strong class="text-pao-gold">${topMvpTxt}</strong></div>
         <div class="flex items-center justify-between"><span class="text-emerald-300/80">📊 Ρεκόρ:</span><strong class="text-emerald-200">${pao.w}Ν - ${pao.d}Ι - ${pao.l}Η</strong></div>
+        <div class="flex items-center justify-between"><span class="text-emerald-300/80">🧠 Προφίλ Κόουτς:</span><strong class="text-emerald-200">${arch.icon} ${arch.name}</strong></div>
+        ${badgesHtml}
       `;
       awardsBox.classList.remove('hidden');
 
@@ -5453,6 +5884,8 @@ pauseMatchForDrama(1600, isSkipping);
       lastFinaleCardData = {
         mode,
         manager: state.managerName,
+        archetypeLabel: `${arch.icon} ${arch.name}`,
+        badges,
         pos: `${pos}ος`,
         posNum: pos,
         pts: String(pao.pts),
@@ -5501,7 +5934,6 @@ pauseMatchForDrama(1600, isSkipping);
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
 
-      // Outer gold glow
       ctx.shadowColor = 'rgba(245, 184, 0, 0.45)';
       ctx.shadowBlur = 18;
       ctx.beginPath();
@@ -5582,7 +6014,6 @@ pauseMatchForDrama(1600, isSkipping);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Stadium Floodlight Radial Glows
       const rad1 = ctx.createRadialGradient(220, 60, 20, 220, 60, 520);
       rad1.addColorStop(0, th.glow1);
       rad1.addColorStop(1, 'rgba(0,0,0,0)');
@@ -5595,7 +6026,6 @@ pauseMatchForDrama(1600, isSkipping);
       ctx.fillStyle = rad2;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle Diagonal Pitch Stripes
       ctx.fillStyle = 'rgba(255, 255, 255, 0.024)';
       for (let i = -H; i < W; i += 108) {
         ctx.beginPath();
@@ -5607,7 +6037,6 @@ pauseMatchForDrama(1600, isSkipping);
         ctx.fill();
       }
 
-      // Faint Pitch Center Circle Watermark on Right
       ctx.save();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
       ctx.lineWidth = 3;
@@ -5620,7 +6049,6 @@ pauseMatchForDrama(1600, isSkipping);
       ctx.stroke();
       ctx.restore();
 
-      // Outer Crisp Metallic Frame
       drawCanvasRoundRect(ctx, 22, 22, W - 44, H - 44, 28);
       const borderGrad = ctx.createLinearGradient(0, 0, W, H);
       borderGrad.addColorStop(0, th.accent);
@@ -5630,19 +6058,19 @@ pauseMatchForDrama(1600, isSkipping);
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // 2. Top Broadcast Header Bar
-      drawCanvasPaoCrest(ctx, 92, 88, 1.05);
+      // 2. Top Broadcast Header Bar (Rebranded!)
+      drawCanvasPaoCrest(ctx, 92, 86, 1.02);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 32px "Barlow Condensed", Inter, sans-serif';
-      ctx.fillText('MAKE PAO THE CHAMPION', 142, 84);
+      ctx.fillText('MAKE PAO CHAMPS AGAIN', 142, 82);
 
       ctx.fillStyle = 'rgba(209, 250, 229, 0.78)';
       ctx.font = '700 15px Inter, sans-serif';
-      ctx.fillText('STOIXIMAN SUPER LEAGUE • ΣΕΖΟΝ 2026–27', 142, 110);
+      ctx.fillText('STOIXIMAN SUPER LEAGUE • ΣΕΖΟΝ 2026–27', 142, 108);
 
       // Manager Nameplate Pill (Top Right)
-      drawCanvasRoundRect(ctx, 816, 56, 326, 62, 16);
+      drawCanvasRoundRect(ctx, 816, 52, 326, 66, 16);
       ctx.fillStyle = 'rgba(3, 18, 11, 0.72)';
       ctx.fill();
       ctx.strokeStyle = th.accent + '77';
@@ -5651,17 +6079,16 @@ pauseMatchForDrama(1600, isSkipping);
 
       ctx.fillStyle = th.accent;
       ctx.font = '800 12px Inter, sans-serif';
-      ctx.fillText('ΠΡΟΠΟΝΗΤΗΣ', 838, 78);
+      ctx.fillText(`ΠΡΟΠΟΝΗΤΗΣ • ${data.archetypeLabel || '📋 Τακτικιστής'}`, 838, 74);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 23px Inter, sans-serif';
-      ctx.fillText(String(data.manager || 'Κόουτς').slice(0, 18), 838, 106);
+      ctx.font = '900 22px Inter, sans-serif';
+      ctx.fillText(String(data.manager || 'Κόουτς').slice(0, 18), 838, 104);
 
-      // Divider Line
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(58, 144);
-      ctx.lineTo(W - 58, 144);
+      ctx.moveTo(58, 140);
+      ctx.lineTo(W - 58, 140);
       ctx.stroke();
 
       // 3. Hero Headline & Subtitle
@@ -5669,15 +6096,16 @@ pauseMatchForDrama(1600, isSkipping);
       ctx.shadowColor = th.accent + '66';
       ctx.shadowBlur = 22;
       ctx.fillStyle = th.accent;
-      ctx.font = '800 66px "Barlow Condensed", Inter, sans-serif';
-      ctx.fillText(th.headline, 58, 224);
+      ctx.font = '800 62px "Barlow Condensed", Inter, sans-serif';
+      ctx.fillText(th.headline, 58, 212);
       ctx.restore();
 
       ctx.fillStyle = 'rgba(236, 253, 245, 0.82)';
-      ctx.font = '700 17px Inter, sans-serif';
-      ctx.fillText(th.sub, 62, 256);
+      ctx.font = '700 16px Inter, sans-serif';
+      ctx.fillText(th.sub, 62, 242);
 
       // 4. Four Broadcast Glass Stat Cards
+      const hasBadges = Array.isArray(data.badges) && data.badges.length > 0;
       const statCards = [
         { label: 'ΤΕΛΙΚΗ ΘΕΣΗ', val: data.pos, color: th.accent, bar: th.accent },
         { label: 'ΒΑΘΜΟΙ', val: data.pts, color: '#FFFFFF', bar: '#34D399' },
@@ -5687,35 +6115,37 @@ pauseMatchForDrama(1600, isSkipping);
       const cw = 256;
       const cgap = 20;
       const sx = 58;
-      const sy = 288;
+      const sy = 266;
+      const ch = hasBadges ? 124 : 134;
 
       statCards.forEach((st, idx) => {
         const x = sx + idx * (cw + cgap);
-        drawCanvasRoundRect(ctx, x, sy, cw, 134, 20);
+        drawCanvasRoundRect(ctx, x, sy, cw, ch, 20);
         ctx.fillStyle = 'rgba(3, 18, 11, 0.78)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
         ctx.lineWidth = 1.8;
         ctx.stroke();
 
-        // Top Accent Strip inside card
         drawCanvasRoundRect(ctx, x + 20, sy + 14, 48, 4, 2);
         ctx.fillStyle = st.bar;
         ctx.fill();
 
         ctx.fillStyle = 'rgba(167, 243, 208, 0.75)';
         ctx.font = '800 13px Inter, sans-serif';
-        ctx.fillText(st.label, x + 20, sy + 44);
+        ctx.fillText(st.label, x + 20, sy + 42);
 
         ctx.fillStyle = st.color;
         ctx.font = st.val.length > 6
-          ? '800 40px "Barlow Condensed", Inter, sans-serif'
-          : '800 58px "Barlow Condensed", Inter, sans-serif';
-        ctx.fillText(st.val, x + 20, sy + 108);
+          ? '800 38px "Barlow Condensed", Inter, sans-serif'
+          : '800 54px "Barlow Condensed", Inter, sans-serif';
+        ctx.fillText(st.val, x + 20, sy + (hasBadges ? 100 : 108));
       });
 
       // 5. Season Awards Strip
-      drawCanvasRoundRect(ctx, 58, 448, W - 116, 94, 20);
+      const ay = hasBadges ? 410 : 426;
+      const ah = hasBadges ? 84 : 94;
+      drawCanvasRoundRect(ctx, 58, ay, W - 116, ah, 20);
       ctx.fillStyle = th.pillBg;
       ctx.fill();
       ctx.strokeStyle = th.accent + '66';
@@ -5724,23 +6154,44 @@ pauseMatchForDrama(1600, isSkipping);
 
       ctx.fillStyle = th.accent;
       ctx.font = '800 13px Inter, sans-serif';
-      ctx.fillText('⚽ ΠΡΩΤΟΣ ΣΚΟΡΕΡ ΣΕΖΟΝ', 86, 480);
+      ctx.fillText('⚽ ΠΡΩΤΟΣ ΣΚΟΡΕΡ ΣΕΖΟΝ', 86, ay + 30);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 24px Inter, sans-serif';
-      ctx.fillText(data.topScorer, 86, 516);
+      ctx.font = '900 23px Inter, sans-serif';
+      ctx.fillText(data.topScorer, 86, ay + 64);
 
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.beginPath();
-      ctx.moveTo(W / 2, 466);
-      ctx.lineTo(W / 2, 524);
+      ctx.moveTo(W / 2, ay + 16);
+      ctx.lineTo(W / 2, ay + ah - 16);
       ctx.stroke();
 
       ctx.fillStyle = th.accent;
       ctx.font = '800 13px Inter, sans-serif';
-      ctx.fillText('⭐ MVP ΤΗΣ ΣΕΖΟΝ', W / 2 + 32, 480);
+      ctx.fillText('⭐ MVP ΤΗΣ ΣΕΖΟΝ', W / 2 + 32, ay + 30);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 24px Inter, sans-serif';
-      ctx.fillText(data.mvp, W / 2 + 32, 516);
+      ctx.font = '900 23px Inter, sans-serif';
+      ctx.fillText(data.mvp, W / 2 + 32, ay + 64);
+
+      // 5B. Unlocked Season Achievement Badges Row (Stamped onto Share Card!)
+      if (hasBadges) {
+        let bx = 58;
+        const by = 510;
+        ctx.font = '800 15px Inter, sans-serif';
+        data.badges.slice(0, 5).forEach(b => {
+          const txt = `${b.icon} ${b.label}`;
+          const tw = ctx.measureText(txt).width + 30;
+          if (bx + tw > W - 58) return;
+          drawCanvasRoundRect(ctx, bx, by, tw, 36, 18);
+          ctx.fillStyle = 'rgba(245, 184, 0, 0.18)';
+          ctx.fill();
+          ctx.strokeStyle = '#F5B800';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = '#FDE047';
+          ctx.fillText(txt, bx + 15, by + 23);
+          bx += tw + 12;
+        });
+      }
 
       // 6. Footer CTA + Live Site URL Pill
       const host = (window.location.host && !window.location.host.includes('localhost') && !window.location.host.includes('googleusercontent'))
@@ -5749,9 +6200,9 @@ pauseMatchForDrama(1600, isSkipping);
 
       ctx.fillStyle = 'rgba(209, 250, 229, 0.88)';
       ctx.font = '700 20px Inter, sans-serif';
-      ctx.fillText('Μπορείς να μαζέψεις περισσότερους βαθμούς; Παίξε δωρεάν:', 62, 606);
+      ctx.fillText('Μπορείς να μαζέψεις περισσότερους βαθμούς; Παίξε δωρεάν:', 62, 608);
 
-      drawCanvasRoundRect(ctx, W - 360, 570, 302, 50, 25);
+      drawCanvasRoundRect(ctx, W - 360, 572, 302, 50, 25);
       ctx.fillStyle = '#007A3D';
       ctx.fill();
       ctx.strokeStyle = '#F5B800';
@@ -5761,7 +6212,7 @@ pauseMatchForDrama(1600, isSkipping);
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '900 20px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`☘️ ${host}`, W - 209, 602);
+      ctx.fillText(`☘️ ${host}`, W - 209, 604);
       ctx.textAlign = 'left';
     }
 
@@ -5770,7 +6221,7 @@ pauseMatchForDrama(1600, isSkipping);
       if (!canvas) return;
       const link = document.createElement('a');
       const safeName = (state && state.managerName ? state.managerName : 'coach').replace(/[^a-zA-Z0-9α-ωΑ-Ω_-]/g, '');
-      link.download = `pao-champion-${safeName || 'run'}.png`;
+      link.download = `make-pao-champs-again-${safeName || 'run'}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
       showToast('📸 Η κάρτα PNG αποθηκεύτηκε! Ανέβασέ την στο X!');
@@ -5782,13 +6233,16 @@ pauseMatchForDrama(1600, isSkipping);
       const url = (window.location.href && window.location.href.startsWith('http') && !window.location.host.includes('googleusercontent'))
         ? window.location.href.split('?')[0]
         : '';
+      const badgeLine = (d.badges && d.badges.length)
+        ? ` | ${d.badges.slice(0, 2).map(b => `${b.icon} ${b.label}`).join(' • ')}`
+        : '';
       let text = '';
       if (d.mode === 'champion') {
-        text = `🏆 Σήκωσα το 21ο με τον Παναθηναϊκό στο Make PAO the Champion! ${d.pts} β. (${d.record}, ΔΤ ${d.gd}) • Σκόρερ: ${d.topScorer}. Μπορείς να με περάσεις; ☘️👇 #paofc #SuperLeague`;
+        text = `🏆 Σήκωσα το 21ο με τον Παναθηναϊκό στο Make PAO Champs Again! ${d.pts} β. (${d.record}, ΔΤ ${d.gd})${badgeLine}. Μπορείς να με περάσεις; ☘️👇 #paofc #SuperLeague`;
       } else if (d.mode === 'sacked') {
-        text = `🚪 Με απέλυσαν από τον Παναθηναϊκό στο Make PAO the Champion (${d.pts} β., ${d.pos} θέση) 😂 Αντέχεις παραπάνω; ☘️👇 #paofc`;
+        text = `🚪 Με απέλυσαν από τον Παναθηναϊκό στο Make PAO Champs Again (${d.pts} β., ${d.pos} θέση) 😂 Αντέχεις παραπάνω; ☘️👇 #paofc`;
       } else {
-        text = `☘️ Τερμάτισα ${d.pos} με τον Παναθηναϊκό (${d.pts} β., ΔΤ ${d.gd}) στο Make PAO the Champion! Πόσους βαθμούς βγάζεις εσύ; 👇 #paofc #SuperLeague`;
+        text = `☘️ Τερμάτισα ${d.pos} με τον Παναθηναϊκό (${d.pts} β., ΔΤ ${d.gd}) στο Make PAO Champs Again! Πόσους βαθμούς βγάζεις εσύ; 👇 #paofc #SuperLeague`;
       }
       const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}${url ? '&url=' + encodeURIComponent(url) : ''}`;
       window.open(shareUrl, '_blank', 'noopener');
